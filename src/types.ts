@@ -1,0 +1,100 @@
+export type ServiceCategory =
+  | 'Ерөнхий үзлэг'
+  | 'Шүдний эмчилгээ'
+  | 'Дотрын эмч'
+  | 'ЭХО / Оношилгоо'
+  | 'Уламжлалт ба сэргээн засах';
+
+export type AppointmentStatus =
+  | 'Баталгаажсан'
+  | 'Хүлээгдэж буй'
+  | 'Ирсэн'
+  | 'Цуцлагдсан';
+
+export type ViewMode = 'patient' | 'reception';
+
+export type PatientPage =
+  | 'home'
+  | 'services'
+  | 'doctors'
+  | 'schedule'
+  | 'bookings'
+  | 'address';
+
+export interface MedicalService {
+  id: string;
+  category: ServiceCategory;
+  name: string;
+  description: string;
+  durationMin: number;
+  priceMnt: number;
+  doctorIds: string[];
+}
+
+export interface Doctor {
+  id: string;
+  name: string;
+  title: string;
+  specialty: ServiceCategory;
+  secondarySpecialty?: ServiceCategory;
+  experienceYears: number;
+  workingDaysLabel: string;
+  room: string;
+  bio: string;
+  imageUrl: string;
+  workingWeekdays: number[]; // 0 = Sun, 1 = Mon ... 6 = Sat
+}
+
+export type AuthProvider = 'phone' | 'gmail';
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  provider: AuthProvider;
+  createdAt: string;
+}
+
+export interface Appointment {
+  id: string;
+  code: string;
+  serviceId: string;
+  doctorId: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:mm
+  patientName: string;
+  patientPhone: string;
+  notes: string;
+  status: AppointmentStatus;
+  source: 'Онлайн' | 'Утас / Хүлээн авах';
+  createdAt: string;
+  userId?: string;
+  patientEmail?: string;
+}
+
+export interface BookingPrefill {
+  serviceId?: string;
+  doctorId?: string;
+  date?: string;
+  time?: string;
+  times?: string[];
+  patientName?: string;
+  patientPhone?: string;
+  notes?: string;
+  source?: 'Онлайн' | 'Утас / Хүлээн авах';
+  initialStep?: 1 | 2 | 3 | 4;
+  confirmedAppointments?: Appointment[];
+}
+
+export interface PendingBookingDraft {
+  origin: 'schedule' | 'modal';
+  serviceId: string;
+  doctorId: string;
+  date: string;
+  times: string[];
+  patientName: string;
+  patientPhone: string;
+  notes: string;
+  source: 'Онлайн' | 'Утас / Хүлээн авах';
+}

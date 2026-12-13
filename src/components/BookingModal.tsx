@@ -1,0 +1,868 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  X,
+} from 'lucide-react';
+import {
+  DOCTORS,
+  MEDICAL_SERVICES,
+  SERVICE_CATEGORIES,
+  TIME_SLOTS,
+} from '../data/clinicData';
+import {
+  Appointment,
+  AuthUser,
+  BookingPrefill,
+  PendingBookingDraft,
+  ServiceCategory,
+} from '../types';
+import {
+  DayOption,
+  formatMnt,
+  formatMongolianDate,
+  formatPhoneDisplay,
+} from '../utils/dateUtils';
+import { CompactCalendarDatePicker } from './CompactCalendarDatePicker';
+import { TimeSlotChipGrid } from './TimeSlotChipGrid';
+
+interface BookingModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  prefill: BookingPrefill | null;
+  days: DayOption[];
+  appointments: Appointment[];
+  currentUser: AuthUser | null;
+  onRequireAuthForBooking: (draft: PendingBookingDraft) => void;
+  onConfirmBooking: (input: {
+    serviceId: string;
+    doctorId: string;
+    date: string;
+    times: string[];
+    patientName: string;
+    patientPhone: string;
+    notes: string;
+    source: 'Онлайн' | 'Утас / Хүлээн авах';
+  }) => Appointment[];
+  onViewInSchedule: (appointment: Appointment) => void;
+}
+
+export function BookingModal({
+  isOpen,
+  onClose,
+  prefill,
+  days,
+  appointments,
+  currentUser,
+  onRequireAuthForBooking,
+  onConfirmBooking,
+  onViewInSchedule,
+}: BookingModalProps) {
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [categoryFilter, setCategoryFilter] = useState<
+    'Бүгд' | ServiceCategory
+  >('Бүгд');
+  const [serviceId, setServiceId] = useState<string>(MEDICAL_SERVICES[0].id);
+  const [doctorId, setDoctorId] = useState<string>(DOCTORS[0].id);
+  const [date, setDate] = useState<string>(days[0]?.dateStr ?? '');
+  const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
+  const [patientName, setPatientName] = useState('');
+  const [patientPhone, setPatientPhone] = useState('');
+  const [notes, setNotes] = useState('');
+  const [formError, setFormError] = useState('');
+  const [confirmedAppointments, setConfirmedAppointments] = useState<
+    Appointment[]
+  >([]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setFormError('');
+    setCategoryFilter('Бүгд');
+
+    const initialDate = prefill?.date ?? days[0]?.dateStr ?? '';
+    setDate(initialDate);
+
+    const initialTimes =
+      prefill?.times && prefill.times.length > 0
+        ? prefill.times
+        : prefill?.time
+          ? [prefill.time]
+          : [];
+
+    setPatientName(prefill?.patientName ?? currentUser?.name ?? '');
+    setPatientPhone(prefill?.patientPhone ?? currentUser?.phone ?? '');
+    setNotes(prefill?.notes ?? '');
+
+    if (
+      prefill?.confirmedAppointments &&
+      prefill.confirmedAppointments.length > 0
+    ) {
+      if (prefill.serviceId) setServiceId(prefill.serviceId);
+      if (prefill.doctorId) setDoctorId(prefill.doctorId);
+      setSelectedTimes(initialTimes);
+      setConfirmedAppointments(prefill.confirmedAppointments);
+      setStep(4);
+      return;
+    }
+
+    setConfirmedAppointments([]);
+
+    if (prefill?.serviceId) {
+      const srv = MEDICAL_SERVICES.find((s) => s.id === prefill.serviceId);
+      if (srv) {
+        setServiceId(srv.id);
+        setDoctorId(prefill.doctorId ?? srv.doctorIds[0] ?? DOCTORS[0].id);
+      }
+      setSelectedTimes(initialTimes);
+      setStep(prefill.initialStep ?? 2);
+    } else if (prefill?.doctorId && initialTimes.length > 0) {
+      const doc = DOCTORS.find((d) => d.id === prefill.doctorId);
+      const matchingService = MEDICAL_SERVICES.find((s) =>
+        s.doctorIds.includes(prefill.doctorId!)
+      );
+      setDoctorId(doc?.id ?? DOCTORS[0].id);
+      if (matchingService) {
+        setServiceId(matchingService.id);
+      }
+      setSelectedTimes(initialTimes);
+      setStep(prefill.initialStep ?? 1);
+    } else if (prefill?.doctorId) {
+      const matchingService = MEDICAL_SERVICES.find((s) =>
+        s.doctorIds.includes(prefill.doctorId!)
+      );
+      setDoctorId(prefill.doctorId);
+      if (matchingService) setServiceId(matchingService.id);
+      setSelectedTimes([]);
+      setStep(prefill.initialStep ?? 1);
+    } else {
+      setServiceId(MEDICAL_SERVICES[0].id);
+      setDoctorId(MEDICAL_SERVICES[0].doctorIds[0]);
+      setSelectedTimes([]);
+      setStep(prefill?.initialStep ?? 1);
+    }
+  }, [isOpen, prefill, days, currentUser]);
+
+  const selectedService = useMemo(
+    () =>
+      MEDICAL_SERVICES.find((s) => s.id === serviceId) ?? MEDICAL_SERVICES[0],
+    [serviceId]
+  );
+
+  const selectedDoctor = useMemo(
+    () => DOCTORS.find((d) => d.id === doctorId) ?? DOCTORS[0],
+    [doctorId]
+  );
+
+  const availableDoctorsForService = useMemo(() => {
+    const matches = DOCTORS.filter((d) =>
+      selectedService.doctorIds.includes(d.id)
+    );
+    return matches.length > 0 ? matches : DOCTORS;
+  }, [selectedService]);
+
+  const bookedTimesForDoctorDate = useMemo(() => {
+    return new Set(
+      appointments
+        .filter(
+          (a) =>
+            a.doctorId === doctorId &&
+            a.date === date &&
+            a.status !== 'Цуцлагдсан'
+        )
+        .map((a) => a.time)
+    );
+  }, [appointments, doctorId, date]);
+
+  const filteredServices = useMemo(() => {
+    if (categoryFilter === 'Бүгд') return MEDICAL_SERVICES;
+    return MEDICAL_SERVICES.filter((s) => s.category === categoryFilter);
+  }, [categoryFilter]);
+
+  if (!isOpen) return null;
+
+  const handleSelectService = (srvId: string) => {
+    setServiceId(srvId);
+    const srv = MEDICAL_SERVICES.find((s) => s.id === srvId);
+    if (srv && !srv.doctorIds.includes(doctorId)) {
+      setDoctorId(srv.doctorIds[0]);
+      setSelectedTimes([]);
+    }
+  };
+
+  const handleSelectDoctor = (docId: string) => {
+    setDoctorId(docId);
+    const bookedForNextDoctor = new Set(
+      appointments
+        .filter(
+          (a) =>
+            a.doctorId === docId &&
+            a.date === date &&
+            a.status !== 'Цуцлагдсан'
+        )
+        .map((a) => a.time)
+    );
+    setSelectedTimes((prev) =>
+      prev.filter((slot) => !bookedForNextDoctor.has(slot))
+    );
+  };
+
+  const handleSelectDate = (nextDate: string) => {
+    setDate(nextDate);
+    const bookedForNextDate = new Set(
+      appointments
+        .filter(
+          (a) =>
+            a.doctorId === doctorId &&
+            a.date === nextDate &&
+            a.status !== 'Цуцлагдсан'
+        )
+        .map((a) => a.time)
+    );
+    setSelectedTimes((prev) =>
+      prev.filter((slot) => !bookedForNextDate.has(slot))
+    );
+  };
+
+  const handleToggleTime = (slot: string) => {
+    setFormError('');
+    setSelectedTimes((prev) => {
+      if (prev.includes(slot)) {
+        return prev.filter((t) => t !== slot);
+      }
+      return [...prev, slot].sort(
+        (a, b) => TIME_SLOTS.indexOf(a) - TIME_SLOTS.indexOf(b)
+      );
+    });
+  };
+
+  const handleProceedToStep3 = () => {
+    const validTimes = selectedTimes.filter(
+      (t) => !bookedTimesForDoctorDate.has(t)
+    );
+    if (validTimes.length === 0) {
+      setFormError('Та эхлээд боломжит сул цагаас сонгоно уу.');
+      return;
+    }
+    setSelectedTimes(validTimes);
+    setFormError('');
+    setStep(3);
+  };
+
+  const handleSubmitBooking = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedName = patientName.trim();
+    const digitsOnly = patientPhone.replace(/\D/g, '');
+    const validTimes = selectedTimes.filter(
+      (t) => !bookedTimesForDoctorDate.has(t)
+    );
+
+    if (validTimes.length === 0) {
+      setFormError('Сонгосон цаг захиалагдсан байна. Өөр цаг сонгоно уу.');
+      setStep(2);
+      return;
+    }
+
+    if (!currentUser) {
+      setFormError('');
+      onRequireAuthForBooking({
+        origin: 'modal',
+        serviceId: selectedService.id,
+        doctorId: selectedDoctor.id,
+        date,
+        times: validTimes,
+        patientName: cleanedName,
+        patientPhone: digitsOnly,
+        notes: notes.trim(),
+        source: prefill?.source ?? 'Онлайн',
+      });
+      return;
+    }
+
+    if (cleanedName.length < 2) {
+      setFormError('Үйлчлүүлэгчийн овог, нэрийг зөв оруулна уу.');
+      return;
+    }
+    if (digitsOnly.length < 8) {
+      setFormError('8 оронтой утасны дугаар оруулна уу (ж.нь: 99112233).');
+      return;
+    }
+
+    setFormError('');
+    const createdList = onConfirmBooking({
+      serviceId: selectedService.id,
+      doctorId: selectedDoctor.id,
+      date,
+      times: validTimes,
+      patientName: cleanedName,
+      patientPhone: digitsOnly,
+      notes: notes.trim(),
+      source: prefill?.source ?? 'Онлайн',
+    });
+    setConfirmedAppointments(createdList);
+    setStep(4);
+  };
+
+  const handleResetNewBooking = () => {
+    setConfirmedAppointments([]);
+    setPatientName('');
+    setPatientPhone('');
+    setNotes('');
+    setSelectedTimes([]);
+    setFormError('');
+    setStep(1);
+  };
+
+  const stepsMeta = [
+    { num: 1, label: 'Үйлчилгээ' },
+    { num: 2, label: 'Эмч ба Цаг' },
+    { num: 3, label: 'Мэдээлэл' },
+    { num: 4, label: 'Баталгаажуулалт' },
+  ];
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="booking-modal-title"
+    >
+      <div className="bg-white dark:bg-[#131F1B] w-full max-w-2xl max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden">
+        {/* Modal Header */}
+        <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium text-[#0B7D5D] dark:text-emerald-400">
+              Таны эмнэлэг
+            </p>
+            <h2
+              id="booking-modal-title"
+              className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-slate-100"
+            >
+              {prefill?.source === 'Утас / Хүлээн авах'
+                ? 'Шууд цаг бүртгэх (Хүлээн авах)'
+                : 'Онлайн цаг захиалах'}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Хаах"
+            className="w-10 h-10 rounded-xl border border-slate-200 dark:border-[#283B35] text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#1A2A24] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* 4-Step Progress Bar */}
+        <div className="shrink-0 px-4 sm:px-6 py-2.5 sm:py-3 bg-[#F4F7F5] dark:bg-[#0E1714] border-b border-slate-200/70 dark:border-[#22342E]">
+          <div className="grid grid-cols-4 gap-2">
+            {stepsMeta.map((s) => {
+              const isCurrent = step === s.num;
+              const isDone = step > s.num;
+              return (
+                <div key={s.num} className="flex flex-col gap-1.5">
+                  <div
+                    className={`h-1.5 rounded-full transition-colors ${
+                      isCurrent || isDone
+                        ? 'bg-[#0F9D76]'
+                        : 'bg-slate-200 dark:bg-slate-800'
+                    }`}
+                  />
+                  <span
+                    className={`text-[11px] sm:text-xs font-medium truncate ${
+                      isCurrent
+                        ? 'text-[#0B7D5D] dark:text-emerald-400'
+                        : isDone
+                          ? 'text-[#1E293B] dark:text-slate-200'
+                          : 'text-slate-400 dark:text-slate-500'
+                    }`}
+                  >
+                    {s.num}. {s.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Modal Body */}
+        <div className="p-4 sm:p-7 overflow-y-auto flex-1 overscroll-contain">
+          {formError && (
+            <div
+              role="alert"
+              className="mb-5 px-4 py-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 text-sm font-medium text-rose-700 dark:text-rose-300"
+            >
+              {formError}
+            </div>
+          )}
+
+          {/* STEP 1: Select Service */}
+          {step === 1 && (
+            <div>
+              <h3 className="font-display font-bold text-lg text-[#1E293B] dark:text-white mb-1">
+                Үйлчилгээ сонгох
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 mb-5">
+                Үйлчилгээгээ сонгосноор хугацаа болон жишиг төлбөр автоматаар
+                тооцогдоно.
+              </p>
+
+              <div className="flex flex-wrap gap-2 mb-5">
+                <button
+                  type="button"
+                  onClick={() => setCategoryFilter('Бүгд')}
+                  className={`min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
+                    categoryFilter === 'Бүгд'
+                      ? 'bg-[#0F9D76] text-white'
+                      : 'bg-slate-100 dark:bg-[#192823] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
+                  }`}
+                >
+                  Бүгд
+                </button>
+                {SERVICE_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCategoryFilter(cat)}
+                    className={`min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
+                      categoryFilter === cat
+                        ? 'bg-[#0F9D76] text-white'
+                        : 'bg-slate-100 dark:bg-[#192823] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              <div className="space-y-3">
+                {filteredServices.map((srv) => {
+                  const selected = srv.id === serviceId;
+                  return (
+                    <button
+                      key={srv.id}
+                      type="button"
+                      onClick={() => handleSelectService(srv.id)}
+                      className={`w-full text-left p-4 sm:p-5 rounded-xl border-2 transition-colors cursor-pointer flex items-start justify-between gap-4 ${
+                        selected
+                          ? 'border-[#0F9D76] bg-[#E6F7F1]/60 dark:bg-emerald-950/40'
+                          : 'border-slate-200 dark:border-[#243630] bg-white dark:bg-[#172520] hover:border-[#0F9D76]/60 dark:hover:border-emerald-500/50'
+                      }`}
+                    >
+                      <div>
+                        <p className="text-xs font-bold text-[#0B7D5D] dark:text-emerald-400">
+                          {srv.category}
+                        </p>
+                        <p className="font-bold text-base text-[#1E293B] dark:text-white mt-0.5">
+                          {srv.name}
+                        </p>
+                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                          {srv.description}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0 tabular-nums">
+                        <p className="text-base font-bold text-[#1E293B] dark:text-white">
+                          {formatMnt(srv.priceMnt)}
+                        </p>
+                        <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
+                          {srv.durationMin} мин
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* STEP 2: Doctor, Date & Time */}
+          {step === 2 && (
+            <div className="space-y-5">
+              <div className="p-3.5 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-sm">
+                <div className="min-w-0">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                    Сонгосон үйлчилгээ
+                  </span>
+                  <span className="font-semibold text-[#1E293B] dark:text-slate-100 break-words">
+                    {selectedService.name}
+                  </span>
+                </div>
+                <span className="font-semibold text-[#0B7D5D] dark:text-emerald-400 tabular-nums whitespace-nowrap shrink-0">
+                  {selectedService.durationMin} мин ·{' '}
+                  {formatMnt(selectedService.priceMnt)}
+                </span>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-[#1E293B] dark:text-slate-100 mb-2">
+                  Эмч сонгох
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {availableDoctorsForService.map((doc) => {
+                    const active = doc.id === doctorId;
+                    return (
+                      <button
+                        key={doc.id}
+                        type="button"
+                        onClick={() => handleSelectDoctor(doc.id)}
+                        className={`p-3 rounded-xl border text-left transition-colors cursor-pointer flex items-center gap-3 ${
+                          active
+                            ? 'border-[#0F9D76] bg-[#E6F7F1]/55 dark:bg-emerald-950/40'
+                            : 'border-slate-200 dark:border-[#243630] bg-white dark:bg-[#172520] hover:border-[#0F9D76]/50'
+                        }`}
+                      >
+                        <img
+                          src={doc.imageUrl}
+                          alt={doc.name}
+                          referrerPolicy="no-referrer"
+                          className="w-11 h-11 rounded-xl object-cover object-top shrink-0 bg-[#E6F7F1] dark:bg-[#1C2D27]"
+                        />
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm text-[#1E293B] dark:text-slate-100 truncate">
+                            {doc.name}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                            {doc.specialty} · {doc.room}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/80 dark:border-[#243630] bg-[#F8FAFC]/70 dark:bg-[#0E1714]/70 p-3.5 sm:p-4 space-y-4">
+                <CompactCalendarDatePicker
+                  selectedDate={date}
+                  onSelectDate={(nextDate) => {
+                    handleSelectDate(nextDate);
+                    setFormError('');
+                  }}
+                  getOpenCountForDay={(dStr) => {
+                    const booked = appointments.filter(
+                      (a) =>
+                        a.doctorId === doctorId &&
+                        a.date === dStr &&
+                        a.status !== 'Цуцлагдсан'
+                    ).length;
+                    return Math.max(0, TIME_SLOTS.length - booked);
+                  }}
+                />
+
+                <div className="pt-3 border-t border-slate-200/80 dark:border-[#22342E] space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-xs sm:text-sm font-bold text-[#1E293B] dark:text-slate-100">
+                      Цаг сонгох
+                    </label>
+                    <span className="text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400 tabular-nums">
+                      {formatMongolianDate(date)}
+                    </span>
+                  </div>
+
+                  <TimeSlotChipGrid
+                    selectedTimes={selectedTimes}
+                    onToggleTime={handleToggleTime}
+                    isSlotBooked={(slot) => bookedTimesForDoctorDate.has(slot)}
+                  />
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
+                    <span className="text-slate-500 dark:text-slate-400 tabular-nums">
+                      {selectedTimes.length > 0
+                        ? `Сонгосон (${selectedTimes.length} цаг): ${selectedTimes.join(', ')}`
+                        : '1 болон түүнээс дээш сул цагийг зэрэг сонгох боломжтой'}
+                    </span>
+                    {selectedTimes.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTimes([])}
+                        className="font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                      >
+                        Цэвэрлэх
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3: Patient Info */}
+          {step === 3 && (
+            <form
+              id="patient-info-form"
+              onSubmit={handleSubmitBooking}
+              className="space-y-4"
+            >
+              <div className="p-4 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] text-sm space-y-1">
+                <p className="font-semibold text-[#1E293B] dark:text-slate-100">
+                  {selectedService.name}
+                </p>
+                <p className="text-slate-600 dark:text-slate-300 tabular-nums">
+                  {selectedDoctor.name} ({selectedDoctor.room}) ·{' '}
+                  {formatMongolianDate(date)} · {selectedTimes.join(', ')}
+                </p>
+                <p className="text-xs font-medium text-[#0B7D5D] dark:text-emerald-400 tabular-nums">
+                  Нийт хугацаа: {selectedService.durationMin * selectedTimes.length}{' '}
+                  мин · Нийт төлбөр:{' '}
+                  {formatMnt(selectedService.priceMnt * selectedTimes.length)}
+                  {selectedTimes.length > 1
+                    ? ` (${selectedTimes.length} цаг)`
+                    : ''}
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="patient-name"
+                  className="block text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
+                >
+                  Үйлчлүүлэгчийн овог, нэр *
+                </label>
+                <input
+                  id="patient-name"
+                  type="text"
+                  value={patientName}
+                  onChange={(e) => setPatientName(e.target.value)}
+                  placeholder="Жишээ нь: Б. Алтанцэцэг"
+                  className="w-full min-h-[48px] px-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="patient-phone"
+                  className="block text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
+                >
+                  Холбоо барих утасны дугаар *
+                </label>
+                <input
+                  id="patient-phone"
+                  type="tel"
+                  value={patientPhone}
+                  onChange={(e) => setPatientPhone(e.target.value)}
+                  placeholder="Жишээ нь: 9911-2233"
+                  className="w-full min-h-[48px] px-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76] tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="patient-notes"
+                  className="block text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
+                >
+                  Шинж тэмдэг эсвэл үзүүлэх шалтгаан
+                </label>
+                <textarea
+                  id="patient-notes"
+                  rows={3}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Жишээ нь: Сүүлийн 3 хоног хоолой хөндүүрлэж байгаа..."
+                  className="w-full px-4 py-3 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                />
+              </div>
+            </form>
+          )}
+
+          {/* STEP 4: Confirmation Screen */}
+          {step === 4 && confirmedAppointments.length > 0 && (
+            <div className="py-2">
+              <div className="flex flex-col items-center text-center mb-6">
+                <div className="w-12 h-12 rounded-2xl bg-[#E6F7F1] dark:bg-emerald-950/70 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center mb-3">
+                  <CheckCircle2 className="w-6 h-6" />
+                </div>
+                <h3 className="font-display font-bold text-xl text-[#1E293B] dark:text-slate-100">
+                  {confirmedAppointments.length > 1
+                    ? `Таны ${confirmedAppointments.length} цаг амжилттай баталгаажлаа`
+                    : 'Таны цаг амжилттай баталгаажлаа'}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                  Захиалга эмнэлгийн нэгдсэн хуваарьт шууд бүртгэгдлээ.
+                </p>
+              </div>
+
+              <div className="bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200 dark:border-[#243630] rounded-2xl p-4 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200/80 dark:border-[#22342E]">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Захиалгын код
+                    </p>
+                    <p className="font-mono text-lg sm:text-xl font-bold text-[#0B7D5D] dark:text-emerald-400 tabular-nums mt-0.5 break-words">
+                      {confirmedAppointments.map((a) => a.code).join(', ')}
+                    </p>
+                  </div>
+                  <div className="text-left sm:text-right shrink-0">
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Эмнэлэг
+                    </p>
+                    <p className="font-display font-bold text-base text-[#1E293B] dark:text-white mt-0.5">
+                      Таны эмнэлэг
+                    </p>
+                  </div>
+                </div>
+
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <dt className="text-xs text-slate-500 dark:text-slate-400">
+                      Үйлчилгээ
+                    </dt>
+                    <dd className="font-medium text-[#1E293B] dark:text-slate-100 mt-0.5">
+                      {selectedService.name}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-slate-500 dark:text-slate-400">
+                      Эмч ба Өрөө
+                    </dt>
+                    <dd className="font-medium text-[#1E293B] dark:text-slate-100 mt-0.5">
+                      {selectedDoctor.name} · {selectedDoctor.room}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-slate-500 dark:text-slate-400">
+                      Өдөр, цаг
+                    </dt>
+                    <dd className="font-medium text-[#1E293B] dark:text-slate-100 mt-0.5 tabular-nums">
+                      {formatMongolianDate(confirmedAppointments[0].date)} ·{' '}
+                      {confirmedAppointments.map((a) => a.time).join(', ')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-slate-500 dark:text-slate-400">
+                      Хугацаа ба Нийт төлбөр
+                    </dt>
+                    <dd className="font-medium text-[#1E293B] dark:text-slate-100 mt-0.5 tabular-nums">
+                      {selectedService.durationMin *
+                        confirmedAppointments.length}{' '}
+                      мин ·{' '}
+                      {formatMnt(
+                        selectedService.priceMnt * confirmedAppointments.length
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-slate-500 dark:text-slate-400">
+                      Үйлчлүүлэгч
+                    </dt>
+                    <dd className="font-medium text-[#1E293B] dark:text-slate-100 mt-0.5">
+                      {confirmedAppointments[0].patientName} ·{' '}
+                      <span className="tabular-nums">
+                        {formatPhoneDisplay(
+                          confirmedAppointments[0].patientPhone
+                        )}
+                      </span>
+                    </dd>
+                  </div>
+                  {confirmedAppointments[0].notes && (
+                    <div>
+                      <dt className="text-xs text-slate-500 dark:text-slate-400">
+                        Тэмдэглэл
+                      </dt>
+                      <dd className="text-slate-700 dark:text-slate-300 mt-0.5">
+                        {confirmedAppointments[0].notes}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Modal Sticky Footer */}
+        <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-slate-200/80 dark:border-[#22342E] bg-white dark:bg-[#131F1B] flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          {step === 1 && (
+            <>
+              <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+                {selectedService.durationMin} мин ·{' '}
+                {formatMnt(selectedService.priceMnt)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer"
+              >
+                <span>Үргэлжлүүлэх</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white bg-slate-100 dark:bg-[#192823] sm:bg-transparent rounded-xl cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Буцах</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleProceedToStep3}
+                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer"
+              >
+                <span>
+                  {selectedTimes.length > 1
+                    ? `Мэдээлэл оруулах (${selectedTimes.length} цаг)`
+                    : 'Мэдээлэл оруулах'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
+
+          {step === 3 && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setFormError('');
+                  setStep(2);
+                }}
+                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white bg-slate-100 dark:bg-[#192823] sm:bg-transparent rounded-xl cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Цаг өөрчлөх</span>
+              </button>
+              <button
+                type="submit"
+                form="patient-info-form"
+                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer"
+              >
+                <span>
+                  {selectedTimes.length > 1
+                    ? `Захиалга баталгаажуулах (${selectedTimes.length} цаг)`
+                    : 'Захиалга баталгаажуулах'}
+                </span>
+                <CheckCircle2 className="w-4 h-4" />
+              </button>
+            </>
+          )}
+
+          {step === 4 && confirmedAppointments.length > 0 && (
+            <>
+              <button
+                type="button"
+                onClick={handleResetNewBooking}
+                className="min-h-[48px] flex-1 sm:flex-initial px-4 py-2.5 text-sm font-semibold text-[#0F9D76] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-[#0F9D76]/15 hover:bg-[#0F9D76] hover:text-white rounded-xl transition-colors cursor-pointer"
+              >
+                Шинэ захиалга хийх
+              </button>
+              <button
+                type="button"
+                onClick={() => onViewInSchedule(confirmedAppointments[0])}
+                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer"
+              >
+                <CalendarDays className="w-4 h-4" />
+                <span>Хуваарь дээр харах</span>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

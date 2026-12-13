@@ -1,0 +1,631 @@
+import { useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  CalendarCheck2,
+  CheckCircle2,
+  KeyRound,
+  Mail,
+  Phone,
+  ShieldCheck,
+  UserPlus,
+  X,
+} from 'lucide-react';
+import { MEDICAL_SERVICES } from '../data/clinicData';
+import {
+  DEMO_GOOGLE_ACCOUNTS,
+  DEMO_VERIFICATION_CODE,
+  isValidEmail,
+  isValidMongolianPhone,
+  normalizeMongolianPhone,
+} from '../hooks/useAuth';
+import { AuthUser, PendingBookingDraft } from '../types';
+import {
+  formatCompactSelectedDate,
+  formatPhoneDisplay,
+} from '../utils/dateUtils';
+
+interface AuthModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  pendingDraft: PendingBookingDraft | null;
+  onPhoneAuth: (input: { phone: string; name?: string }) => AuthUser;
+  onGmailAuth: (input: {
+    email: string;
+    name?: string;
+    phone?: string;
+  }) => AuthUser;
+  onAuthSuccess: (user: AuthUser) => void;
+}
+
+type AuthMode = 'login' | 'signup';
+type AuthMethod = 'phone' | 'gmail';
+
+function GoogleLogoIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+        fill="#4285F4"
+      />
+      <path
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+        fill="#34A853"
+      />
+      <path
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+        fill="#FBBC05"
+      />
+      <path
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+        fill="#EA4335"
+      />
+    </svg>
+  );
+}
+
+export function AuthModal({
+  isOpen,
+  onClose,
+  pendingDraft,
+  onPhoneAuth,
+  onGmailAuth,
+  onAuthSuccess,
+}: AuthModalProps) {
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
+  const [method, setMethod] = useState<AuthMethod>('phone');
+
+  // Phone flow state
+  const [phoneInput, setPhoneInput] = useState('');
+  const [nameInput, setNameInput] = useState('');
+  const [phoneStep, setPhoneStep] = useState<'input' | 'verify'>('input');
+  const [otpInput, setOtpInput] = useState('');
+
+  // Gmail flow state
+  const [showCustomGmail, setShowCustomGmail] = useState(false);
+  const [gmailEmail, setGmailEmail] = useState('');
+  const [gmailName, setGmailName] = useState('');
+
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setErrorMsg('');
+    setPhoneStep('input');
+    setOtpInput('');
+    setShowCustomGmail(false);
+    setGmailEmail('');
+    setGmailName(pendingDraft?.patientName ?? '');
+    setNameInput(pendingDraft?.patientName ?? '');
+    setPhoneInput(pendingDraft?.patientPhone ?? '');
+  }, [isOpen, pendingDraft]);
+
+  if (!isOpen) return null;
+
+  const pendingService = pendingDraft
+    ? MEDICAL_SERVICES.find((s) => s.id === pendingDraft.serviceId)
+    : null;
+
+  const normalizedPhone = normalizeMongolianPhone(phoneInput);
+
+  const handleRequestPhoneCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isValidMongolianPhone(phoneInput)) {
+      setErrorMsg(
+        '8 оронтой Монгол утасны дугаар оруулна уу (ж.нь: 8811 2233 эсвэл +976 88112233).'
+      );
+      return;
+    }
+    if (authMode === 'signup' && nameInput.trim().length < 2) {
+      setErrorMsg('Бүртгүүлэхийн тулд овог, нэрээ оруулна уу.');
+      return;
+    }
+    setErrorMsg('');
+    setOtpInput('');
+    setPhoneStep('verify');
+  };
+
+  const completePhoneVerification = (codeToCheck: string) => {
+    const cleaned = codeToCheck.trim();
+    if (cleaned.length < 4) {
+      setErrorMsg('4 оронтой баталгаажуулах кодоо оруулна уу.');
+      return;
+    }
+    if (cleaned !== DEMO_VERIFICATION_CODE) {
+      setErrorMsg(
+        `Код буруу байна. Туршилтын код: ${DEMO_VERIFICATION_CODE}`
+      );
+      return;
+    }
+    setErrorMsg('');
+    const signedIn = onPhoneAuth({
+      phone: normalizedPhone,
+      name: nameInput.trim() || undefined,
+    });
+    onAuthSuccess(signedIn);
+  };
+
+  const handleVerifySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    completePhoneVerification(otpInput);
+  };
+
+  const handleQuickDemoVerify = () => {
+    setOtpInput(DEMO_VERIFICATION_CODE);
+    completePhoneVerification(DEMO_VERIFICATION_CODE);
+  };
+
+  const handleDemoGooglePick = (acc: {
+    name: string;
+    email: string;
+    phone?: string;
+  }) => {
+    setErrorMsg('');
+    const signedIn = onGmailAuth({
+      email: acc.email,
+      name: acc.name,
+      phone: acc.phone,
+    });
+    onAuthSuccess(signedIn);
+  };
+
+  const handleCustomGmailSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedEmail = gmailEmail.trim();
+    if (!isValidEmail(cleanedEmail)) {
+      setErrorMsg('Зөв Gmail эсвэл имэйл хаяг оруулна уу.');
+      return;
+    }
+    if (authMode === 'signup' && gmailName.trim().length < 2) {
+      setErrorMsg('Бүртгүүлэхийн тулд овог, нэрээ оруулна уу.');
+      return;
+    }
+    setErrorMsg('');
+    const signedIn = onGmailAuth({
+      email: cleanedEmail,
+      name: gmailName.trim() || undefined,
+    });
+    onAuthSuccess(signedIn);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/65 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+    >
+      <div className="bg-white dark:bg-[#131F1B] w-full max-w-md max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/30 dark:shadow-black/65 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden">
+        {/* Header */}
+        <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400">
+              Таны эмнэлэг · Хэрэглэгчийн эрх
+            </p>
+            <h2
+              id="auth-modal-title"
+              className="font-display font-bold text-lg text-[#1E293B] dark:text-white truncate"
+            >
+              Нэвтрэх / Бүртгүүлэх
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Хаах"
+            className="w-10 h-10 rounded-xl border border-slate-200 dark:border-[#283B35] text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#1A2A24] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 overscroll-contain">
+          {/* Pending Booking Preservation Banner */}
+          {pendingDraft && (
+            <div
+              role="status"
+              className="p-3.5 rounded-2xl bg-[#E6F7F1]/85 dark:bg-emerald-950/55 border border-[#0F9D76]/35 space-y-2"
+            >
+              <div className="flex items-start gap-2.5">
+                <CalendarCheck2
+                  className="w-5 h-5 text-[#0F9D76] dark:text-emerald-400 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <p className="text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-200 leading-relaxed">
+                  Захиалгаа баталгаажуулахын тулд утасны дугаар эсвэл Gmail-ээр
+                  нэвтэрнэ үү. Таны сонгосон цаг хадгалагдсан.
+                </p>
+              </div>
+              <div className="pl-7 text-xs font-medium text-slate-700 dark:text-slate-300 tabular-nums space-y-0.5">
+                <p>
+                  {formatCompactSelectedDate(pendingDraft.date)} ·{' '}
+                  <span className="font-bold text-[#1E293B] dark:text-white">
+                    {pendingDraft.times.join(', ')}
+                  </span>
+                </p>
+                {pendingService && (
+                  <p className="text-slate-600 dark:text-slate-400 truncate">
+                    {pendingService.name}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Mode Toggle: Sign In vs Sign Up */}
+          <div
+            role="tablist"
+            aria-label="Горим сонгох"
+            className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] ring-1 ring-slate-900/6 dark:ring-white/10"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={authMode === 'login'}
+              onClick={() => {
+                setAuthMode('login');
+                setErrorMsg('');
+              }}
+              className={`min-h-[42px] px-3 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer ${
+                authMode === 'login'
+                  ? 'bg-white dark:bg-[#192A24] text-[#0B7D5D] dark:text-emerald-300 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white'
+              }`}
+            >
+              Нэвтрэх
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={authMode === 'signup'}
+              onClick={() => {
+                setAuthMode('signup');
+                setErrorMsg('');
+              }}
+              className={`min-h-[42px] px-3 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+                authMode === 'signup'
+                  ? 'bg-white dark:bg-[#192A24] text-[#0B7D5D] dark:text-emerald-300 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white'
+              }`}
+            >
+              <UserPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Бүртгүүлэх</span>
+            </button>
+          </div>
+
+          {/* Auth Method Selector: Phone vs Gmail */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMethod('phone');
+                setErrorMsg('');
+              }}
+              className={`min-h-[46px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                method === 'phone'
+                  ? 'border-[#0F9D76] bg-[#E6F7F1]/75 dark:bg-emerald-950/45 text-[#0B7D5D] dark:text-emerald-300 shadow-xs'
+                  : 'border-slate-200 dark:border-[#263B34] bg-white dark:bg-[#172520] text-slate-600 dark:text-slate-300 hover:border-[#0F9D76]/50'
+              }`}
+            >
+              <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Утасны дугаар</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMethod('gmail');
+                setErrorMsg('');
+              }}
+              className={`min-h-[46px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                method === 'gmail'
+                  ? 'border-[#0F9D76] bg-[#E6F7F1]/75 dark:bg-emerald-950/45 text-[#0B7D5D] dark:text-emerald-300 shadow-xs'
+                  : 'border-slate-200 dark:border-[#263B34] bg-white dark:bg-[#172520] text-slate-600 dark:text-slate-300 hover:border-[#0F9D76]/50'
+              }`}
+            >
+              <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Gmail (Google)</span>
+            </button>
+          </div>
+
+          {errorMsg && (
+            <div
+              role="alert"
+              className="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300"
+            >
+              {errorMsg}
+            </div>
+          )}
+
+          {/* METHOD 1: Phone Number Sign-In / Sign-Up */}
+          {method === 'phone' && (
+            <>
+              {phoneStep === 'input' ? (
+                <form onSubmit={handleRequestPhoneCode} className="space-y-3.5">
+                  <div>
+                    <label
+                      htmlFor="auth-phone"
+                      className="block text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
+                    >
+                      Утасны дугаар *
+                    </label>
+                    <input
+                      id="auth-phone"
+                      type="tel"
+                      inputMode="tel"
+                      required
+                      value={phoneInput}
+                      onChange={(e) => {
+                        setPhoneInput(e.target.value);
+                        setErrorMsg('');
+                      }}
+                      placeholder="8811 2233 эсвэл +976 88112233"
+                      className="w-full min-h-[48px] px-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76] tabular-nums"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="auth-phone-name"
+                      className="block text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
+                    >
+                      {authMode === 'signup'
+                        ? 'Таны овог, нэр *'
+                        : 'Таны нэр (шинэ хэрэглэгч бол)'}
+                    </label>
+                    <input
+                      id="auth-phone-name"
+                      type="text"
+                      required={authMode === 'signup'}
+                      value={nameInput}
+                      onChange={(e) => {
+                        setNameInput(e.target.value);
+                        setErrorMsg('');
+                      }}
+                      placeholder="Жишээ нь: Б. Алтанцэцэг"
+                      className="w-full min-h-[48px] px-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full min-h-[50px] px-5 py-3 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer"
+                  >
+                    Баталгаажуулах код авах
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleVerifySubmit} className="space-y-3.5">
+                  <div className="p-3.5 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] flex items-center justify-between gap-2 text-xs sm:text-sm">
+                    <div className="min-w-0">
+                      <p className="text-slate-500 dark:text-slate-400">
+                        Код илгээсэн дугаар
+                      </p>
+                      <p className="font-bold text-[#1E293B] dark:text-white tabular-nums mt-0.5">
+                        +976 {formatPhoneDisplay(normalizedPhone)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPhoneStep('input');
+                        setErrorMsg('');
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400 hover:underline shrink-0 cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Өөрчлөх</span>
+                    </button>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <label
+                        htmlFor="auth-otp"
+                        className="text-sm font-medium text-[#1E293B] dark:text-slate-200"
+                      >
+                        4 оронтой баталгаажуулах код
+                      </label>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E6F7F1] dark:bg-emerald-950/60 text-[11px] font-bold text-[#0B7D5D] dark:text-emerald-300 tabular-nums">
+                        <KeyRound className="w-3 h-3" aria-hidden="true" />
+                        Туршилтын код: {DEMO_VERIFICATION_CODE}
+                      </span>
+                    </div>
+                    <input
+                      id="auth-otp"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      autoFocus
+                      value={otpInput}
+                      onChange={(e) => {
+                        setOtpInput(e.target.value.replace(/\D/g, ''));
+                        setErrorMsg('');
+                      }}
+                      placeholder="1234"
+                      className="w-full min-h-[50px] px-4 py-2.5 text-center font-mono text-xl font-bold tracking-[0.35em] bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 focus:outline-none focus:border-[#0F9D76]"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full min-h-[50px] px-5 py-3 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                    <span>
+                      {authMode === 'signup'
+                        ? 'Баталгаажуулж бүртгүүлэх'
+                        : 'Баталгаажуулж нэвтрэх'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleQuickDemoVerify}
+                    className="w-full min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-[#0F9D76]/15 hover:bg-[#D2F2E5] dark:hover:bg-[#0F9D76]/25 rounded-xl transition-colors cursor-pointer"
+                  >
+                    Туршилтын код ({DEMO_VERIFICATION_CODE})-оор шууд нэвтрэх
+                  </button>
+                </form>
+              )}
+            </>
+          )}
+
+          {/* METHOD 2: Gmail / Google Sign-In */}
+          {method === 'gmail' && (
+            <div className="space-y-3.5">
+              {!showCustomGmail ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleDemoGooglePick(DEMO_GOOGLE_ACCOUNTS[0])}
+                    className="w-full min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-[#172520] hover:bg-slate-50 dark:hover:bg-[#1C2E28] border border-slate-200 dark:border-[#2A4038] shadow-sm flex items-center justify-center gap-3 text-sm font-bold text-[#1E293B] dark:text-white transition-all cursor-pointer"
+                  >
+                    <GoogleLogoIcon />
+                    <span>Gmail-ээр нэвтрэх (Google)</span>
+                  </button>
+
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Хурдан сонгох (Туршилтын бүртгэл):
+                    </p>
+                    <div className="space-y-2">
+                      {DEMO_GOOGLE_ACCOUNTS.map((acc) => (
+                        <button
+                          key={acc.email}
+                          type="button"
+                          onClick={() => handleDemoGooglePick(acc)}
+                          className="w-full p-3 rounded-xl border border-slate-200/80 dark:border-[#243630] bg-[#F8FAFC] dark:bg-[#0E1714] hover:border-[#0F9D76] dark:hover:border-emerald-500/60 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-full bg-[#E6F7F1] dark:bg-emerald-950/70 text-[#0B7D5D] dark:text-emerald-300 font-bold text-sm flex items-center justify-center shrink-0">
+                              {acc.name.charAt(0)}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-[#1E293B] dark:text-white truncate">
+                                {acc.name}
+                              </p>
+                              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                {acc.email}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="text-xs font-bold text-[#0F9D76] dark:text-emerald-400 shrink-0">
+                            Сонгох
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowCustomGmail(true);
+                      setErrorMsg('');
+                    }}
+                    className="w-full min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0B7D5D] dark:hover:text-emerald-300 bg-slate-100/80 dark:bg-[#192823] rounded-xl transition-colors cursor-pointer"
+                  >
+                    Өөр Gmail хаягаар {authMode === 'signup' ? 'бүртгүүлэх' : 'нэвтрэх'}
+                  </button>
+                </>
+              ) : (
+                <form onSubmit={handleCustomGmailSubmit} className="space-y-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Gmail хаягаа оруулах
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowCustomGmail(false);
+                        setErrorMsg('');
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400 hover:underline cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Жагсаалт руу</span>
+                    </button>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="auth-gmail-email"
+                      className="block text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
+                    >
+                      Gmail хаяг *
+                    </label>
+                    <input
+                      id="auth-gmail-email"
+                      type="email"
+                      required
+                      value={gmailEmail}
+                      onChange={(e) => {
+                        setGmailEmail(e.target.value);
+                        setErrorMsg('');
+                      }}
+                      placeholder="name@gmail.com"
+                      className="w-full min-h-[48px] px-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="auth-gmail-name"
+                      className="block text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
+                    >
+                      {authMode === 'signup'
+                        ? 'Таны овог, нэр *'
+                        : 'Таны нэр (заавал биш)'}
+                    </label>
+                    <input
+                      id="auth-gmail-name"
+                      type="text"
+                      required={authMode === 'signup'}
+                      value={gmailName}
+                      onChange={(e) => {
+                        setGmailName(e.target.value);
+                        setErrorMsg('');
+                      }}
+                      placeholder="Жишээ нь: Б. Тэмүүлэн"
+                      className="w-full min-h-[48px] px-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full min-h-[50px] px-5 py-3 inline-flex items-center justify-center gap-2.5 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer"
+                  >
+                    <GoogleLogoIcon />
+                    <span>
+                      {authMode === 'signup'
+                        ? 'Gmail-ээр бүртгүүлэх'
+                        : 'Gmail-ээр нэвтрэх'}
+                    </span>
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+
+          <p className="pt-2 border-t border-slate-100 dark:border-[#22342E] flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <ShieldCheck
+              className="w-4 h-4 text-[#0F9D76] dark:text-emerald-400 shrink-0"
+              aria-hidden="true"
+            />
+            <span>
+              Таны нэвтрэлт болон сонгосон цагийн мэдээлэл аюулгүй хадгалагдана.
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Таны эмнэлэг — Цаг захиалга ба Хуваарь",
+  "description": "Таны эмнэлэг: Орчин үеийн эмнэлгийн онлайн цаг захиалга, эмчийн цагийн хуваарь болон хүлээн авах хэсгийн удирдлагын систем.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

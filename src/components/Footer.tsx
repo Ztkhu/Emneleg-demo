@@ -1,0 +1,80 @@
+import { PatientPage } from '../types';
+
+interface FooterProps {
+  onSelectPage: (page: PatientPage) => void;
+  onOpenBooking: () => void;
+}
+
+export function Footer({ onSelectPage, onOpenBooking }: FooterProps) {
+  return (
+    <footer className="bg-white/88 dark:bg-[#111C18]/90 backdrop-blur-md shadow-[0_-4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.3)] py-10 mt-8 transition-colors">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <p className="font-display font-bold text-base text-[#1E293B] dark:text-slate-100">
+            Таны эмнэлэг
+          </p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Сүхбаатар дүүрэг, 1-р хороо, Энхтайваны өргөн чөлөө 24 · Утас:{' '}
+            <span className="tabular-nums">7700-2026</span>
+          </p>
+          <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
+            © {new Date().getFullYear()} Таны эмнэлэг. Бүх эрх хуулиар
+            хамгаалагдсан.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-6 text-sm text-slate-600 dark:text-slate-300">
+          <button
+            type="button"
+            onClick={() => onSelectPage('home')}
+            className="hover:text-[#0F9D76] dark:hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            Нүүр
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectPage('services')}
+            className="hover:text-[#0F9D76] dark:hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            Үйлчилгээ
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectPage('doctors')}
+            className="hover:text-[#0F9D76] dark:hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            Эмч нар
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectPage('schedule')}
+            className="hover:text-[#0F9D76] dark:hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            Цагийн хуваарь
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectPage('bookings')}
+            className="hover:text-[#0F9D76] dark:hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            Миний захиалга
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectPage('address')}
+            className="hover:text-[#0F9D76] dark:hover:text-emerald-400 transition-colors cursor-pointer"
+          >
+            Хаяг
+          </button>
+          <button
+            type="button"
+            onClick={onOpenBooking}
+            className="font-semibold text-[#0F9D76] dark:text-emerald-400 hover:text-[#0B7D5D] dark:hover:text-emerald-300 transition-colors cursor-pointer"
+          >
+            Онлайн цаг захиалах
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
+}
