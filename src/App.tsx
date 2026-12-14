@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { LogOut, WifiOff } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AddressSection } from './components/AddressSection';
@@ -30,6 +30,20 @@ import {
 } from './data/clinicData';
 import { useAuth } from './hooks/useAuth';
 import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
+import { supabase } from './lib/supabase';
+import {
+  AnnouncementRow,
+  BookingRow,
+  deleteAnnouncementInSupabase,
+  fetchAnnouncementsFromSupabase,
+  fetchBookingsFromSupabase,
+  insertAnnouncementToSupabase,
+  insertBookingsToSupabase,
+  mapAnnouncementRowToPromotion,
+  mapBookingRowToAppointment,
+  toggleAnnouncementInSupabase,
+  updateBookingStatusInSupabase,
+} from './lib/supabaseSync';
 import {
   Appointment,
   AppointmentStatus,
@@ -46,6 +60,7 @@ import { getUpcomingDays } from './utils/dateUtils';
 import {
   BrowserNotificationState,
   getBrowserNotificationPermission,
+  playNotificationChime,
   requestBrowserNotificationPermission,
   showBrowserPromoNotification,
 } from './utils/notifications';
@@ -214,6 +229,24 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isMapsQuotaExceeded, setIsMapsQuotaExceeded] = useState(false);
 
+  const isAdminRouteRef = useRef(isAdminRoute);
+  isAdminRouteRef.current = isAdminRoute;
+
+  const knownAnnouncementIdsRef = useRef<Set<string>>(
+    new Set(promotions.map((p) => p.id))
+  );
+  const knownBookingCodesRef = useRef<Set<string>>(
+    new Set(appointments.map((a) => a.code))
+  );
+
+  useEffect(() => {
+    knownAnnouncementIdsRef.current = new Set(promotions.map((p) => p.id));
+  }, [promotions]);
+
+  useEffect(() => {
+    knownBookingCodesRef.current = new Set(appointments.map((a) => a.code));
+  }, [appointments]);
+
   useEffect(() => {
     const handlePopState = () => {
       setIsAdminRoute(isAdminUrl());
@@ -269,6 +302,145 @@ export default function App() {
   }, [readPromotionIds]);
 
   useEffect(() => {
+    let isMounted = true;
+
+    const loadInitialFromSupabase = async () => {
+      const [annRes, bookRes] = await Promise.all([
+        fetchAnnouncementsFromSupabase(),
+        fetchBookingsFromSupabase(),
+      ]);
+
+      if (!isMounted) return;
+
+      if (!annRes.error && annRes.data !== null) {
+        knownAnnouncementIdsRef.current = new Set(
+          annRes.data.map((p) => p.id)
+        );
+        setPromotions(annRes.data);
+      }
+
+      if (!bookRes.error && bookRes.data !== null) {
+        knownBookingCodesRef.current = new Set(bookRes.data.map((b) => b.code));
+        setAppointments(bookRes.data);
+      }
+    };
+
+    void loadInitialFromSupabase();
+
+    const announcementsChannel = supabase
+      .channel('realtime-announcements')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'announcements' },
+        (payload) => {
+          if (payload.eventType === 'INSERT' && payload.new) {
+            const incoming = mapAnnouncementRowToPromotion(
+              payload.new as AnnouncementRow
+            );
+            if (knownAnnouncementIdsRef.current.has(incoming.id)) {
+              return;
+            }
+            knownAnnouncementIdsRef.current.add(incoming.id);
+            setPromotions((prev) =>
+              prev.some((p) => p.id === incoming.id)
+                ? prev
+                : [incoming, ...prev]
+            );
+
+            if (incoming.isActive && !isAdminRouteRef.current) {
+              playNotificationChime();
+              if (getBrowserNotificationPermission() === 'granted') {
+                void showBrowserPromoNotification(incoming);
+              }
+              setToastMessage(`Шинэ урамшуулал: ${incoming.title}`);
+            }
+          } else if (payload.eventType === 'UPDATE' && payload.new) {
+            const updated = mapAnnouncementRowToPromotion(
+              payload.new as AnnouncementRow
+            );
+            knownAnnouncementIdsRef.current.add(updated.id);
+            setPromotions((prev) => {
+              const exists = prev.some((p) => p.id === updated.id);
+              if (!exists) return [updated, ...prev];
+              return prev.map((p) => (p.id === updated.id ? updated : p));
+            });
+          } else if (payload.eventType === 'DELETE' && payload.old) {
+            const deletedId = String(
+              (payload.old as { id?: string | number }).id ?? ''
+            );
+            if (deletedId) {
+              knownAnnouncementIdsRef.current.delete(deletedId);
+              setPromotions((prev) => prev.filter((p) => p.id !== deletedId));
+            }
+          }
+        }
+      )
+      .subscribe();
+
+    const bookingsChannel = supabase
+      .channel('realtime-bookings')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'bookings' },
+        (payload) => {
+          if (payload.eventType === 'INSERT' && payload.new) {
+            const incoming = mapBookingRowToAppointment(
+              payload.new as BookingRow
+            );
+            if (knownBookingCodesRef.current.has(incoming.code)) {
+              setAppointments((prev) =>
+                prev.map((a) => (a.code === incoming.code ? incoming : a))
+              );
+              return;
+            }
+            knownBookingCodesRef.current.add(incoming.code);
+            setAppointments((prev) => {
+              if (
+                prev.some(
+                  (a) => a.id === incoming.id || a.code === incoming.code
+                )
+              ) {
+                return prev;
+              }
+              return [incoming, ...prev];
+            });
+            if (isAdminRouteRef.current) {
+              playNotificationChime();
+              setToastMessage(
+                `Шинэ захиалга ирлээ: ${incoming.patientName} (${incoming.date} ${incoming.time})`
+              );
+            }
+          } else if (payload.eventType === 'UPDATE' && payload.new) {
+            const updated = mapBookingRowToAppointment(
+              payload.new as BookingRow
+            );
+            setAppointments((prev) =>
+              prev.map((a) =>
+                a.id === updated.id || a.code === updated.code ? updated : a
+              )
+            );
+          } else if (payload.eventType === 'DELETE' && payload.old) {
+            const deletedId = String(
+              (payload.old as { id?: string | number }).id ?? ''
+            );
+            if (deletedId) {
+              setAppointments((prev) =>
+                prev.filter((a) => a.id !== deletedId)
+              );
+            }
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      isMounted = false;
+      void supabase.removeChannel(announcementsChannel);
+      void supabase.removeChannel(bookingsChannel);
+    };
+  }, []);
+
+  useEffect(() => {
     const handleStorageSync = (e: StorageEvent) => {
       if (!e.newValue) return;
       if (e.key === STORAGE_KEY) {
@@ -284,19 +456,7 @@ export default function App() {
         try {
           const parsed = JSON.parse(e.newValue) as Promotion[];
           if (Array.isArray(parsed)) {
-            setPromotions((prev) => {
-              const prevIds = new Set(prev.map((p) => p.id));
-              const newlyPublished = parsed.find(
-                (p) => p.isActive && !prevIds.has(p.id)
-              );
-              if (
-                newlyPublished &&
-                getBrowserNotificationPermission() === 'granted'
-              ) {
-                void showBrowserPromoNotification(newlyPublished);
-              }
-              return parsed;
-            });
+            setPromotions(parsed);
           }
         } catch {
           // Ignore malformed storage payload
@@ -405,7 +565,12 @@ export default function App() {
     userOverride?: AuthUser | null
   ): Appointment[] => {
     const activeUser = userOverride ?? currentUser;
-    const baseNum = 101 + appointments.length;
+    const maxExistingNum = appointments.reduce((maxVal, apt) => {
+      const m = apt.code.match(/(\d+)$/);
+      const n = m ? Number(m[1]) : 0;
+      return Number.isFinite(n) && n > maxVal ? n : maxVal;
+    }, 100);
+    const baseNum = Math.max(101 + appointments.length, maxExistingNum + 1);
     const nowMs = Date.now();
     const createdList: Appointment[] = input.times.map((slot, idx) => ({
       id: `apt-${nowMs}-${idx}`,
@@ -425,7 +590,24 @@ export default function App() {
       promoCode: input.promoCode,
     }));
 
+    for (const item of createdList) {
+      knownBookingCodesRef.current.add(item.code);
+    }
     setAppointments((prev) => [...createdList, ...prev]);
+
+    void insertBookingsToSupabase(createdList).then(({ data, error }) => {
+      if (!error && data && data.length > 0) {
+        const byCode = new Map(data.map((row) => [row.code, row]));
+        setAppointments((prev) =>
+          prev.map((a) => byCode.get(a.code) ?? a)
+        );
+      } else if (error) {
+        setToastMessage(
+          `Захиалга локал хэлбэрээр хадгалагдлаа (${error}).`
+        );
+      }
+    });
+
     if (createdList.length > 0) {
       setHighlightedBookingCode(createdList[0].code);
       if (createdList.length === 1) {
@@ -558,9 +740,13 @@ export default function App() {
     appointmentId: string,
     status: AppointmentStatus
   ) => {
+    const targetApt = appointments.find((a) => a.id === appointmentId);
     setAppointments((prev) =>
       prev.map((apt) => (apt.id === appointmentId ? { ...apt, status } : apt))
     );
+    if (targetApt) {
+      void updateBookingStatusInSupabase(targetApt, status);
+    }
     const labelMap: Record<AppointmentStatus, string> = {
       Баталгаажсан: 'Захиалга баталгаажлаа.',
       'Хүлээгдэж буй': 'Захиалга хүлээгдэж буй төлөвт орлоо.',
@@ -634,39 +820,66 @@ export default function App() {
     promoCode?: string;
     expiresAt?: string;
   }) => {
-    const newPromo: Promotion = {
-      id: `promo-${Date.now()}`,
-      title: input.title,
-      type: input.type,
-      message: input.message,
-      promoCode: input.promoCode,
-      expiresAt: input.expiresAt,
-      isActive: true,
-      createdAt: new Date().toISOString(),
-    };
-    setPromotions((prev) => [newPromo, ...prev]);
+    void insertAnnouncementToSupabase(input).then(({ data, error }) => {
+      if (!error && data) {
+        knownAnnouncementIdsRef.current.add(data.id);
+        setPromotions((prev) =>
+          prev.some((p) => p.id === data.id) ? prev : [data, ...prev]
+        );
+        if (getBrowserNotificationPermission() === 'granted') {
+          void showBrowserPromoNotification(data);
+          setToastMessage(
+            `"${data.title}" Supabase-д хадгалагдаж бүх төхөөрөмж рүү илгээгдлээ.`
+          );
+        } else {
+          setToastMessage(
+            `"${data.title}" бүх хэрэглэгчдэд бодит цагаар илгээгдлээ.`
+          );
+        }
+        return;
+      }
 
-    if (getBrowserNotificationPermission() === 'granted') {
-      void showBrowserPromoNotification(newPromo);
+      const fallbackPromo: Promotion = {
+        id: `promo-${Date.now()}`,
+        title: input.title,
+        type: input.type,
+        message: input.message,
+        promoCode: input.promoCode,
+        expiresAt: input.expiresAt,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      };
+      knownAnnouncementIdsRef.current.add(fallbackPromo.id);
+      setPromotions((prev) => [fallbackPromo, ...prev]);
+
+      if (getBrowserNotificationPermission() === 'granted') {
+        void showBrowserPromoNotification(fallbackPromo);
+      }
       setToastMessage(
-        `"${newPromo.title}" бүх хэрэглэгчдэд илгээгдэж, push мэдэгдэл гарлаа.`
+        error
+          ? `"${fallbackPromo.title}" локал горимоор хадгалагдлаа (${error}).`
+          : `"${fallbackPromo.title}" бүх хэрэглэгчдэд илгээгдлээ.`
       );
-    } else {
-      setToastMessage(`"${newPromo.title}" бүх хэрэглэгчдэд илгээгдлээ.`);
-    }
+    });
   };
 
   const handleTogglePromotionActive = (promotionId: string) => {
+    const target = promotions.find((p) => p.id === promotionId);
+    if (!target) return;
+    const nextIsActive = !target.isActive;
     setPromotions((prev) =>
       prev.map((p) =>
-        p.id === promotionId ? { ...p, isActive: !p.isActive } : p
+        p.id === promotionId ? { ...p, isActive: nextIsActive } : p
       )
     );
+    void toggleAnnouncementInSupabase(promotionId, nextIsActive);
     setToastMessage('Урамшууллын төлөв шинэчлэгдлээ.');
   };
 
   const handleDeletePromotion = (promotionId: string) => {
+    knownAnnouncementIdsRef.current.delete(promotionId);
     setPromotions((prev) => prev.filter((p) => p.id !== promotionId));
+    void deleteAnnouncementInSupabase(promotionId);
     setToastMessage('Урамшуулал устгагдлаа.');
   };
 
