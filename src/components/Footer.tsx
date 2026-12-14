@@ -13,25 +13,28 @@ export function Footer({
   onOpenAdmin,
 }: FooterProps) {
   return (
-    <footer className="bg-white/88 dark:bg-[#111C18]/90 backdrop-blur-md shadow-[0_-4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.3)] py-10 mt-8 transition-colors">
+    <footer className="bg-white/88 dark:bg-[#111C18]/90 backdrop-blur-md shadow-[0_-4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.3)] py-5 sm:py-10 mt-4 sm:mt-8 transition-colors">
       <GlideIn
         trigger="scroll"
         duration={1.05}
         yOffset={28}
-        className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+        className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6"
       >
         <div>
-          <p className="font-display font-bold text-base text-[#1E293B] dark:text-slate-100">
+          <p className="font-display font-bold text-sm sm:text-base text-[#1E293B] dark:text-slate-100">
             Таны эмнэлэг
           </p>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Сүхбаатар дүүрэг, 1-р хороо, Энхтайваны өргөн чөлөө 24 · Утас:{' '}
-            <span className="tabular-nums">7700-2026</span>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1">
+            <span className="sm:hidden">Энхтайваны өргөн чөлөө 24 · </span>
+            <span className="hidden sm:inline">
+              Сүхбаатар дүүрэг, 1-р хороо, Энхтайваны өргөн чөлөө 24 ·{' '}
+            </span>
+            Утас: <span className="tabular-nums">7700-2026</span>
           </p>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400 dark:text-slate-500 mt-2">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs text-slate-400 dark:text-slate-500 mt-1.5 sm:mt-2">
             <span>
-              © {new Date().getFullYear()} Таны эмнэлэг. Бүх эрх хуулиар
-              хамгаалагдсан.
+              © {new Date().getFullYear()} Таны эмнэлэг.
+              <span className="hidden sm:inline"> Бүх эрх хуулиар хамгаалагдсан.</span>
             </span>
             {onOpenAdmin && (
               <a
@@ -48,7 +51,7 @@ export function Footer({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6 text-sm text-slate-600 dark:text-slate-300">
+        <div className="hidden sm:flex flex-wrap items-center gap-6 text-sm text-slate-600 dark:text-slate-300">
           <button
             type="button"
             onClick={() => onSelectPage('home')}

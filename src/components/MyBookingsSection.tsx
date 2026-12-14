@@ -98,45 +98,47 @@ export function MyBookingsSection({
   }, [appointments, myOwnBookings, lookupQuery, currentUser, highlightedBookingCode]);
 
   return (
-    <section className="py-6 sm:py-12">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
+    <section className="py-4 sm:py-12">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-4 sm:space-y-8">
         <GlideIn
           trigger="mount"
           duration={1.1}
           yOffset={32}
           scaleFrom={0.97}
-          className="bg-white/88 dark:bg-[#131F1B]/90 backdrop-blur-md rounded-2xl p-4 sm:p-8 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 flex flex-col md:flex-row md:items-end justify-between gap-4"
+          className="bg-white/88 dark:bg-[#131F1B]/90 backdrop-blur-md rounded-2xl p-4 sm:p-8 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4"
         >
           <div>
-            <p className="text-xs sm:text-sm font-bold text-[#0B7D5D] dark:text-emerald-400 mb-1.5">
+            <p className="text-xs sm:text-sm font-bold text-[#0B7D5D] dark:text-emerald-400 mb-1 sm:mb-1.5">
               Таны хувийн захиалгын түүх
             </p>
             <h1
-              className="font-display font-bold text-[#1E293B] dark:text-white tracking-tight text-2xl sm:text-4xl"
+              className="font-display font-bold text-[#1E293B] dark:text-white tracking-tight text-xl sm:text-4xl"
               style={{ textWrap: 'balance' }}
             >
               Миний захиалга
             </h1>
           </div>
-          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
             <button
               type="button"
               onClick={onOpenSchedule}
-              className="min-h-[48px] px-4 py-2.5 inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#1E293B] dark:text-slate-100 bg-white dark:bg-[#182722] shadow-md shadow-slate-900/8 dark:shadow-black/35 hover:shadow-lg ring-1 ring-slate-900/6 dark:ring-white/10 rounded-xl transition-all cursor-pointer"
+              className="min-h-[42px] sm:min-h-[48px] px-3 sm:px-4 py-2 sm:py-2.5 inline-flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-[#1E293B] dark:text-slate-100 bg-white dark:bg-[#182722] shadow-md shadow-slate-900/8 dark:shadow-black/35 hover:shadow-lg ring-1 ring-slate-900/6 dark:ring-white/10 rounded-xl transition-all whitespace-nowrap cursor-pointer"
             >
               <CalendarDays
-                className="w-4 h-4 text-[#0F9D76] dark:text-emerald-400"
+                className="w-4 h-4 text-[#0F9D76] dark:text-emerald-400 shrink-0"
                 aria-hidden="true"
               />
-              <span>Цагийн хуваарь харах</span>
+              <span className="sm:hidden">Хуваарь</span>
+              <span className="hidden sm:inline">Цагийн хуваарь харах</span>
             </button>
             <button
               type="button"
               onClick={onOpenBooking}
-              className="min-h-[48px] px-4 py-2.5 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
+              className="min-h-[42px] sm:min-h-[48px] px-3 sm:px-4 py-2 sm:py-2.5 inline-flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all whitespace-nowrap cursor-pointer"
             >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              <span>Шинэ захиалга хийх</span>
+              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">Шинэ цаг</span>
+              <span className="hidden sm:inline">Шинэ захиалга хийх</span>
             </button>
           </div>
         </GlideIn>
@@ -149,19 +151,19 @@ export function MyBookingsSection({
           scaleFrom={0.97}
           className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl p-4 sm:p-8 shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10"
         >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 sm:mb-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
             <div>
-              <h2 className="font-display font-bold text-lg sm:text-xl text-[#1E293B] dark:text-white">
-                Миний захиалгын бүртгэл ба шалгалт
+              <h2 className="font-display font-bold text-base sm:text-xl text-[#1E293B] dark:text-white">
+                Захиалгын бүртгэл ба шалгалт
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+              <p className="hidden sm:block text-sm text-slate-600 dark:text-slate-300 mt-1">
                 {currentUser
                   ? 'Таны бүртгэлтэй цаг захиалгууд болон кодоор (ж.нь: TK-2026-101) шүүж харах хэсэг.'
                   : 'Өөрийн захиалгыг харахын тулд нэвтрэх эсвэл яг захиалгын код / 8 оронтой утасны дугаараа оруулж шалгана уу.'}
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
               {currentUser ? (
                 <div className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 bg-[#E6F7F1] dark:bg-emerald-950/60 border border-[#0F9D76]/35 text-[#0B7D5D] dark:text-emerald-300 shrink-0">
                   <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -171,7 +173,7 @@ export function MyBookingsSection({
                 <button
                   type="button"
                   onClick={onOpenAuthModal}
-                  className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 bg-[#E6F7F1] dark:bg-emerald-950/50 text-[#0B7D5D] dark:text-emerald-300 hover:bg-[#D2F2E5] transition-colors cursor-pointer shrink-0"
+                  className="min-h-[42px] sm:min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 bg-[#E6F7F1] dark:bg-emerald-950/50 text-[#0B7D5D] dark:text-emerald-300 hover:bg-[#D2F2E5] transition-colors cursor-pointer shrink-0"
                 >
                   <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Нэвтэрч харах</span>
@@ -187,32 +189,32 @@ export function MyBookingsSection({
                   type="text"
                   value={lookupQuery}
                   onChange={(e) => setLookupQuery(e.target.value)}
-                  placeholder="Захиалгын код (TK-...) эсвэл утас"
+                  placeholder="Код (TK-...) эсвэл утас"
                   aria-label="Өөрийн захиалга шалгах"
-                  className="w-full min-h-[48px] pl-10 pr-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] shadow-sm shadow-slate-900/6 ring-1 ring-slate-900/8 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+                  className="w-full min-h-[42px] sm:min-h-[48px] pl-10 pr-4 py-2 text-sm bg-white dark:bg-[#0E1714] shadow-sm shadow-slate-900/6 ring-1 ring-slate-900/8 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
                 />
               </div>
             </div>
           </div>
 
           {filteredBookings.length === 0 ? (
-            <div className="py-10 sm:py-12 text-center border-t border-slate-100 dark:border-[#22342E]">
-              <p className="text-base font-semibold text-slate-700 dark:text-slate-200">
+            <div className="py-8 sm:py-12 text-center border-t border-slate-100 dark:border-[#22342E]">
+              <p className="text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-200">
                 {!currentUser && !lookupQuery.trim()
                   ? 'Таны хувийн захиалгыг энд харуулна'
                   : 'Тохирох захиалга олдсонгүй.'}
               </p>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
                 {!currentUser && !lookupQuery.trim()
-                  ? 'Утас эсвэл Gmail-ээрээ нэвтэрч өмнөх захиалгуудаа харах, эсвэл дээрх хайлтад захиалгын кодоо (ж.нь: TK-2026-101) бичнэ үү.'
+                  ? 'Утас, Gmail-ээр нэвтэрч эсвэл кодоор шалгана уу.'
                   : 'Шинээр цаг захиалах бол доорх товчийг дарна уу.'}
               </p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                 {lookupQuery && (
                   <button
                     type="button"
                     onClick={() => setLookupQuery('')}
-                    className="min-h-[48px] px-4 py-2.5 text-sm font-semibold text-[#0F9D76] dark:text-emerald-400 bg-[#E6F7F1] dark:bg-emerald-950/50 shadow-sm rounded-xl cursor-pointer"
+                    className="min-h-[42px] sm:min-h-[48px] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0F9D76] dark:text-emerald-400 bg-[#E6F7F1] dark:bg-emerald-950/50 shadow-sm rounded-xl cursor-pointer"
                   >
                     Хайлтыг цэвэрлэх
                   </button>
@@ -221,7 +223,7 @@ export function MyBookingsSection({
                   <button
                     type="button"
                     onClick={onOpenAuthModal}
-                    className="min-h-[48px] px-4 py-2.5 text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/50 rounded-xl cursor-pointer"
+                    className="min-h-[42px] sm:min-h-[48px] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/50 rounded-xl cursor-pointer"
                   >
                     Нэвтрэх / Бүртгүүлэх
                   </button>
@@ -229,7 +231,7 @@ export function MyBookingsSection({
                 <button
                   type="button"
                   onClick={onOpenBooking}
-                  className="min-h-[48px] px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] rounded-xl transition-all cursor-pointer"
+                  className="min-h-[42px] sm:min-h-[48px] px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] rounded-xl transition-all cursor-pointer"
                 >
                   Цаг захиалах
                 </button>
@@ -242,7 +244,7 @@ export function MyBookingsSection({
                 trigger="mount"
                 staggerMs={150}
                 delayChildren={0.12}
-                className="md:hidden space-y-3"
+                className="md:hidden space-y-2.5"
               >
                 {filteredBookings.map((apt) => {
                   const doc = DOCTORS.find((d) => d.id === apt.doctorId);
@@ -258,7 +260,7 @@ export function MyBookingsSection({
                       scaleFrom={0.96}
                     >
                       <div
-                        className={`p-4 rounded-2xl ring-1 space-y-3 ${
+                        className={`p-3.5 rounded-2xl ring-1 space-y-2.5 ${
                           isHighlighted
                             ? 'bg-[#E6F7F1]/65 dark:bg-emerald-950/40 ring-[#0F9D76]/50'
                             : 'bg-[#F8FAFC] dark:bg-[#0E1714] ring-slate-900/6 dark:ring-white/10'
@@ -269,15 +271,15 @@ export function MyBookingsSection({
                             <span className="font-mono text-xs font-bold text-[#0B7D5D] dark:text-emerald-400">
                               {apt.code}
                             </span>
-                            <p className="font-display font-bold text-base text-[#1E293B] dark:text-white tabular-nums mt-0.5">
+                            <p className="font-display font-bold text-sm text-[#1E293B] dark:text-white tabular-nums mt-0.5">
                               {apt.date} · {apt.time}
                             </p>
                           </div>
                           <StatusLabel status={apt.status} compact />
                         </div>
 
-                        <div className="space-y-1 text-sm">
-                          <p className="font-semibold text-[#1E293B] dark:text-slate-100">
+                        <div className="space-y-0.5 text-xs">
+                          <p className="text-sm font-semibold text-[#1E293B] dark:text-slate-100">
                             {srv?.name}
                             {srv && (
                               <span className="font-bold text-[#0B7D5D] dark:text-emerald-400 ml-1.5 tabular-nums">
@@ -285,18 +287,18 @@ export function MyBookingsSection({
                               </span>
                             )}
                           </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            Эмч: <span className="font-semibold">{doc?.name}</span>
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
-                            {apt.patientName} · {formatPhoneDisplay(apt.patientPhone)}
+                          <p className="text-slate-600 dark:text-slate-300">
+                            {doc?.name} ·{' '}
+                            <span className="tabular-nums">
+                              {apt.patientName} ({formatPhoneDisplay(apt.patientPhone)})
+                            </span>
                           </p>
                         </div>
 
                         <button
                           type="button"
                           onClick={() => onInspectAppointment(apt)}
-                          className="w-full min-h-[48px] px-4 py-2.5 text-sm font-bold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white rounded-xl transition-all cursor-pointer"
+                          className="w-full min-h-[40px] px-4 py-2 text-xs font-bold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white rounded-xl transition-all cursor-pointer"
                         >
                           Дэлгэрэнгүй харах
                         </button>

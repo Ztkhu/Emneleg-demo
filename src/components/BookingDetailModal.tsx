@@ -53,16 +53,16 @@ export function BookingDetailModal({
             onClick={(e) => e.stopPropagation()}
             className="bg-white dark:bg-[#131F1B] w-full max-w-lg max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden"
           >
-        <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3">
-          <div>
+        <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3">
+          <div className="min-w-0">
             <p className="font-mono text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400">
               {appointment.code}
             </p>
             <h2
               id="booking-detail-title"
-              className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-slate-100"
+              className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-slate-100 truncate"
             >
-              Захиалгын дэлгэрэнгүй мэдээлэл
+              Захиалгын дэлгэрэнгүй
             </h2>
           </div>
           <button
@@ -75,15 +75,15 @@ export function BookingDetailModal({
           </button>
         </div>
 
-        <div className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1 overscroll-contain">
+        <div className="p-3.5 sm:p-6 space-y-3.5 sm:space-y-5 overflow-y-auto flex-1 overscroll-contain">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-slate-500 dark:text-slate-400">
+            <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               Одоогийн төлөв
             </span>
             <StatusLabel status={appointment.status} />
           </div>
 
-          <dl className="bg-[#F4F7F5] dark:bg-[#0E1714] rounded-2xl border border-slate-200/70 dark:border-[#243630] p-4 space-y-3 text-sm">
+          <dl className="bg-[#F4F7F5] dark:bg-[#0E1714] rounded-2xl border border-slate-200/70 dark:border-[#243630] p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 text-xs sm:text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-slate-500 dark:text-slate-400 shrink-0">Үйлчилгээ</dt>
               <dd className="font-semibold text-[#1E293B] dark:text-slate-100 text-right min-w-0 break-words">
@@ -158,7 +158,7 @@ export function BookingDetailModal({
           </dl>
         </div>
 
-        <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-slate-200/80 dark:border-[#22342E] bg-white dark:bg-[#131F1B] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-200/80 dark:border-[#22342E] bg-white dark:bg-[#131F1B] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
           {allowAdminActions && onUpdateStatus ? (
             appointment.status !== 'Цуцлагдсан' ? (
               <button
@@ -167,9 +167,12 @@ export function BookingDetailModal({
                   onUpdateStatus(appointment.id, 'Цуцлагдсан');
                   onClose();
                 }}
-                className="w-full sm:w-auto min-h-[48px] px-4 py-2.5 text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800/70 rounded-xl transition-colors cursor-pointer"
+                className="w-full sm:w-auto min-h-[42px] sm:min-h-[48px] px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800/70 rounded-xl transition-colors cursor-pointer"
               >
-                Захиалга цуцлах (Цаг чөлөөлөх)
+                <span className="sm:hidden">Захиалга цуцлах</span>
+                <span className="hidden sm:inline">
+                  Захиалга цуцлах (Цаг чөлөөлөх)
+                </span>
               </button>
             ) : (
               <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -178,13 +181,13 @@ export function BookingDetailModal({
             )
           ) : (
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              Цаг өөрчлөх бол эмнэлгийн 7700-2026 утсаар холбогдоно уу.
+              Цаг өөрчлөх утас: 7700-2026
             </span>
           )}
           <button
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 text-sm font-semibold text-[#1E293B] dark:text-slate-100 bg-slate-100 dark:bg-[#192823] hover:bg-slate-200 dark:hover:bg-[#22352E] rounded-xl transition-colors cursor-pointer"
+            className="w-full sm:w-auto min-h-[42px] sm:min-h-[48px] px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-[#1E293B] dark:text-slate-100 bg-slate-100 dark:bg-[#192823] hover:bg-slate-200 dark:hover:bg-[#22352E] rounded-xl transition-colors cursor-pointer"
           >
             Хаах
           </button>

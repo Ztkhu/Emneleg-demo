@@ -122,15 +122,23 @@ export function mapBookingRowToAppointment(row: BookingRow): Appointment {
   };
 }
 
-export async function fetchAnnouncementsFromSupabase(): Promise<{
+export async function fetchAnnouncementsFromSupabase(options?: {
+  activeOnly?: boolean;
+}): Promise<{
   data: Promotion[] | null;
   error: string | null;
 }> {
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from('announcements')
       .select('*')
       .order('created_at', { ascending: false });
+
+    if (options?.activeOnly) {
+      query = query.eq('is_active', true);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       return { data: null, error: error.message };
@@ -155,27 +163,46 @@ export async function insertAnnouncementToSupabase(input: {
   expiresAt?: string;
 }): Promise<{ data: Promotion | null; error: string | null }> {
   try {
-    const payload = {
-      title: input.title,
-      tag: input.type,
-      message: input.message,
-      promo_code: input.promoCode || null,
-      expiry_date: input.expiresAt || null,
-      is_active: true,
-    };
-
     const { data, error } = await supabase
       .from('announcements')
-      .insert(payload)
-      .select()
-      .single();
+      .insert([
+        {
+          title: input.title,
+          tag: input.type,
+          message: input.message,
+          promo_code: input.promoCode || null,
+          expiry_date: input.expiresAt || null,
+          is_active: true,
+        },
+      ])
+      .select();
 
     if (error) {
       return { data: null, error: error.message };
     }
 
+    const insertedRow = Array.isArray(data)
+      ? (data[0] as AnnouncementRow | undefined)
+      : undefined;
+
+    if (!insertedRow) {
+      return {
+        data: {
+          id: `promo-${Date.now()}`,
+          title: input.title,
+          type: input.type,
+          message: input.message,
+          promoCode: input.promoCode,
+          expiresAt: input.expiresAt,
+          isActive: true,
+          createdAt: new Date().toISOString(),
+        },
+        error: null,
+      };
+    }
+
     return {
-      data: mapAnnouncementRowToPromotion(data as AnnouncementRow),
+      data: mapAnnouncementRowToPromotion(insertedRow),
       error: null,
     };
   } catch (err) {

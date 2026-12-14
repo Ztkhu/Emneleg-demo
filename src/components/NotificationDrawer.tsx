@@ -99,7 +99,7 @@ export function NotificationDrawer({
             </div>
 
             {/* Header */}
-            <div className="shrink-0 px-4 sm:px-5 py-3.5 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3">
+            <div className="shrink-0 px-4 sm:px-5 py-3 sm:py-3.5 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h2
@@ -114,7 +114,7 @@ export function NotificationDrawer({
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Эмнэлгийн хөнгөлөлт, шинэ үйлчилгээ ба зарлал
                 </p>
               </div>
@@ -143,9 +143,9 @@ export function NotificationDrawer({
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-5 space-y-3 sm:space-y-4">
               {/* PWA Browser Push Permission Opt-In Card */}
-              <div className="p-3.5 rounded-2xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] space-y-2.5">
+              <div className="p-3 sm:p-3.5 rounded-2xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] space-y-2.5">
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="flex items-start gap-2.5 min-w-0">
                     <span className="w-9 h-9 rounded-xl bg-[#E6F7F1] dark:bg-emerald-950/70 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -157,16 +157,16 @@ export function NotificationDrawer({
                     </span>
                     <div className="min-w-0">
                       <p className="text-xs sm:text-sm font-bold text-[#1E293B] dark:text-slate-100">
-                        Хөнгөлөлт, урамшууллын мэдэгдэл хүлээн авах
+                        Урамшууллын мэдэгдэл
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
                         {permissionState === 'granted'
                           ? 'Төхөөрөмжийн мэдэгдэл идэвхтэй байна. Шинэ урамшуулал шууд ирнэ.'
                           : permissionState === 'denied'
                             ? 'Хөтчийн тохиргоо дотор мэдэгдлийн зөвшөөрлийг нээнэ үү.'
                             : permissionState === 'unsupported'
                               ? 'Энэ хөтөч дээр шууд push мэдэгдэл дэмжигдэхгүй байна.'
-                              : 'Шинэ хямдрал, чөлөөт цаг болон чухал мэдээллийг утсандаа шууд аваарай.'}
+                              : 'Шинэ хямдрал, чөлөөт цагийн мэдээллийг утсандаа шууд аваарай.'}
                       </p>
                     </div>
                   </div>
@@ -184,7 +184,7 @@ export function NotificationDrawer({
                       ? 'Идэвхтэй'
                       : permissionState === 'denied'
                         ? 'Хаалттай'
-                        : 'Зөвшөөрөл өгөх'}
+                        : 'Идэвхгүй'}
                   </span>
                 </div>
 
@@ -192,10 +192,13 @@ export function NotificationDrawer({
                   <button
                     type="button"
                     onClick={onRequestPermission}
-                    className="w-full min-h-[46px] px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_3px_12px_rgba(15,157,118,0.38)] rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2"
+                    className="w-full min-h-[42px] sm:min-h-[46px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_3px_12px_rgba(15,157,118,0.38)] rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2"
                   >
                     <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Мэдэгдэл зөвшөөрөх (Push Notification)</span>
+                    <span className="sm:hidden">Мэдэгдэл зөвшөөрөх</span>
+                    <span className="hidden sm:inline">
+                      Мэдэгдэл зөвшөөрөх (Push Notification)
+                    </span>
                   </button>
                 )}
 
@@ -235,7 +238,7 @@ export function NotificationDrawer({
                     return (
                       <article
                         key={promo.id}
-                        className={`p-4 rounded-2xl border transition-colors space-y-2.5 ${
+                        className={`p-3.5 sm:p-4 rounded-2xl border transition-colors space-y-2 sm:space-y-2.5 ${
                           isUnread
                             ? 'bg-[#E6F7F1]/55 dark:bg-emerald-950/30 border-[#0F9D76]/35 dark:border-emerald-500/35'
                             : 'bg-white dark:bg-[#172520] border-slate-200/80 dark:border-[#243630]'
@@ -289,10 +292,13 @@ export function NotificationDrawer({
                         <button
                           type="button"
                           onClick={() => onUsePromotion(promo)}
-                          className="w-full min-h-[44px] px-4 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.34)] rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2"
+                          className="w-full min-h-[40px] sm:min-h-[44px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.34)] rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2"
                         >
                           <CalendarPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>Урамшуулал ашиглан цаг захиалах</span>
+                          <span className="sm:hidden">Урамшуулал авах</span>
+                          <span className="hidden sm:inline">
+                            Урамшуулал ашиглан цаг захиалах
+                          </span>
                         </button>
                       </article>
                     );

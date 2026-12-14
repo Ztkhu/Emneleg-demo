@@ -95,12 +95,15 @@ export async function showBrowserPromoNotification(
 
   if ('serviceWorker' in navigator) {
     try {
-      const reg = await Promise.race([
-        navigator.serviceWorker.ready,
-        new Promise<null>((resolve) =>
-          window.setTimeout(() => resolve(null), 1500)
-        ),
-      ]);
+      const existingReg = await navigator.serviceWorker.getRegistration();
+      const reg =
+        existingReg ??
+        (await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise<null>((resolve) =>
+            window.setTimeout(() => resolve(null), 600)
+          ),
+        ]));
       if (reg && typeof reg.showNotification === 'function') {
         await reg.showNotification(title, options);
         return true;

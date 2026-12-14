@@ -26,7 +26,7 @@ interface PromotionsAdminPanelProps {
     message: string;
     promoCode?: string;
     expiresAt?: string;
-  }) => void;
+  }) => Promise<boolean>;
   onToggleActive: (promotionId: string) => void;
   onDeletePromotion: (promotionId: string) => void;
 }
@@ -51,9 +51,11 @@ export function PromotionsAdminPanel({
   const [promoCode, setPromoCode] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
   const [formError, setFormError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const trimmedTitle = title.trim();
     const trimmedMessage = message.trim();
 
@@ -67,18 +69,25 @@ export function PromotionsAdminPanel({
     }
 
     setFormError('');
-    onCreatePromotion({
-      title: trimmedTitle,
-      type,
-      message: trimmedMessage,
-      promoCode: promoCode.trim().toUpperCase() || undefined,
-      expiresAt: expiresAt.trim() || undefined,
-    });
+    setIsSubmitting(true);
+    try {
+      const ok = await onCreatePromotion({
+        title: trimmedTitle,
+        type,
+        message: trimmedMessage,
+        promoCode: promoCode.trim().toUpperCase() || undefined,
+        expiresAt: expiresAt.trim() || undefined,
+      });
 
-    setTitle('');
-    setMessage('');
-    setPromoCode('');
-    setExpiresAt('');
+      if (ok) {
+        setTitle('');
+        setMessage('');
+        setPromoCode('');
+        setExpiresAt('');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const activeCount = promotions.filter((p) => p.isActive).length;
@@ -96,16 +105,16 @@ export function PromotionsAdminPanel({
         className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden"
       >
         {/* Header */}
-        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-200/80 dark:border-[#22342E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start sm:items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(15,157,118,0.35)]">
-              <Megaphone className="w-5 h-5" aria-hidden="true" />
+        <div className="px-3.5 sm:px-6 py-3.5 sm:py-5 border-b border-slate-200/80 dark:border-[#22342E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(15,157,118,0.35)]">
+              <Megaphone className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="font-display font-bold text-lg sm:text-xl text-[#1E293B] dark:text-slate-100">
+              <h2 className="font-display font-bold text-base sm:text-xl text-[#1E293B] dark:text-slate-100">
                 Урамшуулал ба Мэдэгдэл илгээх
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              <p className="hidden sm:block text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                 Хэрэглэгчдийн хонхны цэс, үндсэн баннер болон push мэдэгдэл рүү
                 шууд хүргэнэ
               </p>
@@ -122,7 +131,7 @@ export function PromotionsAdminPanel({
                 onClick={onRequestPermission}
                 className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0B7D5D] dark:text-emerald-300 text-xs font-semibold hover:bg-[#D2F2E5] dark:hover:bg-emerald-900/60 transition-colors cursor-pointer whitespace-nowrap"
               >
-                Push урьдчилж харах зөвшөөрөл
+                Push зөвшөөрөл
               </button>
             )}
           </div>
@@ -133,7 +142,7 @@ export function PromotionsAdminPanel({
           {/* Composer Form */}
           <form
             onSubmit={handleSubmit}
-            className="lg:col-span-5 p-4 sm:p-6 space-y-4"
+            className="lg:col-span-5 p-3.5 sm:p-6 space-y-3.5 sm:space-y-4"
           >
             {formError && (
               <div
@@ -247,15 +256,18 @@ export function PromotionsAdminPanel({
 
             <button
               type="submit"
-              className="w-full min-h-[48px] px-5 py-2.5 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_3px_12px_rgba(15,157,118,0.38)] hover:shadow-[0_5px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
+              disabled={isSubmitting}
+              className="w-full min-h-[42px] sm:min-h-[48px] px-4 sm:px-5 py-2 sm:py-2.5 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] disabled:opacity-60 shadow-[0_3px_12px_rgba(15,157,118,0.38)] hover:shadow-[0_5px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
             >
               <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Бүх хэрэглэгчдэд илгээх</span>
+              <span>
+                {isSubmitting ? 'Илгээж байна...' : 'Бүх хэрэглэгчдэд илгээх'}
+              </span>
             </button>
           </form>
 
           {/* Sent Promotions List */}
-          <div className="lg:col-span-7 p-4 sm:p-6 space-y-3">
+          <div className="lg:col-span-7 p-3.5 sm:p-6 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-display font-bold text-sm sm:text-base text-[#1E293B] dark:text-slate-100">
                 Илгээсэн урамшуулал ба зарлалууд
@@ -351,7 +363,7 @@ export function PromotionsAdminPanel({
                           <button
                             type="button"
                             onClick={() => onToggleActive(promo.id)}
-                            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                            className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                               promo.isActive
                                 ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50'
                                 : 'bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0B7D5D] dark:text-emerald-300 hover:bg-[#D2F2E5]'
@@ -363,7 +375,10 @@ export function PromotionsAdminPanel({
                                   className="w-3.5 h-3.5 shrink-0"
                                   aria-hidden="true"
                                 />
-                                <span>Идэвхгүй болгох</span>
+                                <span className="sm:hidden">Зогсоох</span>
+                                <span className="hidden sm:inline">
+                                  Идэвхгүй болгох
+                                </span>
                               </>
                             ) : (
                               <>

@@ -216,14 +216,14 @@ export function AuthModal({
             className="bg-white dark:bg-[#131F1B] w-full max-w-md max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/30 dark:shadow-black/65 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden"
           >
         {/* Header */}
-        <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3">
+        <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400">
+            <p className="text-[11px] sm:text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400">
               Таны эмнэлэг · Хэрэглэгчийн эрх
             </p>
             <h2
               id="auth-modal-title"
-              className="font-display font-bold text-lg text-[#1E293B] dark:text-white truncate"
+              className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-white truncate"
             >
               Нэвтрэх / Бүртгүүлэх
             </h2>
@@ -239,21 +239,26 @@ export function AuthModal({
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 overscroll-contain">
+        <div className="p-3.5 sm:p-6 space-y-3.5 sm:space-y-4 overflow-y-auto flex-1 overscroll-contain">
           {/* Pending Booking Preservation Banner */}
           {pendingDraft && (
             <div
               role="status"
-              className="p-3.5 rounded-2xl bg-[#E6F7F1]/85 dark:bg-emerald-950/55 border border-[#0F9D76]/35 space-y-2"
+              className="p-3 sm:p-3.5 rounded-2xl bg-[#E6F7F1]/85 dark:bg-emerald-950/55 border border-[#0F9D76]/35 space-y-1.5 sm:space-y-2"
             >
               <div className="flex items-start gap-2.5">
                 <CalendarCheck2
-                  className="w-5 h-5 text-[#0F9D76] dark:text-emerald-400 shrink-0 mt-0.5"
+                  className="w-4 h-4 sm:w-5 sm:h-5 text-[#0F9D76] dark:text-emerald-400 shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <p className="text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-200 leading-relaxed">
-                  Захиалгаа баталгаажуулахын тулд утасны дугаар эсвэл Gmail-ээр
-                  нэвтэрнэ үү. Таны сонгосон цаг хадгалагдсан.
+                  <span className="sm:hidden">
+                    Цагаа баталгаажуулахын тулд нэвтэрнэ үү.
+                  </span>
+                  <span className="hidden sm:inline">
+                    Захиалгаа баталгаажуулахын тулд утасны дугаар эсвэл Gmail-ээр
+                    нэвтэрнэ үү. Таны сонгосон цаг хадгалагдсан.
+                  </span>
                 </p>
               </div>
               <div className="pl-7 text-xs font-medium text-slate-700 dark:text-slate-300 tabular-nums space-y-0.5">
@@ -286,7 +291,7 @@ export function AuthModal({
                 setAuthMode('login');
                 setErrorMsg('');
               }}
-              className={`min-h-[42px] px-3 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[42px] px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer ${
                 authMode === 'login'
                   ? 'bg-white dark:bg-[#192A24] text-[#0B7D5D] dark:text-emerald-300 shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white'
@@ -302,7 +307,7 @@ export function AuthModal({
                 setAuthMode('signup');
                 setErrorMsg('');
               }}
-              className={`min-h-[42px] px-3 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+              className={`min-h-[40px] sm:min-h-[42px] px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                 authMode === 'signup'
                   ? 'bg-white dark:bg-[#192A24] text-[#0B7D5D] dark:text-emerald-300 shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white'
@@ -321,7 +326,7 @@ export function AuthModal({
                 setMethod('phone');
                 setErrorMsg('');
               }}
-              className={`min-h-[46px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              className={`min-h-[42px] sm:min-h-[46px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 method === 'phone'
                   ? 'border-[#0F9D76] bg-[#E6F7F1]/75 dark:bg-emerald-950/45 text-[#0B7D5D] dark:text-emerald-300 shadow-xs'
                   : 'border-slate-200 dark:border-[#263B34] bg-white dark:bg-[#172520] text-slate-600 dark:text-slate-300 hover:border-[#0F9D76]/50'
@@ -337,7 +342,7 @@ export function AuthModal({
                 setMethod('gmail');
                 setErrorMsg('');
               }}
-              className={`min-h-[46px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              className={`min-h-[42px] sm:min-h-[46px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 method === 'gmail'
                   ? 'border-[#0F9D76] bg-[#E6F7F1]/75 dark:bg-emerald-950/45 text-[#0B7D5D] dark:text-emerald-300 shadow-xs'
                   : 'border-slate-200 dark:border-[#263B34] bg-white dark:bg-[#172520] text-slate-600 dark:text-slate-300 hover:border-[#0F9D76]/50'
@@ -380,14 +385,14 @@ export function AuthModal({
                         setErrorMsg('');
                       }}
                       placeholder="8811 2233 эсвэл +976 88112233"
-                      className="w-full min-h-[48px] px-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76] tabular-nums"
+                      className="w-full min-h-[44px] sm:min-h-[48px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76] tabular-nums"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="auth-phone-name"
-                      className="block text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
+                      className="block text-xs sm:text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
                     >
                       {authMode === 'signup'
                         ? 'Таны овог, нэр *'
@@ -403,20 +408,20 @@ export function AuthModal({
                         setErrorMsg('');
                       }}
                       placeholder="Жишээ нь: Б. Алтанцэцэг"
-                      className="w-full min-h-[48px] px-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                      className="w-full min-h-[44px] sm:min-h-[48px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full min-h-[50px] px-5 py-3 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
+                    className="w-full min-h-[44px] sm:min-h-[50px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
                   >
                     Баталгаажуулах код авах
                   </button>
                 </form>
               ) : (
                 <form onSubmit={handleVerifySubmit} className="space-y-3.5">
-                  <div className="p-3.5 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] flex items-center justify-between gap-2 text-xs sm:text-sm">
+                  <div className="p-3 sm:p-3.5 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] flex items-center justify-between gap-2 text-xs sm:text-sm">
                     <div className="min-w-0">
                       <p className="text-slate-500 dark:text-slate-400">
                         Код илгээсэн дугаар
@@ -439,12 +444,12 @@ export function AuthModal({
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                       <label
                         htmlFor="auth-otp"
-                        className="text-sm font-medium text-[#1E293B] dark:text-slate-200"
+                        className="text-xs sm:text-sm font-medium text-[#1E293B] dark:text-slate-200"
                       >
-                        4 оронтой баталгаажуулах код
+                        4 оронтой код
                       </label>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E6F7F1] dark:bg-emerald-950/60 text-[11px] font-bold text-[#0B7D5D] dark:text-emerald-300 tabular-nums">
                         <KeyRound className="w-3 h-3" aria-hidden="true" />
@@ -463,13 +468,13 @@ export function AuthModal({
                         setErrorMsg('');
                       }}
                       placeholder="1234"
-                      className="w-full min-h-[50px] px-4 py-2.5 text-center font-mono text-xl font-bold tracking-[0.35em] bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 focus:outline-none focus:border-[#0F9D76]"
+                      className="w-full min-h-[46px] sm:min-h-[50px] px-4 py-2 text-center font-mono text-xl font-bold tracking-[0.35em] bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-300 dark:placeholder:text-slate-600 focus:outline-none focus:border-[#0F9D76]"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full min-h-[50px] px-5 py-3 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
+                    className="w-full min-h-[44px] sm:min-h-[50px] px-4 sm:px-5 py-2.5 sm:py-3 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
                   >
                     <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                     <span>
@@ -482,7 +487,7 @@ export function AuthModal({
                   <button
                     type="button"
                     onClick={handleQuickDemoVerify}
-                    className="w-full min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-[#0F9D76]/15 hover:bg-[#D2F2E5] dark:hover:bg-[#0F9D76]/25 rounded-xl transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] sm:min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-[#0F9D76]/15 hover:bg-[#D2F2E5] dark:hover:bg-[#0F9D76]/25 rounded-xl transition-colors cursor-pointer"
                   >
                     Туршилтын код ({DEMO_VERIFICATION_CODE})-оор шууд нэвтрэх
                   </button>
@@ -499,7 +504,7 @@ export function AuthModal({
                   <button
                     type="button"
                     onClick={() => handleDemoGooglePick(DEMO_GOOGLE_ACCOUNTS[0])}
-                    className="w-full min-h-[52px] px-4 py-3 rounded-xl bg-white dark:bg-[#172520] hover:bg-slate-50 dark:hover:bg-[#1C2E28] border border-slate-200 dark:border-[#2A4038] shadow-sm flex items-center justify-center gap-3 text-sm font-bold text-[#1E293B] dark:text-white transition-all cursor-pointer"
+                    className="w-full min-h-[44px] sm:min-h-[52px] px-4 py-2.5 sm:py-3 rounded-xl bg-white dark:bg-[#172520] hover:bg-slate-50 dark:hover:bg-[#1C2E28] border border-slate-200 dark:border-[#2A4038] shadow-sm flex items-center justify-center gap-2.5 sm:gap-3 text-xs sm:text-sm font-bold text-[#1E293B] dark:text-white transition-all cursor-pointer"
                   >
                     <GoogleLogoIcon />
                     <span>Gmail-ээр нэвтрэх (Google)</span>
@@ -515,9 +520,9 @@ export function AuthModal({
                           key={acc.email}
                           type="button"
                           onClick={() => handleDemoGooglePick(acc)}
-                          className="w-full p-3 rounded-xl border border-slate-200/80 dark:border-[#243630] bg-[#F8FAFC] dark:bg-[#0E1714] hover:border-[#0F9D76] dark:hover:border-emerald-500/60 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+                          className="w-full p-2.5 sm:p-3 rounded-xl border border-slate-200/80 dark:border-[#243630] bg-[#F8FAFC] dark:bg-[#0E1714] hover:border-[#0F9D76] dark:hover:border-emerald-500/60 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
                         >
-                          <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                             <div className="w-9 h-9 rounded-full bg-[#E6F7F1] dark:bg-emerald-950/70 text-[#0B7D5D] dark:text-emerald-300 font-bold text-sm flex items-center justify-center shrink-0">
                               {acc.name.charAt(0)}
                             </div>
@@ -544,7 +549,7 @@ export function AuthModal({
                       setShowCustomGmail(true);
                       setErrorMsg('');
                     }}
-                    className="w-full min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0B7D5D] dark:hover:text-emerald-300 bg-slate-100/80 dark:bg-[#192823] rounded-xl transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] sm:min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0B7D5D] dark:hover:text-emerald-300 bg-slate-100/80 dark:bg-[#192823] rounded-xl transition-colors cursor-pointer"
                   >
                     Өөр Gmail хаягаар {authMode === 'signup' ? 'бүртгүүлэх' : 'нэвтрэх'}
                   </button>
@@ -571,7 +576,7 @@ export function AuthModal({
                   <div>
                     <label
                       htmlFor="auth-gmail-email"
-                      className="block text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
+                      className="block text-xs sm:text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
                     >
                       Gmail хаяг *
                     </label>
@@ -585,14 +590,14 @@ export function AuthModal({
                         setErrorMsg('');
                       }}
                       placeholder="name@gmail.com"
-                      className="w-full min-h-[48px] px-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                      className="w-full min-h-[44px] sm:min-h-[48px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="auth-gmail-name"
-                      className="block text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
+                      className="block text-xs sm:text-sm font-medium text-[#1E293B] dark:text-slate-200 mb-1.5"
                     >
                       {authMode === 'signup'
                         ? 'Таны овог, нэр *'
@@ -608,13 +613,13 @@ export function AuthModal({
                         setErrorMsg('');
                       }}
                       placeholder="Жишээ нь: Б. Тэмүүлэн"
-                      className="w-full min-h-[48px] px-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                      className="w-full min-h-[44px] sm:min-h-[48px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full min-h-[50px] px-5 py-3 inline-flex items-center justify-center gap-2.5 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
+                    className="w-full min-h-[44px] sm:min-h-[50px] px-4 sm:px-5 py-2.5 sm:py-3 inline-flex items-center justify-center gap-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
                   >
                     <GoogleLogoIcon />
                     <span>

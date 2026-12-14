@@ -101,7 +101,7 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#111C18]/92 backdrop-blur-md shadow-sm shadow-slate-900/5 dark:shadow-black/30 transition-colors">
-      <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-6">
+      <div className="max-w-[1200px] mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#top"
@@ -112,7 +112,7 @@ export function Header({
           className="inline-flex items-center gap-1.5 sm:gap-2.5 text-sm sm:text-lg font-bold tracking-tight text-[#1E293B] dark:text-slate-100 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D76] rounded-lg"
         >
           <span
-            className="w-7 h-7 sm:w-7 sm:h-7 rounded-lg bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0F9D76] dark:text-emerald-400 inline-flex items-center justify-center shrink-0 shadow-xs"
+            className="w-7 h-7 rounded-lg bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0F9D76] dark:text-emerald-400 inline-flex items-center justify-center shrink-0 shadow-xs"
             aria-hidden="true"
           >
             <svg
@@ -224,8 +224,8 @@ export function Header({
               </button>
 
               {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white dark:bg-[#131F1B] shadow-xl shadow-slate-950/15 dark:shadow-black/60 ring-1 ring-slate-900/8 dark:ring-white/10 p-2 z-50">
-                  <div className="px-3 py-2.5 border-b border-slate-100 dark:border-[#22342E]">
+                <div className="absolute right-0 mt-2 w-60 sm:w-64 rounded-2xl bg-white dark:bg-[#131F1B] shadow-xl shadow-slate-950/15 dark:shadow-black/60 ring-1 ring-slate-900/8 dark:ring-white/10 p-2 z-50">
+                  <div className="px-3 py-2 border-b border-slate-100 dark:border-[#22342E]">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-bold text-[#1E293B] dark:text-white truncate">
                         {currentUser.name}
@@ -304,10 +304,10 @@ export function Header({
       {/* Mobile / Tablet Slide-Down Navigation Sheet */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-slate-200/80 dark:border-[#22342E] bg-white/98 dark:bg-[#111C18]/98 backdrop-blur-lg shadow-xl">
-          <div className="max-w-[1200px] mx-auto px-4 py-4 space-y-4">
+          <div className="max-w-[1200px] mx-auto px-4 py-3.5 space-y-3">
             {/* User Account Card inside Mobile Menu */}
             {currentUser ? (
-              <div className="p-3.5 rounded-2xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/70 dark:border-[#243630] flex items-center justify-between gap-3">
+              <div className="p-3 rounded-2xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/70 dark:border-[#243630] flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white text-sm font-bold inline-flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(15,157,118,0.38)]">
                     {currentUser.name.charAt(0).toUpperCase()}
@@ -343,14 +343,14 @@ export function Header({
                   setMobileMenuOpen(false);
                   onOpenAuthModal();
                 }}
-                className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-[0_2px_10px_rgba(15,157,118,0.38)] transition-all cursor-pointer"
+                className="w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-[0_2px_10px_rgba(15,157,118,0.38)] transition-all cursor-pointer"
               >
                 <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Нэвтрэх / Бүртгүүлэх</span>
               </button>
             )}
 
-            <div className="grid grid-cols-1 gap-1.5">
+            <div className="grid grid-cols-1 gap-1">
               {mobileDrawerItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activePage === item.id;
@@ -359,13 +359,13 @@ export function Header({
                     key={item.id}
                     type="button"
                     onClick={() => handleMobileNav(item.id)}
-                    className={`min-h-[48px] px-3.5 py-2.5 rounded-xl flex items-center justify-between text-sm font-semibold transition-colors cursor-pointer ${
+                    className={`min-h-[44px] px-3.5 py-2 rounded-xl flex items-center justify-between text-sm font-semibold transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0B7D5D] dark:text-emerald-300'
                         : 'text-[#1E293B] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-[#182722]'
                     }`}
                   >
-                    <span className="flex items-center gap-3">
+                    <span className="flex items-center gap-2.5">
                       <Icon
                         className={`w-4 h-4 shrink-0 ${
                           isActive
@@ -392,10 +392,10 @@ export function Header({
                   setMobileMenuOpen(false);
                   onOpenInstallModal();
                 }}
-                className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0B7D5D] dark:text-emerald-300 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0B7D5D] dark:text-emerald-300 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Утсанд апп болгож суулгах</span>
+                <span>Апп болгож суулгах</span>
               </button>
             )}
           </div>

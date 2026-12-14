@@ -31,7 +31,7 @@ interface ReceptionDashboardProps {
     message: string;
     promoCode?: string;
     expiresAt?: string;
-  }) => void;
+  }) => Promise<boolean>;
   onTogglePromotionActive: (promotionId: string) => void;
   onDeletePromotion: (promotionId: string) => void;
   onUpdateStatus: (appointmentId: string, status: AppointmentStatus) => void;
@@ -123,20 +123,20 @@ export function ReceptionDashboard({
   ];
 
   return (
-    <section className="py-6 sm:py-10">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-5 sm:space-y-6">
+    <section className="py-4 sm:py-10">
+      <div className="max-w-[1200px] mx-auto px-3.5 sm:px-6 space-y-4 sm:space-y-6">
         {/* Top Reception Header */}
         <GlideIn trigger="mount" duration={1.1} yOffset={28}>
-          <div className="bg-white/88 dark:bg-[#131F1B]/90 backdrop-blur-md rounded-2xl p-4 sm:p-6 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-white/88 dark:bg-[#131F1B]/90 backdrop-blur-md rounded-2xl p-3.5 sm:p-6 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
             <div>
-              <p className="text-xs sm:text-sm font-medium text-[#0B7D5D] dark:text-emerald-400">
-                Хүлээн авах хэсэг · Шуурхай удирдлагын самбар
+              <p className="text-[11px] sm:text-sm font-medium text-[#0B7D5D] dark:text-emerald-400">
+                Хүлээн авах хэсэг · Удирдлага
               </p>
-              <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#1E293B] dark:text-slate-100 mt-1">
+              <h1 className="font-display font-bold text-xl sm:text-3xl text-[#1E293B] dark:text-slate-100 mt-0.5 sm:mt-1">
                 Өдрийн цаг захиалгын бүртгэл
               </h1>
             </div>
-            <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 w-full md:w-auto">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto">
               <button
                 type="button"
                 onClick={() => {
@@ -144,25 +144,27 @@ export function ReceptionDashboard({
                     .getElementById('admin-promotions-section')
                     ?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-[#D2F2E5] dark:hover:bg-emerald-900/60 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] sm:min-h-[48px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-[#D2F2E5] dark:hover:bg-emerald-900/60 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Megaphone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Урамшуулал илгээх</span>
+                <Megaphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">Урамшуулал</span>
+                <span className="hidden sm:inline">Урамшуулал илгээх</span>
               </button>
               <button
                 type="button"
                 onClick={onResetDemoData}
-                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-[#182722] hover:bg-slate-50 dark:hover:bg-[#1E312B] shadow-sm shadow-slate-900/8 dark:shadow-black/35 hover:shadow-md ring-1 ring-slate-900/6 dark:ring-white/10 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] sm:min-h-[48px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-[#182722] hover:bg-slate-50 dark:hover:bg-[#1E312B] shadow-sm shadow-slate-900/8 dark:shadow-black/35 hover:shadow-md ring-1 ring-slate-900/6 dark:ring-white/10 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Жишээ өгөгдөл сэргээх</span>
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">Жишээ сэргээх</span>
+                <span className="hidden sm:inline">Жишээ өгөгдөл сэргээх</span>
               </button>
               <button
                 type="button"
                 onClick={onAddWalkInBooking}
-                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="col-span-2 sm:col-span-1 min-h-[42px] sm:min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Plus className="w-4 h-4" aria-hidden="true" />
+                <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Шууд цаг бүртгэх</span>
               </button>
             </div>
@@ -178,43 +180,43 @@ export function ReceptionDashboard({
           scaleFrom={0.97}
         >
           <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-[#243630]">
-            <div className="p-4 sm:p-5">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="p-3 sm:p-5">
+              <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
                 Өнөөдрийн идэвхтэй
               </p>
-              <p className="mt-1.5 text-2xl font-display font-bold text-[#1E293B] dark:text-slate-100 tabular-nums">
+              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-display font-bold text-[#1E293B] dark:text-slate-100 tabular-nums">
                 <AnimatedNumber value={todayStats.total} durationMs={1500} />
               </p>
             </div>
-            <div className="p-4 sm:p-5">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="p-3 sm:p-5">
+              <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
                 Баталгаажсан
               </p>
-              <p className="mt-1.5 text-2xl font-display font-bold text-[#0F9D76] dark:text-emerald-400 tabular-nums">
+              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-display font-bold text-[#0F9D76] dark:text-emerald-400 tabular-nums">
                 <AnimatedNumber value={todayStats.confirmed} durationMs={1550} />
               </p>
             </div>
-            <div className="p-4 sm:p-5">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="p-3 sm:p-5">
+              <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
                 Хүлээгдэж буй
               </p>
-              <p className="mt-1.5 text-2xl font-display font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-display font-bold text-amber-700 dark:text-amber-400 tabular-nums">
                 <AnimatedNumber value={todayStats.pending} durationMs={1600} />
               </p>
             </div>
-            <div className="p-4 sm:p-5">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="p-3 sm:p-5">
+              <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
                 Эмнэлэгт ирсэн
               </p>
-              <p className="mt-1.5 text-2xl font-display font-bold text-sky-700 dark:text-sky-400 tabular-nums">
+              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-display font-bold text-sky-700 dark:text-sky-400 tabular-nums">
                 <AnimatedNumber value={todayStats.arrived} durationMs={1650} />
               </p>
             </div>
-            <div className="p-4 sm:p-5 col-span-2 sm:col-span-1">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="p-3 sm:p-5 col-span-2 sm:col-span-1">
+              <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
                 Өнөөдрийн сул цаг
               </p>
-              <p className="mt-1.5 text-2xl font-display font-bold text-[#1E293B] dark:text-slate-100 tabular-nums">
+              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-display font-bold text-[#1E293B] dark:text-slate-100 tabular-nums">
                 <AnimatedNumber value={todayStats.openSlots} durationMs={1700} />
               </p>
             </div>
@@ -223,10 +225,10 @@ export function ReceptionDashboard({
 
         {/* Filter & Search Toolbar */}
         <GlideIn trigger="mount" delay={0.26} duration={1.15} yOffset={30}>
-          <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 p-3.5 sm:p-5 space-y-3 sm:space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
             {/* Date Filter */}
-            <div className="grid grid-cols-3 sm:inline-flex items-center gap-1.5 p-1 bg-[#F4F7F5] dark:bg-[#0E1714] shadow-inner rounded-xl w-full sm:w-fit">
+            <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 sm:gap-1.5 p-1 bg-[#F4F7F5] dark:bg-[#0E1714] shadow-inner rounded-xl w-full sm:w-fit">
               <button
                 type="button"
                 onClick={() => setDateFilter('today')}
@@ -263,12 +265,12 @@ export function ReceptionDashboard({
             </div>
 
             {/* Search & Doctor Select */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5">
               <select
                 aria-label="Эмчээр шүүх"
                 value={doctorFilter}
                 onChange={(e) => setDoctorFilter(e.target.value)}
-                className="min-h-[48px] px-3.5 py-2 text-sm bg-white dark:bg-[#0E1714] shadow-sm shadow-slate-900/6 ring-1 ring-slate-900/8 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+                className="min-h-[42px] sm:min-h-[48px] px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-[#0E1714] shadow-sm shadow-slate-900/6 ring-1 ring-slate-900/8 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
               >
                 <option value="all">Бүх эмч нар</option>
                 {DOCTORS.map((d) => (
@@ -289,14 +291,14 @@ export function ReceptionDashboard({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Код, нэр, утас..."
                   aria-label="Үйлчлүүлэгч хайх"
-                  className="w-full min-h-[48px] pl-9 pr-4 py-2 text-sm bg-white dark:bg-[#0E1714] shadow-sm shadow-slate-900/6 ring-1 ring-slate-900/8 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+                  className="w-full min-h-[42px] sm:min-h-[48px] pl-9 pr-4 py-2 text-xs sm:text-sm bg-white dark:bg-[#0E1714] shadow-sm shadow-slate-900/6 ring-1 ring-slate-900/8 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
                 />
               </div>
             </div>
           </div>
 
           {/* Status Segmented Filter */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-[#22342E]">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pt-2 border-t border-slate-100 dark:border-[#22342E]">
             {statusTabs.map((tab) => {
               const active = statusFilter === tab;
               return (
@@ -304,7 +306,7 @@ export function ReceptionDashboard({
                   key={tab}
                   type="button"
                   onClick={() => setStatusFilter(tab)}
-                  className={`min-h-[40px] px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[38px] sm:min-h-[40px] px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.38)]'
                       : 'bg-[#F4F7F5] dark:bg-[#182621] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white hover:shadow-sm'
@@ -373,7 +375,7 @@ export function ReceptionDashboard({
                   );
                   return (
                     <StaggerWaveItem key={apt.id} duration={0.98} yOffset={24} scaleFrom={0.97}>
-                      <div className="p-4 space-y-3">
+                      <div className="p-3.5 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <button
@@ -383,9 +385,9 @@ export function ReceptionDashboard({
                           >
                             {apt.code}
                           </button>
-                          <p className="font-display font-bold text-base text-[#1E293B] dark:text-slate-100 tabular-nums mt-0.5">
+                          <p className="font-display font-bold text-sm sm:text-base text-[#1E293B] dark:text-slate-100 tabular-nums mt-0.5">
                             {apt.time} ·{' '}
-                            <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                            <span className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
                               {apt.date}
                             </span>
                           </p>
@@ -393,15 +395,14 @@ export function ReceptionDashboard({
                         <StatusLabel status={apt.status} compact />
                       </div>
 
-                      <div className="text-sm space-y-1">
+                      <div className="text-xs sm:text-sm space-y-0.5">
                         <p className="font-semibold text-[#1E293B] dark:text-slate-100">
                           {apt.patientName}{' '}
                           <span className="text-xs font-normal text-slate-500 dark:text-slate-400 tabular-nums">
-                            ({formatPhoneDisplay(apt.patientPhone)} ·{' '}
-                            {apt.source})
+                            ({formatPhoneDisplay(apt.patientPhone)})
                           </span>
                         </p>
-                        <p className="text-xs text-slate-700 dark:text-slate-300">
+                        <p className="text-xs text-slate-600 dark:text-slate-300">
                           {srv?.name} ·{' '}
                           <span className="font-semibold">{doc?.name}</span> ·{' '}
                           <span className="font-bold tabular-nums">
@@ -410,14 +411,14 @@ export function ReceptionDashboard({
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap gap-2 pt-1">
+                      <div className="flex flex-wrap gap-2 pt-0.5">
                         {apt.status === 'Хүлээгдэж буй' && (
                           <button
                             type="button"
                             onClick={() =>
                               onUpdateStatus(apt.id, 'Баталгаажсан')
                             }
-                            className="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white rounded-xl transition-all cursor-pointer"
+                            className="flex-1 min-h-[40px] px-2.5 py-1.5 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white rounded-xl transition-all cursor-pointer whitespace-nowrap"
                           >
                             Баталгаажуулах
                           </button>
@@ -427,7 +428,7 @@ export function ReceptionDashboard({
                           <button
                             type="button"
                             onClick={() => onUpdateStatus(apt.id, 'Ирсэн')}
-                            className="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-600 hover:text-white rounded-xl transition-colors cursor-pointer"
+                            className="flex-1 min-h-[40px] px-2.5 py-1.5 text-xs font-semibold text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-600 hover:text-white rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                           >
                             Ирсэн
                           </button>
@@ -438,7 +439,7 @@ export function ReceptionDashboard({
                             onClick={() =>
                               onUpdateStatus(apt.id, 'Цуцлагдсан')
                             }
-                            className="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-600 hover:text-white rounded-xl transition-colors cursor-pointer"
+                            className="flex-1 min-h-[40px] px-2.5 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-600 hover:text-white rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                           >
                             Цуцлах
                           </button>
@@ -449,7 +450,7 @@ export function ReceptionDashboard({
                             onClick={() =>
                               onUpdateStatus(apt.id, 'Баталгаажсан')
                             }
-                            className="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#192823] hover:bg-slate-200 dark:hover:bg-[#22352E] rounded-xl transition-colors cursor-pointer"
+                            className="flex-1 min-h-[40px] px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#192823] hover:bg-slate-200 dark:hover:bg-[#22352E] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                           >
                             Сэргээх
                           </button>

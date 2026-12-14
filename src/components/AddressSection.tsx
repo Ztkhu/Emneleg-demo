@@ -438,7 +438,7 @@ function ClinicMapCanvas({
   };
 
   return (
-    <div className="relative w-full h-[360px] sm:h-[520px] rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#0E1814] shadow-lg shadow-slate-900/10 dark:shadow-black/45 ring-1 ring-slate-900/6 dark:ring-white/10">
+    <div className="relative w-full h-[280px] sm:h-[520px] rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#0E1814] shadow-lg shadow-slate-900/10 dark:shadow-black/45 ring-1 ring-slate-900/6 dark:ring-white/10">
       <GoogleMap
         key={isDark ? 'dark-map' : 'light-map'}
         mapId="DEMO_MAP_ID"
@@ -772,22 +772,22 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
     apiStatus === APILoadingStatus.FAILED;
 
   return (
-    <section className="py-6 sm:py-12">
+    <section className="py-4 sm:py-12">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <GlideIn
           trigger="mount"
           duration={1.1}
           yOffset={30}
-          className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+          className="mb-4 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4"
         >
           <div>
             <p className="text-xs sm:text-sm font-bold text-[#0B7D5D] dark:text-emerald-400">
               Байршил ба чиглэл
             </p>
-            <h1 className="font-display font-bold text-2xl sm:text-4xl text-[#1E293B] dark:text-slate-100 mt-1">
+            <h1 className="font-display font-bold text-xl sm:text-4xl text-[#1E293B] dark:text-slate-100 mt-0.5 sm:mt-1">
               Таны эмнэлгийн хаяг
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 max-w-2xl">
+            <p className="hidden sm:block text-base text-slate-600 dark:text-slate-300 mt-2 max-w-2xl">
               Эмнэлгийн байршлыг Google Maps дээрээс харж, очих маршрутаа
               шууд тооцоолоорой.
             </p>
@@ -797,7 +797,7 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
             href={externalMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 text-sm font-semibold rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#1E293B] dark:text-slate-100 shadow-md shadow-slate-900/8 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 hover:bg-white dark:hover:bg-[#1E312B] transition-all whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 min-h-[42px] sm:min-h-[48px] px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#1E293B] dark:text-slate-100 shadow-md shadow-slate-900/8 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 hover:bg-white dark:hover:bg-[#1E312B] transition-all whitespace-nowrap shrink-0"
           >
             <ExternalLink
               className="w-4 h-4 text-[#0F9D76] dark:text-emerald-400"
@@ -807,9 +807,9 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
           </a>
         </GlideIn>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start">
           {/* Left Column: Address Info & Route Finder */}
-          <div className="lg:col-span-5 space-y-5 sm:space-y-6">
+          <div className="lg:col-span-5 space-y-4 sm:space-y-6">
             {/* Clinic Details Card */}
             <GlideIn
               trigger="mount"
@@ -817,53 +817,53 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
               duration={1.1}
               yOffset={32}
               scaleFrom={0.96}
-              className="p-4 sm:p-7 rounded-2xl bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 space-y-5"
+              className="p-4 sm:p-7 rounded-2xl bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 space-y-4 sm:space-y-5"
             >
-              <div className="flex items-start gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-xs">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-xs">
                   <MapPin className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-xs font-bold text-[#0B7D5D] dark:text-emerald-400">
                     Албан ёсны хаяг
                   </p>
-                  <p className="font-display font-bold text-lg text-[#1E293B] dark:text-white mt-0.5 leading-snug">
+                  <p className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-white mt-0.5 leading-snug">
                     {CLINIC_DISPLAY_ADDRESS}
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-1">
                     {clinicPlace?.formattedAddress || CLINIC_CITY_LABEL}
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-200/80 dark:border-[#243630]">
-                <div className="flex items-start gap-2.5">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 pt-3.5 sm:pt-4 border-t border-slate-200/80 dark:border-[#243630]">
+                <div className="flex items-start gap-2">
                   <Clock
                     className="w-4 h-4 text-[#0F9D76] dark:text-emerald-400 mt-0.5 shrink-0"
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      Ажиллах цагийн хуваарь
+                    <p className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Цагийн хуваарь
                     </p>
-                    <p className="text-sm font-bold text-[#1E293B] dark:text-slate-100 mt-0.5 tabular-nums">
+                    <p className="text-xs sm:text-sm font-bold text-[#1E293B] dark:text-slate-100 mt-0.5 tabular-nums">
                       {CLINIC_HOURS}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2.5">
+                <div className="flex items-start gap-2">
                   <Phone
                     className="w-4 h-4 text-[#0F9D76] dark:text-emerald-400 mt-0.5 shrink-0"
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
                       Лавлах утас
                     </p>
                     <a
                       href="tel:77002026"
-                      className="text-sm font-bold text-[#1E293B] dark:text-slate-100 hover:text-[#0F9D76] dark:hover:text-emerald-400 mt-0.5 inline-block tabular-nums"
+                      className="text-xs sm:text-sm font-bold text-[#1E293B] dark:text-slate-100 hover:text-[#0F9D76] dark:hover:text-emerald-400 mt-0.5 inline-block tabular-nums"
                     >
                       {CLINIC_PHONE}
                     </a>
@@ -871,11 +871,11 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-1 sm:pt-2">
                 <button
                   type="button"
                   onClick={onStartBooking}
-                  className="w-full min-h-[48px] px-5 py-3 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_4px_14px_rgba(15,157,118,0.38)] hover:shadow-[0_6px_18px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
+                  className="w-full min-h-[42px] sm:min-h-[48px] px-4 sm:px-5 py-2.5 sm:py-3 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_4px_14px_rgba(15,157,118,0.38)] hover:shadow-[0_6px_18px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
                 >
                   <CalendarPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Энэ салбарт цаг захиалах</span>
@@ -890,14 +890,14 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
               duration={1.15}
               yOffset={32}
               scaleFrom={0.96}
-              className="p-4 sm:p-7 rounded-2xl bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 space-y-4"
+              className="p-4 sm:p-7 rounded-2xl bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 space-y-3.5 sm:space-y-4"
             >
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-display font-bold text-lg text-[#1E293B] dark:text-white">
+                  <h2 className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-white">
                     Зам ба хугацаа тооцоолох
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Хөдлөх байршлаа сонгож эмнэлэг хүрэх чиглэлийг харна уу
                   </p>
                 </div>
@@ -959,8 +959,8 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
                   value={originQuery}
                   onInput={handleOriginInput}
                   disabled={!clinicPlace}
-                  placeholder="Жишээ нь: Сүхбаатарын талбай, Драгон..."
-                  className="w-full min-h-[46px] pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white dark:bg-[#182722] text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 ring-1 ring-slate-200 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] shadow-xs"
+                  placeholder="Жишээ нь: Сүхбаатарын талбай..."
+                  className="w-full min-h-[42px] sm:min-h-[46px] pl-10 pr-4 py-2 text-sm rounded-xl bg-white dark:bg-[#182722] text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 ring-1 ring-slate-200 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] shadow-xs"
                 />
                 {suggestionsLoading && (
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
@@ -1012,13 +1012,13 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
                 type="button"
                 onClick={handleUseCurrentLocation}
                 disabled={!clinicPlace || geoLoading}
-                className="w-full min-h-[44px] px-4 py-2.5 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#E6F7F1] dark:bg-[#0F9D76]/15 text-[#0B7D5D] dark:text-emerald-300 hover:bg-[#D4F2E6] dark:hover:bg-[#0F9D76]/25 transition-all cursor-pointer disabled:opacity-50"
+                className="w-full min-h-[42px] sm:min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#E6F7F1] dark:bg-[#0F9D76]/15 text-[#0B7D5D] dark:text-emerald-300 hover:bg-[#D4F2E6] dark:hover:bg-[#0F9D76]/25 transition-all cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 <Navigation className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
                   {geoLoading
                     ? 'Байршил тодорхойлж байна...'
-                    : 'Миний одоогийн байршлаас зам тооцоолох'}
+                    : 'Одоогийн байршлаас зам тооцоолох'}
                 </span>
               </button>
 
@@ -1029,7 +1029,7 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
               )}
 
               {selectedOrigin && (
-                <div className="p-4 rounded-xl bg-[#E6F7F1]/75 dark:bg-emerald-950/35 ring-1 ring-[#0F9D76]/20 space-y-2">
+                <div className="p-3.5 sm:p-4 rounded-xl bg-[#E6F7F1]/75 dark:bg-emerald-950/35 ring-1 ring-[#0F9D76]/20 space-y-2">
                   <p className="text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300">
                     Эхлэх цэг: {selectedOrigin.label}
                   </p>
@@ -1077,24 +1077,24 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
             className="lg:col-span-7"
           >
             {isAuthFailed || clinicError ? (
-              <div className="h-[360px] sm:h-[520px] rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10">
-                <div className="w-12 h-12 rounded-2xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center mb-4">
+              <div className="h-[280px] sm:h-[520px] rounded-2xl p-5 sm:p-8 flex flex-col items-center justify-center text-center bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center mb-3 sm:mb-4">
                   <MapPin className="w-6 h-6" aria-hidden="true" />
                 </div>
-                <p className="font-display font-bold text-lg text-[#1E293B] dark:text-white">
+                <p className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-white">
                   {clinicError || 'Google Maps ачаалахад алдаа гарлаа'}
                 </p>
-                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5 max-w-md">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 max-w-md">
                   {CLINIC_DISPLAY_ADDRESS}, {CLINIC_CITY_LABEL}
                 </p>
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => {
                       lastClinicFetchRef.current = null;
                       setClinicRetryCount((c) => c + 1);
                     }}
-                    className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] text-white shadow-[0_2px_10px_rgba(15,157,118,0.38)] transition-all cursor-pointer"
+                    className="min-h-[42px] sm:min-h-[48px] inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] text-white shadow-[0_2px_10px_rgba(15,157,118,0.38)] transition-all cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" aria-hidden="true" />
                     <span>Дахин ачаалах</span>
@@ -1103,7 +1103,7 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
                     href={externalMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-white dark:bg-[#182722] text-[#1E293B] dark:text-slate-100 ring-1 ring-slate-200 dark:ring-white/10 shadow-sm"
+                    className="min-h-[42px] sm:min-h-[48px] inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white dark:bg-[#182722] text-[#1E293B] dark:text-slate-100 ring-1 ring-slate-200 dark:ring-white/10 shadow-sm"
                   >
                     <ExternalLink className="w-4 h-4" aria-hidden="true" />
                     <span>Google Maps дээр нээх</span>
@@ -1111,14 +1111,14 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
                 </div>
               </div>
             ) : !clinicPlace ? (
-              <div className="h-[360px] sm:h-[520px] rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10">
-                <div className="w-12 h-12 rounded-2xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center mb-4">
+              <div className="h-[280px] sm:h-[520px] rounded-2xl p-5 sm:p-8 flex flex-col items-center justify-center text-center bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center mb-3 sm:mb-4">
                   <MapPin className="w-6 h-6" aria-hidden="true" />
                 </div>
-                <p className="font-display font-bold text-lg text-[#1E293B] dark:text-white">
+                <p className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-white">
                   Google Maps байршлыг ачаалж байна...
                 </p>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
                   {CLINIC_DISPLAY_ADDRESS}
                 </p>
               </div>
@@ -1145,17 +1145,17 @@ export function AddressSection({ isDark, onStartBooking }: AddressSectionProps) 
 
   if (!apiKey) {
     return (
-      <section className="py-10 sm:py-14">
+      <section className="py-6 sm:py-14">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-          <div className="p-8 rounded-2xl bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg ring-1 ring-slate-900/5 dark:ring-white/10 text-center">
-            <h1 className="font-display font-bold text-2xl text-[#1E293B] dark:text-white">
+          <div className="p-5 sm:p-8 rounded-2xl bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg ring-1 ring-slate-900/5 dark:ring-white/10 text-center">
+            <h1 className="font-display font-bold text-xl sm:text-2xl text-[#1E293B] dark:text-white">
               Таны эмнэлгийн хаяг
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2">
               {CLINIC_DISPLAY_ADDRESS}, {CLINIC_CITY_LABEL} · Утас:{' '}
               {CLINIC_PHONE}
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+            <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-2">
               Google Maps API түлхүүр тохируулагдаагүй тул интерактив газрын зураг түр хаалттай байна.
             </p>
           </div>

@@ -238,6 +238,10 @@ export default function App() {
   const knownBookingCodesRef = useRef<Set<string>>(
     new Set(appointments.map((a) => a.code))
   );
+  const initialAnnouncementsSyncedRef = useRef(false);
+  const initialBookingsSyncedRef = useRef(false);
+  const lastAnnouncementsSigRef = useRef('');
+  const lastBookingsSigRef = useRef('');
 
   useEffect(() => {
     knownAnnouncementIdsRef.current = new Set(promotions.map((p) => p.id));
@@ -304,81 +308,176 @@ export default function App() {
   useEffect(() => {
     let isMounted = true;
 
-    const loadInitialFromSupabase = async () => {
-      const [annRes, bookRes] = await Promise.all([
-        fetchAnnouncementsFromSupabase(),
-        fetchBookingsFromSupabase(),
-      ]);
+    const surfaceSupabaseLoadError = (errMsg: string) => {
+      setToastMessage(`Supabase алдаа: ${errMsg}`);
+    };
+
+    const syncAnnouncements = async (isInitialLoad: boolean) => {
+      const annRes = await fetchAnnouncementsFromSupabase({
+        activeOnly: !isAdminRouteRef.current,
+      });
 
       if (!isMounted) return;
 
-      if (!annRes.error && annRes.data !== null) {
-        knownAnnouncementIdsRef.current = new Set(
-          annRes.data.map((p) => p.id)
-        );
-        setPromotions(annRes.data);
+      if (annRes.error || annRes.data === null) {
+        if (isInitialLoad && annRes.error) {
+          surfaceSupabaseLoadError(annRes.error);
+        }
+        return;
       }
 
-      if (!bookRes.error && bookRes.data !== null) {
-        knownBookingCodesRef.current = new Set(bookRes.data.map((b) => b.code));
-        setAppointments(bookRes.data);
+      const incomingRows = annRes.data;
+      const nextSig = incomingRows
+        .map(
+          (p) =>
+            `${p.id}:${p.isActive ? '1' : '0'}:${p.title}:${p.message}:${p.promoCode ?? ''}`
+        )
+        .join('|');
+
+      if (!initialAnnouncementsSyncedRef.current) {
+        initialAnnouncementsSyncedRef.current = true;
+        knownAnnouncementIdsRef.current = new Set(incomingRows.map((p) => p.id));
+        lastAnnouncementsSigRef.current = nextSig;
+        setPromotions(incomingRows);
+        return;
+      }
+
+      const newlyAdded = incomingRows.filter(
+        (p) => !knownAnnouncementIdsRef.current.has(p.id)
+      );
+      for (const p of incomingRows) {
+        knownAnnouncementIdsRef.current.add(p.id);
+      }
+
+      if (lastAnnouncementsSigRef.current !== nextSig) {
+        lastAnnouncementsSigRef.current = nextSig;
+        setPromotions(incomingRows);
+      }
+
+      const newestActive = newlyAdded.find((p) => p.isActive);
+      if (newestActive && !isAdminRouteRef.current) {
+        playNotificationChime();
+        if (getBrowserNotificationPermission() === 'granted') {
+          void showBrowserPromoNotification(newestActive);
+        }
+        setToastMessage(`Шинэ урамшуулал: ${newestActive.title}`);
       }
     };
 
-    void loadInitialFromSupabase();
+    const syncBookings = async (isInitialLoad: boolean) => {
+      const bookRes = await fetchBookingsFromSupabase();
+
+      if (!isMounted) return;
+
+      if (bookRes.error || bookRes.data === null) {
+        if (isInitialLoad && bookRes.error) {
+          surfaceSupabaseLoadError(bookRes.error);
+        }
+        return;
+      }
+
+      const incomingRows = bookRes.data;
+      const nextSig = incomingRows
+        .map((a) => `${a.id}:${a.code}:${a.status}`)
+        .join('|');
+
+      if (!initialBookingsSyncedRef.current) {
+        initialBookingsSyncedRef.current = true;
+        knownBookingCodesRef.current = new Set(incomingRows.map((b) => b.code));
+        lastBookingsSigRef.current = nextSig;
+        setAppointments(incomingRows);
+        return;
+      }
+
+      const newlyAdded = incomingRows.filter(
+        (b) => !knownBookingCodesRef.current.has(b.code)
+      );
+      for (const b of incomingRows) {
+        knownBookingCodesRef.current.add(b.code);
+      }
+
+      if (lastBookingsSigRef.current !== nextSig) {
+        lastBookingsSigRef.current = nextSig;
+        setAppointments(incomingRows);
+      }
+
+      if (newlyAdded.length > 0 && isAdminRouteRef.current) {
+        const latest = newlyAdded[0];
+        playNotificationChime();
+        setToastMessage(
+          `Шинэ захиалга ирлээ: ${latest.patientName} (${latest.date} ${latest.time})`
+        );
+      }
+    };
+
+    void Promise.all([syncAnnouncements(true), syncBookings(true)]);
 
     const announcementsChannel = supabase
-      .channel('realtime-announcements')
+      .channel('public:announcements')
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'announcements' },
+        { event: 'INSERT', schema: 'public', table: 'announcements' },
         (payload) => {
-          if (payload.eventType === 'INSERT' && payload.new) {
-            const incoming = mapAnnouncementRowToPromotion(
-              payload.new as AnnouncementRow
-            );
-            if (knownAnnouncementIdsRef.current.has(incoming.id)) {
-              return;
-            }
-            knownAnnouncementIdsRef.current.add(incoming.id);
-            setPromotions((prev) =>
-              prev.some((p) => p.id === incoming.id)
-                ? prev
-                : [incoming, ...prev]
-            );
+          if (!payload.new) return;
+          const incoming = mapAnnouncementRowToPromotion(
+            payload.new as AnnouncementRow
+          );
+          if (knownAnnouncementIdsRef.current.has(incoming.id)) {
+            return;
+          }
+          knownAnnouncementIdsRef.current.add(incoming.id);
+          setPromotions((prev) =>
+            prev.some((p) => p.id === incoming.id)
+              ? prev
+              : [incoming, ...prev]
+          );
 
-            if (incoming.isActive && !isAdminRouteRef.current) {
-              playNotificationChime();
-              if (getBrowserNotificationPermission() === 'granted') {
-                void showBrowserPromoNotification(incoming);
-              }
-              setToastMessage(`Шинэ урамшуулал: ${incoming.title}`);
+          if (incoming.isActive && !isAdminRouteRef.current) {
+            playNotificationChime();
+            if (getBrowserNotificationPermission() === 'granted') {
+              void showBrowserPromoNotification(incoming);
             }
-          } else if (payload.eventType === 'UPDATE' && payload.new) {
-            const updated = mapAnnouncementRowToPromotion(
-              payload.new as AnnouncementRow
-            );
-            knownAnnouncementIdsRef.current.add(updated.id);
-            setPromotions((prev) => {
-              const exists = prev.some((p) => p.id === updated.id);
-              if (!exists) return [updated, ...prev];
-              return prev.map((p) => (p.id === updated.id ? updated : p));
-            });
-          } else if (payload.eventType === 'DELETE' && payload.old) {
-            const deletedId = String(
-              (payload.old as { id?: string | number }).id ?? ''
-            );
-            if (deletedId) {
-              knownAnnouncementIdsRef.current.delete(deletedId);
-              setPromotions((prev) => prev.filter((p) => p.id !== deletedId));
+            setToastMessage(`Шинэ урамшуулал: ${incoming.title}`);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'announcements' },
+        (payload) => {
+          if (!payload.new) return;
+          const updated = mapAnnouncementRowToPromotion(
+            payload.new as AnnouncementRow
+          );
+          knownAnnouncementIdsRef.current.add(updated.id);
+          setPromotions((prev) => {
+            if (!isAdminRouteRef.current && !updated.isActive) {
+              return prev.filter((p) => p.id !== updated.id);
             }
+            const exists = prev.some((p) => p.id === updated.id);
+            if (!exists) return [updated, ...prev];
+            return prev.map((p) => (p.id === updated.id ? updated : p));
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'announcements' },
+        (payload) => {
+          if (!payload.old) return;
+          const deletedId = String(
+            (payload.old as { id?: string | number }).id ?? ''
+          );
+          if (deletedId) {
+            knownAnnouncementIdsRef.current.delete(deletedId);
+            setPromotions((prev) => prev.filter((p) => p.id !== deletedId));
           }
         }
       )
       .subscribe();
 
     const bookingsChannel = supabase
-      .channel('realtime-bookings')
+      .channel('public:bookings')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'bookings' },
@@ -433,12 +532,49 @@ export default function App() {
       )
       .subscribe();
 
+    // 5-second polling fallback so suspended mobile WebSockets never miss new alerts or bookings
+    const pollTimer = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
+      void syncAnnouncements(false);
+      void syncBookings(false);
+    }, 5000);
+
+    const handleVisibilityRefresh = () => {
+      if (document.visibilityState === 'visible') {
+        void syncAnnouncements(false);
+        void syncBookings(false);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityRefresh);
+
     return () => {
       isMounted = false;
+      window.clearInterval(pollTimer);
+      document.removeEventListener('visibilitychange', handleVisibilityRefresh);
       void supabase.removeChannel(announcementsChannel);
       void supabase.removeChannel(bookingsChannel);
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    void fetchAnnouncementsFromSupabase({ activeOnly: !isAdminRoute }).then(
+      ({ data, error }) => {
+        if (!active || error || !data) return;
+        knownAnnouncementIdsRef.current = new Set(data.map((p) => p.id));
+        lastAnnouncementsSigRef.current = data
+          .map(
+            (p) =>
+              `${p.id}:${p.isActive ? '1' : '0'}:${p.title}:${p.message}:${p.promoCode ?? ''}`
+          )
+          .join('|');
+        setPromotions(data);
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [isAdminRoute]);
 
   useEffect(() => {
     const handleStorageSync = (e: StorageEvent) => {
@@ -602,9 +738,12 @@ export default function App() {
           prev.map((a) => byCode.get(a.code) ?? a)
         );
       } else if (error) {
-        setToastMessage(
-          `Захиалга локал хэлбэрээр хадгалагдлаа (${error}).`
-        );
+        try {
+          window.alert(`Supabase алдаа: ${error}`);
+        } catch {
+          // Ignore if alert is blocked
+        }
+        setToastMessage(`Supabase алдаа: ${error}`);
       }
     });
 
@@ -745,7 +884,16 @@ export default function App() {
       prev.map((apt) => (apt.id === appointmentId ? { ...apt, status } : apt))
     );
     if (targetApt) {
-      void updateBookingStatusInSupabase(targetApt, status);
+      void updateBookingStatusInSupabase(targetApt, status).then(({ error }) => {
+        if (error) {
+          try {
+            window.alert(`Supabase алдаа: ${error}`);
+          } catch {
+            // Ignore if alert is blocked
+          }
+          setToastMessage(`Supabase алдаа: ${error}`);
+        }
+      });
     }
     const labelMap: Record<AppointmentStatus, string> = {
       Баталгаажсан: 'Захиалга баталгаажлаа.',
@@ -813,54 +961,34 @@ export default function App() {
     }
   };
 
-  const handleCreatePromotion = (input: {
+  const handleCreatePromotion = async (input: {
     title: string;
     type: PromotionType;
     message: string;
     promoCode?: string;
     expiresAt?: string;
-  }) => {
-    void insertAnnouncementToSupabase(input).then(({ data, error }) => {
-      if (!error && data) {
-        knownAnnouncementIdsRef.current.add(data.id);
-        setPromotions((prev) =>
-          prev.some((p) => p.id === data.id) ? prev : [data, ...prev]
-        );
-        if (getBrowserNotificationPermission() === 'granted') {
-          void showBrowserPromoNotification(data);
-          setToastMessage(
-            `"${data.title}" Supabase-д хадгалагдаж бүх төхөөрөмж рүү илгээгдлээ.`
-          );
-        } else {
-          setToastMessage(
-            `"${data.title}" бүх хэрэглэгчдэд бодит цагаар илгээгдлээ.`
-          );
-        }
-        return;
+  }): Promise<boolean> => {
+    const { data, error } = await insertAnnouncementToSupabase(input);
+    if (error || !data) {
+      const errMsg = error || 'Тодорхойгүй алдаа гарлаа.';
+      try {
+        window.alert(`Supabase алдаа: ${errMsg}`);
+      } catch {
+        // Ignore if alert is blocked in embedded preview
       }
+      setToastMessage(`Supabase алдаа: ${errMsg}`);
+      return false;
+    }
 
-      const fallbackPromo: Promotion = {
-        id: `promo-${Date.now()}`,
-        title: input.title,
-        type: input.type,
-        message: input.message,
-        promoCode: input.promoCode,
-        expiresAt: input.expiresAt,
-        isActive: true,
-        createdAt: new Date().toISOString(),
-      };
-      knownAnnouncementIdsRef.current.add(fallbackPromo.id);
-      setPromotions((prev) => [fallbackPromo, ...prev]);
-
-      if (getBrowserNotificationPermission() === 'granted') {
-        void showBrowserPromoNotification(fallbackPromo);
-      }
-      setToastMessage(
-        error
-          ? `"${fallbackPromo.title}" локал горимоор хадгалагдлаа (${error}).`
-          : `"${fallbackPromo.title}" бүх хэрэглэгчдэд илгээгдлээ.`
-      );
-    });
+    knownAnnouncementIdsRef.current.add(data.id);
+    setPromotions((prev) =>
+      prev.some((p) => p.id === data.id) ? prev : [data, ...prev]
+    );
+    if (getBrowserNotificationPermission() === 'granted') {
+      void showBrowserPromoNotification(data);
+    }
+    setToastMessage('Supabase руу амжилттай илгээгдлээ!');
+    return true;
   };
 
   const handleTogglePromotionActive = (promotionId: string) => {
@@ -872,15 +1000,45 @@ export default function App() {
         p.id === promotionId ? { ...p, isActive: nextIsActive } : p
       )
     );
-    void toggleAnnouncementInSupabase(promotionId, nextIsActive);
-    setToastMessage('Урамшууллын төлөв шинэчлэгдлээ.');
+    void toggleAnnouncementInSupabase(promotionId, nextIsActive).then(
+      ({ error }) => {
+        if (error) {
+          setPromotions((prev) =>
+            prev.map((p) =>
+              p.id === promotionId ? { ...p, isActive: target.isActive } : p
+            )
+          );
+          try {
+            window.alert(`Supabase алдаа: ${error}`);
+          } catch {
+            // Ignore if alert is blocked
+          }
+          setToastMessage(`Supabase алдаа: ${error}`);
+          return;
+        }
+        setToastMessage('Урамшууллын төлөв шинэчлэгдлээ.');
+      }
+    );
   };
 
   const handleDeletePromotion = (promotionId: string) => {
+    const previousList = promotions;
     knownAnnouncementIdsRef.current.delete(promotionId);
     setPromotions((prev) => prev.filter((p) => p.id !== promotionId));
-    void deleteAnnouncementInSupabase(promotionId);
-    setToastMessage('Урамшуулал устгагдлаа.');
+    void deleteAnnouncementInSupabase(promotionId).then(({ error }) => {
+      if (error) {
+        knownAnnouncementIdsRef.current.add(promotionId);
+        setPromotions(previousList);
+        try {
+          window.alert(`Supabase алдаа: ${error}`);
+        } catch {
+          // Ignore if alert is blocked
+        }
+        setToastMessage(`Supabase алдаа: ${error}`);
+        return;
+      }
+      setToastMessage('Урамшуулал устгагдлаа.');
+    });
   };
 
   const handleMarkAllNotificationsRead = () => {
@@ -925,7 +1083,7 @@ export default function App() {
 
       <div
         className={`relative z-10 min-h-screen flex flex-col ${
-          isAdminRoute ? 'pb-8' : 'pb-24 md:pb-0'
+          isAdminRoute ? 'pb-8' : 'pb-20 md:pb-0'
         }`}
       >
         {isMapsQuotaExceeded && (
@@ -970,7 +1128,7 @@ export default function App() {
               transition={{ duration: 0.95, ease: GRACEFUL_EASE }}
               role="status"
               aria-live="polite"
-              className="fixed bottom-24 md:bottom-5 right-4 sm:right-5 left-4 sm:left-auto z-50 sm:max-w-sm bg-[#1E293B] dark:bg-[#192823] text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700 dark:border-[#2A4038]"
+              className="fixed bottom-20 md:bottom-5 right-3.5 sm:right-5 left-3.5 sm:left-auto z-50 sm:max-w-sm bg-[#1E293B] dark:bg-[#192823] text-white text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl shadow-lg border border-slate-700 dark:border-[#2A4038]"
             >
               {toastMessage}
             </motion.div>
@@ -992,7 +1150,7 @@ export default function App() {
             <>
               {/* Dedicated Staff Header Bar */}
               <header className="sticky top-0 z-40 bg-white/92 dark:bg-[#111C18]/94 backdrop-blur-md shadow-sm shadow-slate-900/5 dark:shadow-black/30 transition-colors">
-                <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+                <div className="max-w-[1200px] mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white inline-flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(15,157,118,0.35)]"
