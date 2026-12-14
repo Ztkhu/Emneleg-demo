@@ -3,6 +3,7 @@ import { CalendarDays, LogIn, Plus, Search, UserCheck } from 'lucide-react';
 import { DOCTORS, MEDICAL_SERVICES } from '../data/clinicData';
 import { Appointment, AuthUser } from '../types';
 import { formatMnt, formatPhoneDisplay } from '../utils/dateUtils';
+import { GlideIn, StaggerWave, StaggerWaveItem } from './MotionPrimitives';
 import { StatusLabel } from './StatusLabel';
 
 interface MyBookingsSectionProps {
@@ -25,19 +26,14 @@ export function MyBookingsSection({
   onOpenAuthModal,
 }: MyBookingsSectionProps) {
   const [lookupQuery, setLookupQuery] = useState('');
-  const [includeCancelled, setIncludeCancelled] = useState(false);
-  const [onlyMine, setOnlyMine] = useState(false);
 
-  useEffect(() => {
-    if (!currentUser) setOnlyMine(false);
-  }, [currentUser]);
-
-  const filteredBookings = useMemo(() => {
-    const q = lookupQuery.trim().toLowerCase();
-    const list = appointments
-      .filter((a) => (includeCancelled ? true : a.status !== 'Цуцлагдсан'))
+  const myOwnBookings = useMemo(() => {
+    return appointments
       .filter((a) => {
-        if (!onlyMine || !currentUser) return true;
+        if (highlightedBookingCode && a.code === highlightedBookingCode) {
+          return true;
+        }
+        if (!currentUser) return false;
         return (
           a.userId === currentUser.id ||
           (currentUser.phone ? a.patientPhone === currentUser.phone : false) ||
@@ -51,28 +47,69 @@ export function MyBookingsSection({
         if (a.date !== b.date) return a.date.localeCompare(b.date);
         return a.time.localeCompare(b.time);
       });
+  }, [appointments, currentUser, highlightedBookingCode]);
 
-    if (!q) return list;
-    return list.filter((a) => {
-      const doc = DOCTORS.find((d) => d.id === a.doctorId);
-      const srv = MEDICAL_SERVICES.find((s) => s.id === a.serviceId);
-      return (
-        a.code.toLowerCase().includes(q) ||
-        a.patientName.toLowerCase().includes(q) ||
-        a.patientPhone.includes(q) ||
-        (doc?.name.toLowerCase().includes(q) ?? false) ||
-        (srv?.name.toLowerCase().includes(q) ?? false)
-      );
-    });
-  }, [appointments, lookupQuery, includeCancelled, onlyMine, currentUser]);
+  const filteredBookings = useMemo(() => {
+    const rawQ = lookupQuery.trim();
+    const q = rawQ.toLowerCase();
+    const digitsOnly = rawQ.replace(/\D/g, '');
+
+    if (!q) {
+      return myOwnBookings;
+    }
+
+    // Allow searching within user's own bookings OR exact booking code / 8-digit phone lookup
+    return appointments
+      .filter((a) => {
+        const isOwn =
+          (currentUser &&
+            (a.userId === currentUser.id ||
+              (currentUser.phone
+                ? a.patientPhone === currentUser.phone
+                : false) ||
+              (currentUser.email
+                ? a.patientEmail?.toLowerCase() ===
+                  currentUser.email.toLowerCase()
+                : false))) ||
+          (highlightedBookingCode ? a.code === highlightedBookingCode : false);
+
+        if (isOwn) {
+          const doc = DOCTORS.find((d) => d.id === a.doctorId);
+          const srv = MEDICAL_SERVICES.find((s) => s.id === a.serviceId);
+          return (
+            a.code.toLowerCase().includes(q) ||
+            a.patientPhone.includes(digitsOnly || q) ||
+            (doc?.name.toLowerCase().includes(q) ?? false) ||
+            (srv?.name.toLowerCase().includes(q) ?? false)
+          );
+        }
+
+        // Exact code or exact 8-digit phone lookup for guest customer self-check
+        const exactCodeMatch = a.code.toLowerCase() === q;
+        const exactPhoneMatch =
+          digitsOnly.length === 8 && a.patientPhone === digitsOnly;
+        return exactCodeMatch || exactPhoneMatch;
+      })
+      .slice()
+      .sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return a.time.localeCompare(b.time);
+      });
+  }, [appointments, myOwnBookings, lookupQuery, currentUser, highlightedBookingCode]);
 
   return (
     <section className="py-6 sm:py-12">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
-        <div className="bg-white/88 dark:bg-[#131F1B]/90 backdrop-blur-md rounded-2xl p-4 sm:p-8 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <GlideIn
+          trigger="mount"
+          duration={1.1}
+          yOffset={32}
+          scaleFrom={0.97}
+          className="bg-white/88 dark:bg-[#131F1B]/90 backdrop-blur-md rounded-2xl p-4 sm:p-8 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 flex flex-col md:flex-row md:items-end justify-between gap-4"
+        >
           <div>
             <p className="text-xs sm:text-sm font-bold text-[#0B7D5D] dark:text-emerald-400 mb-1.5">
-              Захиалга шалгах ба удирдах
+              Таны хувийн захиалгын түүх
             </p>
             <h1
               className="font-display font-bold text-[#1E293B] dark:text-white tracking-tight text-2xl sm:text-4xl"
@@ -96,60 +133,50 @@ export function MyBookingsSection({
             <button
               type="button"
               onClick={onOpenBooking}
-              className="min-h-[48px] px-4 py-2.5 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 hover:shadow-lg rounded-xl transition-all cursor-pointer"
+              className="min-h-[48px] px-4 py-2.5 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Шинэ захиалга хийх</span>
             </button>
           </div>
-        </div>
+        </GlideIn>
 
-        <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl p-4 sm:p-8 shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10">
+        <GlideIn
+          trigger="mount"
+          delay={0.18}
+          duration={1.15}
+          yOffset={32}
+          scaleFrom={0.97}
+          className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl p-4 sm:p-8 shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10"
+        >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 sm:mb-6">
             <div>
               <h2 className="font-display font-bold text-lg sm:text-xl text-[#1E293B] dark:text-white">
-                Бүртгэлтэй захиалгын жагсаалт
+                Миний захиалгын бүртгэл ба шалгалт
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-                Захиалгын код (жишээ нь TK-2026-101), нэр эсвэл утасны дугаараар
-                хайж дэлгэрэнгүй мэдээлэл болон цуцлах үйлдлийг шалгана уу.
+                {currentUser
+                  ? 'Таны бүртгэлтэй цаг захиалгууд болон кодоор (ж.нь: TK-2026-101) шүүж харах хэсэг.'
+                  : 'Өөрийн захиалгыг харахын тулд нэвтрэх эсвэл яг захиалгын код / 8 оронтой утасны дугаараа оруулж шалгана уу.'}
               </p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               {currentUser ? (
-                <button
-                  type="button"
-                  onClick={() => setOnlyMine((prev) => !prev)}
-                  className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
-                    onlyMine
-                      ? 'bg-[#E6F7F1] dark:bg-emerald-950/60 border-[#0F9D76] text-[#0B7D5D] dark:text-emerald-300'
-                      : 'bg-white dark:bg-[#0E1714] border-slate-200 dark:border-[#263B34] text-slate-600 dark:text-slate-300'
-                  }`}
-                >
+                <div className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 bg-[#E6F7F1] dark:bg-emerald-950/60 border border-[#0F9D76]/35 text-[#0B7D5D] dark:text-emerald-300 shrink-0">
                   <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Зөвхөн минийх</span>
-                </button>
+                  <span>{currentUser.name}</span>
+                </div>
               ) : (
                 <button
                   type="button"
                   onClick={onOpenAuthModal}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 bg-[#E6F7F1] dark:bg-emerald-950/50 text-[#0B7D5D] dark:text-emerald-300 hover:bg-[#D2F2E5] transition-colors cursor-pointer"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 bg-[#E6F7F1] dark:bg-emerald-950/50 text-[#0B7D5D] dark:text-emerald-300 hover:bg-[#D2F2E5] transition-colors cursor-pointer shrink-0"
                 >
                   <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Нэвтэрч харах</span>
                 </button>
               )}
-
-              <label className="min-h-[40px] inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={includeCancelled}
-                  onChange={(e) => setIncludeCancelled(e.target.checked)}
-                  className="w-4 h-4 accent-[#0F9D76] rounded cursor-pointer"
-                />
-                <span>Цуцлагдсаныг харуулах</span>
-              </label>
 
               <div className="relative w-full sm:w-72">
                 <Search
@@ -160,8 +187,8 @@ export function MyBookingsSection({
                   type="text"
                   value={lookupQuery}
                   onChange={(e) => setLookupQuery(e.target.value)}
-                  placeholder="Код, нэр, утас хайх..."
-                  aria-label="Захиалга хайх"
+                  placeholder="Захиалгын код (TK-...) эсвэл утас"
+                  aria-label="Өөрийн захиалга шалгах"
                   className="w-full min-h-[48px] pl-10 pr-4 py-2.5 text-sm bg-white dark:bg-[#0E1714] shadow-sm shadow-slate-900/6 ring-1 ring-slate-900/8 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
                 />
               </div>
@@ -171,7 +198,14 @@ export function MyBookingsSection({
           {filteredBookings.length === 0 ? (
             <div className="py-10 sm:py-12 text-center border-t border-slate-100 dark:border-[#22342E]">
               <p className="text-base font-semibold text-slate-700 dark:text-slate-200">
-                Хайлтад тохирох захиалга олдсонгүй.
+                {!currentUser && !lookupQuery.trim()
+                  ? 'Таны хувийн захиалгыг энд харуулна'
+                  : 'Тохирох захиалга олдсонгүй.'}
+              </p>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+                {!currentUser && !lookupQuery.trim()
+                  ? 'Утас эсвэл Gmail-ээрээ нэвтэрч өмнөх захиалгуудаа харах, эсвэл дээрх хайлтад захиалгын кодоо (ж.нь: TK-2026-101) бичнэ үү.'
+                  : 'Шинээр цаг захиалах бол доорх товчийг дарна уу.'}
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                 {lookupQuery && (
@@ -183,10 +217,19 @@ export function MyBookingsSection({
                     Хайлтыг цэвэрлэх
                   </button>
                 )}
+                {!currentUser && (
+                  <button
+                    type="button"
+                    onClick={onOpenAuthModal}
+                    className="min-h-[48px] px-4 py-2.5 text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/50 rounded-xl cursor-pointer"
+                  >
+                    Нэвтрэх / Бүртгүүлэх
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onOpenBooking}
-                  className="min-h-[48px] px-5 py-2.5 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] shadow-md shadow-[#0F9D76]/30 rounded-xl cursor-pointer"
+                  className="min-h-[48px] px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] rounded-xl transition-all cursor-pointer"
                 >
                   Цаг захиалах
                 </button>
@@ -195,7 +238,12 @@ export function MyBookingsSection({
           ) : (
             <>
               {/* Mobile Card List */}
-              <div className="md:hidden space-y-3">
+              <StaggerWave
+                trigger="mount"
+                staggerMs={150}
+                delayChildren={0.12}
+                className="md:hidden space-y-3"
+              >
                 {filteredBookings.map((apt) => {
                   const doc = DOCTORS.find((d) => d.id === apt.doctorId);
                   const srv = MEDICAL_SERVICES.find(
@@ -203,54 +251,60 @@ export function MyBookingsSection({
                   );
                   const isHighlighted = highlightedBookingCode === apt.code;
                   return (
-                    <div
+                    <StaggerWaveItem
                       key={apt.id}
-                      className={`p-4 rounded-2xl ring-1 space-y-3 ${
-                        isHighlighted
-                          ? 'bg-[#E6F7F1]/65 dark:bg-emerald-950/40 ring-[#0F9D76]/50'
-                          : 'bg-[#F8FAFC] dark:bg-[#0E1714] ring-slate-900/6 dark:ring-white/10'
-                      }`}
+                      duration={1.0}
+                      yOffset={28}
+                      scaleFrom={0.96}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-mono text-xs font-bold text-[#0B7D5D] dark:text-emerald-400">
-                            {apt.code}
-                          </span>
-                          <p className="font-display font-bold text-base text-[#1E293B] dark:text-white tabular-nums mt-0.5">
-                            {apt.date} · {apt.time}
+                      <div
+                        className={`p-4 rounded-2xl ring-1 space-y-3 ${
+                          isHighlighted
+                            ? 'bg-[#E6F7F1]/65 dark:bg-emerald-950/40 ring-[#0F9D76]/50'
+                            : 'bg-[#F8FAFC] dark:bg-[#0E1714] ring-slate-900/6 dark:ring-white/10'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <span className="font-mono text-xs font-bold text-[#0B7D5D] dark:text-emerald-400">
+                              {apt.code}
+                            </span>
+                            <p className="font-display font-bold text-base text-[#1E293B] dark:text-white tabular-nums mt-0.5">
+                              {apt.date} · {apt.time}
+                            </p>
+                          </div>
+                          <StatusLabel status={apt.status} compact />
+                        </div>
+
+                        <div className="space-y-1 text-sm">
+                          <p className="font-semibold text-[#1E293B] dark:text-slate-100">
+                            {srv?.name}
+                            {srv && (
+                              <span className="font-bold text-[#0B7D5D] dark:text-emerald-400 ml-1.5 tabular-nums">
+                                ({formatMnt(srv.priceMnt)})
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-xs text-slate-600 dark:text-slate-300">
+                            Эмч: <span className="font-semibold">{doc?.name}</span>
+                          </p>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                            {apt.patientName} · {formatPhoneDisplay(apt.patientPhone)}
                           </p>
                         </div>
-                        <StatusLabel status={apt.status} compact />
-                      </div>
 
-                      <div className="space-y-1 text-sm">
-                        <p className="font-semibold text-[#1E293B] dark:text-slate-100">
-                          {srv?.name}
-                          {srv && (
-                            <span className="font-bold text-[#0B7D5D] dark:text-emerald-400 ml-1.5 tabular-nums">
-                              ({formatMnt(srv.priceMnt)})
-                            </span>
-                          )}
-                        </p>
-                        <p className="text-xs text-slate-600 dark:text-slate-300">
-                          Эмч: <span className="font-semibold">{doc?.name}</span>
-                        </p>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
-                          {apt.patientName} · {formatPhoneDisplay(apt.patientPhone)}
-                        </p>
+                        <button
+                          type="button"
+                          onClick={() => onInspectAppointment(apt)}
+                          className="w-full min-h-[48px] px-4 py-2.5 text-sm font-bold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white rounded-xl transition-all cursor-pointer"
+                        >
+                          Дэлгэрэнгүй харах
+                        </button>
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={() => onInspectAppointment(apt)}
-                        className="w-full min-h-[48px] px-4 py-2.5 text-sm font-bold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-[#0F9D76] hover:text-white rounded-xl transition-all cursor-pointer"
-                      >
-                        Дэлгэрэнгүй харах
-                      </button>
-                    </div>
+                    </StaggerWaveItem>
                   );
                 })}
-              </div>
+              </StaggerWave>
 
               {/* Desktop Table */}
               <div className="hidden md:block overflow-x-auto">
@@ -317,7 +371,7 @@ export function MyBookingsSection({
                             <button
                               type="button"
                               onClick={() => onInspectAppointment(apt)}
-                              className="px-3 py-1.5 text-xs font-bold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/50 hover:bg-[#0F9D76] hover:text-white shadow-sm rounded-lg transition-all cursor-pointer"
+                              className="px-3 py-1.5 text-xs font-bold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/50 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white shadow-sm rounded-lg transition-all cursor-pointer"
                             >
                               Дэлгэрэнгүй
                             </button>
@@ -330,7 +384,7 @@ export function MyBookingsSection({
               </div>
             </>
           )}
-        </div>
+        </GlideIn>
       </div>
     </section>
   );

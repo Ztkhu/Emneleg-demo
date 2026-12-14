@@ -4,8 +4,10 @@ import {
   ArrowRight,
   CalendarDays,
   CheckCircle2,
+  Tag,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   DOCTORS,
   MEDICAL_SERVICES,
@@ -26,6 +28,7 @@ import {
   formatPhoneDisplay,
 } from '../utils/dateUtils';
 import { CompactCalendarDatePicker } from './CompactCalendarDatePicker';
+import { AnimatedNumber, GRACEFUL_EASE } from './MotionPrimitives';
 import { TimeSlotChipGrid } from './TimeSlotChipGrid';
 
 interface BookingModalProps {
@@ -45,6 +48,7 @@ interface BookingModalProps {
     patientPhone: string;
     notes: string;
     source: 'Онлайн' | 'Утас / Хүлээн авах';
+    promoCode?: string;
   }) => Appointment[];
   onViewInSchedule: (appointment: Appointment) => void;
 }
@@ -71,6 +75,12 @@ export function BookingModal({
   const [patientName, setPatientName] = useState('');
   const [patientPhone, setPatientPhone] = useState('');
   const [notes, setNotes] = useState('');
+  const [appliedPromoCode, setAppliedPromoCode] = useState<string | undefined>(
+    undefined
+  );
+  const [appliedPromoTitle, setAppliedPromoTitle] = useState<
+    string | undefined
+  >(undefined);
   const [formError, setFormError] = useState('');
   const [confirmedAppointments, setConfirmedAppointments] = useState<
     Appointment[]
@@ -94,6 +104,8 @@ export function BookingModal({
     setPatientName(prefill?.patientName ?? currentUser?.name ?? '');
     setPatientPhone(prefill?.patientPhone ?? currentUser?.phone ?? '');
     setNotes(prefill?.notes ?? '');
+    setAppliedPromoCode(prefill?.promoCode);
+    setAppliedPromoTitle(prefill?.promoTitle);
 
     if (
       prefill?.confirmedAppointments &&
@@ -180,8 +192,6 @@ export function BookingModal({
     return MEDICAL_SERVICES.filter((s) => s.category === categoryFilter);
   }, [categoryFilter]);
 
-  if (!isOpen) return null;
-
   const handleSelectService = (srvId: string) => {
     setServiceId(srvId);
     const srv = MEDICAL_SERVICES.find((s) => s.id === srvId);
@@ -264,7 +274,7 @@ export function BookingModal({
       return;
     }
 
-    if (!currentUser) {
+    if (!currentUser && prefill?.source !== 'Утас / Хүлээн авах') {
       setFormError('');
       onRequireAuthForBooking({
         origin: 'modal',
@@ -276,6 +286,8 @@ export function BookingModal({
         patientPhone: digitsOnly,
         notes: notes.trim(),
         source: prefill?.source ?? 'Онлайн',
+        promoCode: appliedPromoCode,
+        promoTitle: appliedPromoTitle,
       });
       return;
     }
@@ -299,6 +311,7 @@ export function BookingModal({
       patientPhone: digitsOnly,
       notes: notes.trim(),
       source: prefill?.source ?? 'Онлайн',
+      promoCode: appliedPromoCode,
     });
     setConfirmedAppointments(createdList);
     setStep(4);
@@ -322,13 +335,26 @@ export function BookingModal({
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="booking-modal-title"
-    >
-      <div className="bg-white dark:bg-[#131F1B] w-full max-w-2xl max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden">
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="booking-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.85, ease: GRACEFUL_EASE }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-modal-title"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 40, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 28, scale: 0.96 }}
+            transition={{ duration: 1.15, ease: GRACEFUL_EASE }}
+            className="bg-white dark:bg-[#131F1B] w-full max-w-2xl max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden"
+          >
         {/* Modal Header */}
         <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-4">
           <div>
@@ -365,7 +391,7 @@ export function BookingModal({
                   <div
                     className={`h-1.5 rounded-full transition-colors ${
                       isCurrent || isDone
-                        ? 'bg-[#0F9D76]'
+                        ? 'bg-gradient-to-r from-[#14B88A] to-[#0B7D5D]'
                         : 'bg-slate-200 dark:bg-slate-800'
                     }`}
                   />
@@ -388,6 +414,22 @@ export function BookingModal({
 
         {/* Modal Body */}
         <div className="p-4 sm:p-7 overflow-y-auto flex-1 overscroll-contain">
+          {(appliedPromoCode || appliedPromoTitle) && step < 4 && (
+            <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-[#E6F7F1]/80 dark:bg-emerald-950/50 border border-[#0F9D76]/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B7D5D] dark:text-emerald-300">
+                <Tag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  Урамшуулал: {appliedPromoTitle ?? 'Хөнгөлөлтийн эрх'}
+                </span>
+              </span>
+              {appliedPromoCode && (
+                <span className="font-mono font-bold text-[#0B7D5D] dark:text-emerald-300">
+                  Код: {appliedPromoCode}
+                </span>
+              )}
+            </div>
+          )}
+
           {formError && (
             <div
               role="alert"
@@ -397,9 +439,16 @@ export function BookingModal({
             </div>
           )}
 
-          {/* STEP 1: Select Service */}
-          {step === 1 && (
-            <div>
+          <AnimatePresence mode="wait">
+            {/* STEP 1: Select Service */}
+            {step === 1 && (
+              <motion.div
+                key="booking-step-1"
+                initial={{ opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.75, ease: GRACEFUL_EASE }}
+              >
               <h3 className="font-display font-bold text-lg text-[#1E293B] dark:text-white mb-1">
                 Үйлчилгээ сонгох
               </h3>
@@ -412,9 +461,9 @@ export function BookingModal({
                 <button
                   type="button"
                   onClick={() => setCategoryFilter('Бүгд')}
-                  className={`min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
+                  className={`min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer ${
                     categoryFilter === 'Бүгд'
-                      ? 'bg-[#0F9D76] text-white'
+                      ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.34)]'
                       : 'bg-slate-100 dark:bg-[#192823] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
                   }`}
                 >
@@ -425,9 +474,9 @@ export function BookingModal({
                     key={cat}
                     type="button"
                     onClick={() => setCategoryFilter(cat)}
-                    className={`min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
+                    className={`min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer ${
                       categoryFilter === cat
-                        ? 'bg-[#0F9D76] text-white'
+                        ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.34)]'
                         : 'bg-slate-100 dark:bg-[#192823] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
                     }`}
                   >
@@ -473,12 +522,19 @@ export function BookingModal({
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           )}
 
           {/* STEP 2: Doctor, Date & Time */}
           {step === 2 && (
-            <div className="space-y-5">
+            <motion.div
+              key="booking-step-2"
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.75, ease: GRACEFUL_EASE }}
+              className="space-y-5"
+            >
               <div className="p-3.5 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-sm">
                 <div className="min-w-0">
                   <span className="text-xs text-slate-500 dark:text-slate-400 block">
@@ -584,12 +640,17 @@ export function BookingModal({
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {/* STEP 3: Patient Info */}
           {step === 3 && (
-            <form
+            <motion.form
+              key="booking-step-3"
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.75, ease: GRACEFUL_EASE }}
               id="patient-info-form"
               onSubmit={handleSubmitBooking}
               className="space-y-4"
@@ -662,16 +723,28 @@ export function BookingModal({
                   className="w-full px-4 py-3 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
                 />
               </div>
-            </form>
+            </motion.form>
           )}
 
           {/* STEP 4: Confirmation Screen */}
           {step === 4 && confirmedAppointments.length > 0 && (
-            <div className="py-2">
+            <motion.div
+              key="booking-step-4"
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.95, ease: GRACEFUL_EASE }}
+              className="py-2"
+            >
               <div className="flex flex-col items-center text-center mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-[#E6F7F1] dark:bg-emerald-950/70 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center mb-3">
+                <motion.div
+                  initial={{ scale: 0.65, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 1.0, delay: 0.15, ease: GRACEFUL_EASE }}
+                  className="w-12 h-12 rounded-2xl bg-[#E6F7F1] dark:bg-emerald-950/70 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center mb-3"
+                >
                   <CheckCircle2 className="w-6 h-6" />
-                </div>
+                </motion.div>
                 <h3 className="font-display font-bold text-xl text-[#1E293B] dark:text-slate-100">
                   {confirmedAppointments.length > 1
                     ? `Таны ${confirmedAppointments.length} цаг амжилттай баталгаажлаа`
@@ -733,12 +806,22 @@ export function BookingModal({
                       Хугацаа ба Нийт төлбөр
                     </dt>
                     <dd className="font-medium text-[#1E293B] dark:text-slate-100 mt-0.5 tabular-nums">
-                      {selectedService.durationMin *
-                        confirmedAppointments.length}{' '}
+                      <AnimatedNumber
+                        value={
+                          selectedService.durationMin *
+                          confirmedAppointments.length
+                        }
+                        durationMs={1400}
+                      />{' '}
                       мин ·{' '}
-                      {formatMnt(
-                        selectedService.priceMnt * confirmedAppointments.length
-                      )}
+                      <AnimatedNumber
+                        value={
+                          selectedService.priceMnt *
+                          confirmedAppointments.length
+                        }
+                        durationMs={1550}
+                        format={formatMnt}
+                      />
                     </dd>
                   </div>
                   <div>
@@ -754,6 +837,16 @@ export function BookingModal({
                       </span>
                     </dd>
                   </div>
+                  {confirmedAppointments[0].promoCode && (
+                    <div>
+                      <dt className="text-xs text-slate-500 dark:text-slate-400">
+                        Урамшууллын код
+                      </dt>
+                      <dd className="font-mono font-bold text-[#0B7D5D] dark:text-emerald-400 mt-0.5">
+                        {confirmedAppointments[0].promoCode}
+                      </dd>
+                    </div>
+                  )}
                   {confirmedAppointments[0].notes && (
                     <div>
                       <dt className="text-xs text-slate-500 dark:text-slate-400">
@@ -766,8 +859,9 @@ export function BookingModal({
                   )}
                 </dl>
               </div>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
 
         {/* Modal Sticky Footer */}
@@ -781,7 +875,7 @@ export function BookingModal({
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer"
+                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
               >
                 <span>Үргэлжлүүлэх</span>
                 <ArrowRight className="w-4 h-4" />
@@ -802,7 +896,7 @@ export function BookingModal({
               <button
                 type="button"
                 onClick={handleProceedToStep3}
-                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer"
+                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
               >
                 <span>
                   {selectedTimes.length > 1
@@ -830,7 +924,7 @@ export function BookingModal({
               <button
                 type="submit"
                 form="patient-info-form"
-                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer"
+                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
               >
                 <span>
                   {selectedTimes.length > 1
@@ -847,14 +941,14 @@ export function BookingModal({
               <button
                 type="button"
                 onClick={handleResetNewBooking}
-                className="min-h-[48px] flex-1 sm:flex-initial px-4 py-2.5 text-sm font-semibold text-[#0F9D76] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-[#0F9D76]/15 hover:bg-[#0F9D76] hover:text-white rounded-xl transition-colors cursor-pointer"
+                className="min-h-[48px] flex-1 sm:flex-initial px-4 py-2.5 text-sm font-semibold text-[#0F9D76] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-[#0F9D76]/15 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white rounded-xl transition-all cursor-pointer"
               >
                 Шинэ захиалга хийх
               </button>
               <button
                 type="button"
                 onClick={() => onViewInSchedule(confirmedAppointments[0])}
-                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer"
+                className="min-h-[48px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
               >
                 <CalendarDays className="w-4 h-4" />
                 <span>Хуваарь дээр харах</span>
@@ -862,7 +956,9 @@ export function BookingModal({
             </>
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

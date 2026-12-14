@@ -11,8 +11,6 @@ export type AppointmentStatus =
   | 'Ирсэн'
   | 'Цуцлагдсан';
 
-export type ViewMode = 'patient' | 'reception';
-
 export type PatientPage =
   | 'home'
   | 'services'
@@ -71,6 +69,7 @@ export interface Appointment {
   createdAt: string;
   userId?: string;
   patientEmail?: string;
+  promoCode?: string;
 }
 
 export interface BookingPrefill {
@@ -85,6 +84,8 @@ export interface BookingPrefill {
   source?: 'Онлайн' | 'Утас / Хүлээн авах';
   initialStep?: 1 | 2 | 3 | 4;
   confirmedAppointments?: Appointment[];
+  promoCode?: string;
+  promoTitle?: string;
 }
 
 export interface PendingBookingDraft {
@@ -97,4 +98,19 @@ export interface PendingBookingDraft {
   patientPhone: string;
   notes: string;
   source: 'Онлайн' | 'Утас / Хүлээн авах';
+  promoCode?: string;
+  promoTitle?: string;
+}
+
+export type PromotionType = 'Хөнгөлөлт' | 'Шинэ үйлчилгээ' | 'Чухал мэдээлэл';
+
+export interface Promotion {
+  id: string;
+  title: string;
+  type: PromotionType;
+  message: string;
+  promoCode?: string;
+  expiresAt?: string; // YYYY-MM-DD
+  isActive: boolean;
+  createdAt: string;
 }

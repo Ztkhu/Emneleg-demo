@@ -85,7 +85,7 @@ export function TimeSlotChipGrid({
                 booked
                   ? 'bg-slate-100 dark:bg-[#15201C] text-slate-400 dark:text-slate-500 border border-slate-200/70 dark:border-white/5 line-through cursor-not-allowed opacity-50'
                   : selected
-                    ? 'bg-[#0F9D76] border border-[#0F9D76] text-white font-bold shadow-sm shadow-[#0F9D76]/30 cursor-pointer'
+                    ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] border border-[#14B88A]/80 text-white font-bold shadow-[0_2px_10px_rgba(15,157,118,0.36)] cursor-pointer'
                     : 'bg-white dark:bg-[#172520] border border-slate-200 dark:border-[#2A3F38] text-[#1E293B] dark:text-slate-100 hover:border-[#0F9D76] hover:bg-[#E6F7F1]/50 dark:hover:bg-emerald-950/40 cursor-pointer'
               }`}
             >

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarCheck2, CheckCircle2 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { DOCTORS, TIME_SLOTS } from '../data/clinicData';
 import { Appointment, BookingPrefill } from '../types';
 import {
@@ -8,6 +9,13 @@ import {
   formatMongolianDate,
 } from '../utils/dateUtils';
 import { CompactCalendarDatePicker } from './CompactCalendarDatePicker';
+import {
+  AnimatedNumber,
+  GlideIn,
+  GRACEFUL_EASE,
+  StaggerWave,
+  StaggerWaveItem,
+} from './MotionPrimitives';
 import { TimeSlotChipGrid } from './TimeSlotChipGrid';
 
 interface ScheduleSectionProps {
@@ -158,7 +166,13 @@ export function ScheduleSection({
     <section id="schedule" className="py-5 sm:py-10">
       <div className="max-w-[1200px] mx-auto px-3 sm:px-6">
         {/* Unified Single-Window Calendar & Time Slot Card */}
-        <div className="max-w-md mx-auto lg:max-w-5xl bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/8 dark:shadow-black/45 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden">
+        <GlideIn
+          trigger="mount"
+          duration={1.15}
+          yOffset={34}
+          scaleFrom={0.96}
+          className="max-w-md mx-auto lg:max-w-5xl bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/8 dark:shadow-black/45 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden"
+        >
           {/* Card Header + Doctor Selector */}
           <div className="p-4 sm:px-6 sm:py-5 border-b border-slate-200/80 dark:border-[#22342E] space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -173,7 +187,7 @@ export function ScheduleSection({
 
               <div className="flex items-center gap-3 text-xs sm:text-sm font-semibold tabular-nums">
                 <span className="text-[#0B7D5D] dark:text-emerald-400">
-                  Сул {openSlotCount}
+                  Сул <AnimatedNumber value={openSlotCount} durationMs={1450} />
                 </span>
                 <span
                   className="text-slate-300 dark:text-slate-600"
@@ -182,42 +196,56 @@ export function ScheduleSection({
                   ·
                 </span>
                 <span className="text-slate-600 dark:text-slate-300">
-                  Захиалагдсан {bookedSlotCount}
+                  Захиалагдсан{' '}
+                  <AnimatedNumber value={bookedSlotCount} durationMs={1450} />
                 </span>
               </div>
             </div>
 
             {/* Compact Wrapping Doctor Filter Bar */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => onSelectDoctorFilter('all')}
-                className={`h-9 px-3 text-xs sm:text-sm font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                  selectedDoctorFilter === 'all'
-                    ? 'bg-[#0F9D76] text-white shadow-sm shadow-[#0F9D76]/30'
-                    : 'bg-[#F4F7F5] dark:bg-[#182621] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
-                }`}
-              >
-                Бүх эмч
-              </button>
+            <StaggerWave
+              trigger="mount"
+              staggerMs={145}
+              delayChildren={0.14}
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              <StaggerWaveItem duration={0.95} yOffset={16} scaleFrom={0.96}>
+                <button
+                  type="button"
+                  onClick={() => onSelectDoctorFilter('all')}
+                  className={`h-9 px-3 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    selectedDoctorFilter === 'all'
+                      ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.35)]'
+                      : 'bg-[#F4F7F5] dark:bg-[#182621] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
+                  }`}
+                >
+                  Бүх эмч
+                </button>
+              </StaggerWaveItem>
               {DOCTORS.map((doc) => {
                 const active = selectedDoctorFilter === doc.id;
                 return (
-                  <button
+                  <StaggerWaveItem
                     key={doc.id}
-                    type="button"
-                    onClick={() => onSelectDoctorFilter(doc.id)}
-                    className={`h-9 px-3 text-xs sm:text-sm font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'bg-[#0F9D76] text-white shadow-sm shadow-[#0F9D76]/30'
-                        : 'bg-[#F4F7F5] dark:bg-[#182621] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
-                    }`}
+                    duration={0.95}
+                    yOffset={16}
+                    scaleFrom={0.96}
                   >
-                    {doc.name}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectDoctorFilter(doc.id)}
+                      className={`h-9 px-3 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        active
+                          ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.35)]'
+                          : 'bg-[#F4F7F5] dark:bg-[#182621] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
+                      }`}
+                    >
+                      {doc.name}
+                    </button>
+                  </StaggerWaveItem>
                 );
               })}
-            </div>
+            </StaggerWave>
 
             {highlightedAppointment && (
               <div className="px-3.5 py-2.5 rounded-xl bg-[#E6F7F1]/80 dark:bg-emerald-950/45 ring-1 ring-[#0F9D76]/25 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -275,7 +303,7 @@ export function ScheduleSection({
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <span
-                      className="w-2 h-2 rounded-xs bg-[#0F9D76]"
+                      className="w-2 h-2 rounded-xs bg-gradient-to-br from-[#14B88A] to-[#0B7D5D]"
                       aria-hidden="true"
                     />
                     Сонгосон
@@ -344,10 +372,15 @@ export function ScheduleSection({
               </div>
             </div>
 
-            <button
+            <motion.button
               type="button"
               onClick={handleConfirmSlot}
-              className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 hover:shadow-lg rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              whileHover={{
+                y: -2,
+                transition: { duration: 0.35, ease: GRACEFUL_EASE },
+              }}
+              whileTap={{ scale: 0.98 }}
+              className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_4px_14px_rgba(15,157,118,0.38)] hover:shadow-[0_6px_18px_rgba(15,157,118,0.48)] rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>
@@ -355,9 +388,9 @@ export function ScheduleSection({
                   ? `Захиалга баталгаажуулах (${selectedTimes.length} цаг)`
                   : 'Захиалга баталгаажуулах'}
               </span>
-            </button>
+            </motion.button>
           </div>
-        </div>
+        </GlideIn>
       </div>
     </section>
   );

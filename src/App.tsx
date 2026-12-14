@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { WifiOff } from 'lucide-react';
+import { LogOut, WifiOff } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AddressSection } from './components/AddressSection';
+import { AdminLockScreen } from './components/AdminLockScreen';
 import { AuthModal } from './components/AuthModal';
 import { BookingDetailModal } from './components/BookingDetailModal';
 import { BookingModal } from './components/BookingModal';
@@ -9,14 +11,19 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { MobileBottomBar } from './components/MobileBottomBar';
+import { GRACEFUL_EASE } from './components/MotionPrimitives';
 import { MyBookingsSection } from './components/MyBookingsSection';
+import { NotificationDrawer } from './components/NotificationDrawer';
+import { PromoBanner } from './components/PromoBanner';
 import { PWAInstallModal } from './components/PWAInstallModal';
 import { ReceptionDashboard } from './components/ReceptionDashboard';
 import { ScheduleSection } from './components/ScheduleSection';
 import { ServicesSection } from './components/ServicesSection';
+import { ThemeSwitch } from './components/ThemeSwitch';
 import {
   CLINIC_BACKDROP_IMAGE,
   createInitialAppointments,
+  createInitialPromotions,
   DOCTORS,
   MEDICAL_SERVICES,
   TIME_SLOTS,
@@ -32,13 +39,32 @@ import {
   MedicalService,
   PatientPage,
   PendingBookingDraft,
-  ViewMode,
+  Promotion,
+  PromotionType,
 } from './types';
 import { getUpcomingDays } from './utils/dateUtils';
+import {
+  BrowserNotificationState,
+  getBrowserNotificationPermission,
+  requestBrowserNotificationPermission,
+  showBrowserPromoNotification,
+} from './utils/notifications';
 
 const STORAGE_KEY = 'tany_emneleg_appointments_v1';
+const PROMOTIONS_STORAGE_KEY = 'tany_emneleg_promotions_v1';
+const READ_PROMOTIONS_STORAGE_KEY = 'tany_emneleg_read_promotions_v1';
 const THEME_STORAGE_KEY = 'tany_emneleg_theme_v1';
 const PENDING_BOOKING_STORAGE_KEY = 'tany_emneleg_pending_booking_v1';
+const ADMIN_UNLOCK_STORAGE_KEY = 'tany_emneleg_admin_unlocked_v1';
+
+function isAdminUrl(): boolean {
+  if (typeof window === 'undefined') return false;
+  const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (normalizedPath === '/admin' || normalizedPath.startsWith('/admin/')) {
+    return true;
+  }
+  return new URLSearchParams(window.location.search).get('admin') === 'true';
+}
 
 export default function App() {
   const days = useMemo(() => getUpcomingDays(7), []);
@@ -109,7 +135,14 @@ export default function App() {
     }
   }, [isDark]);
 
-  const [viewMode, setViewMode] = useState<ViewMode>('patient');
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => isAdminUrl());
+  const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(ADMIN_UNLOCK_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [activePage, setActivePage] = useState<PatientPage>('home');
   const [appointments, setAppointments] = useState<Appointment[]>(() => {
     try {
@@ -125,6 +158,45 @@ export default function App() {
     }
     return createInitialAppointments();
   });
+
+  const [promotions, setPromotions] = useState<Promotion[]>(() => {
+    try {
+      const saved = localStorage.getItem(PROMOTIONS_STORAGE_KEY);
+      if (saved !== null) {
+        const parsed = JSON.parse(saved) as Promotion[];
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore storage read errors and fall back to initial promotions
+    }
+    return createInitialPromotions();
+  });
+
+  const [readPromotionIds, setReadPromotionIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(READ_PROMOTIONS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as string[];
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+    return [];
+  });
+
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [dismissedBannerPromoId, setDismissedBannerPromoId] = useState<
+    string | null
+  >(null);
+  const [notificationPermission, setNotificationPermission] =
+    useState<BrowserNotificationState>(() =>
+      getBrowserNotificationPermission()
+    );
 
   const [selectedScheduleDate, setSelectedScheduleDate] =
     useState<string>(todayDateStr);
@@ -143,6 +215,26 @@ export default function App() {
   const [isMapsQuotaExceeded, setIsMapsQuotaExceeded] = useState(false);
 
   useEffect(() => {
+    const handlePopState = () => {
+      setIsAdminRoute(isAdminUrl());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (isAdminUnlocked) {
+        sessionStorage.setItem(ADMIN_UNLOCK_STORAGE_KEY, 'true');
+      } else {
+        sessionStorage.removeItem(ADMIN_UNLOCK_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore sessionStorage errors
+    }
+  }, [isAdminUnlocked]);
+
+  useEffect(() => {
     const handleQuotaExceeded = () => setIsMapsQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
     return () =>
@@ -156,6 +248,64 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [appointments]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PROMOTIONS_STORAGE_KEY, JSON.stringify(promotions));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [promotions]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        READ_PROMOTIONS_STORAGE_KEY,
+        JSON.stringify(readPromotionIds)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [readPromotionIds]);
+
+  useEffect(() => {
+    const handleStorageSync = (e: StorageEvent) => {
+      if (!e.newValue) return;
+      if (e.key === STORAGE_KEY) {
+        try {
+          const parsed = JSON.parse(e.newValue) as Appointment[];
+          if (Array.isArray(parsed)) {
+            setAppointments(parsed);
+          }
+        } catch {
+          // Ignore malformed storage payload
+        }
+      } else if (e.key === PROMOTIONS_STORAGE_KEY) {
+        try {
+          const parsed = JSON.parse(e.newValue) as Promotion[];
+          if (Array.isArray(parsed)) {
+            setPromotions((prev) => {
+              const prevIds = new Set(prev.map((p) => p.id));
+              const newlyPublished = parsed.find(
+                (p) => p.isActive && !prevIds.has(p.id)
+              );
+              if (
+                newlyPublished &&
+                getBrowserNotificationPermission() === 'granted'
+              ) {
+                void showBrowserPromoNotification(newlyPublished);
+              }
+              return parsed;
+            });
+          }
+        } catch {
+          // Ignore malformed storage payload
+        }
+      }
+    };
+    window.addEventListener('storage', handleStorageSync);
+    return () => window.removeEventListener('storage', handleStorageSync);
+  }, []);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -174,8 +324,45 @@ export default function App() {
     };
   }, [appointments, todayDateStr]);
 
+  const activePromotions = useMemo(
+    () => promotions.filter((p) => p.isActive),
+    [promotions]
+  );
+
+  const unreadNotificationCount = useMemo(
+    () => activePromotions.filter((p) => !readPromotionIds.includes(p.id)).length,
+    [activePromotions, readPromotionIds]
+  );
+
+  const featuredPromo = activePromotions[0] ?? null;
+
+  const navigateToAdmin = () => {
+    if (!isAdminUrl()) {
+      window.history.pushState({}, '', '/admin');
+    }
+    setIsAdminRoute(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navigateToHome = () => {
+    if (isAdminUrl()) {
+      window.history.pushState({}, '', '/');
+    }
+    setIsAdminRoute(false);
+    setActivePage('home');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleExitAdmin = () => {
+    setIsAdminUnlocked(false);
+    navigateToHome();
+  };
+
   const handleSelectPage = (page: PatientPage) => {
-    setViewMode('patient');
+    if (isAdminRoute) {
+      window.history.pushState({}, '', '/');
+      setIsAdminRoute(false);
+    }
     setActivePage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -213,6 +400,7 @@ export default function App() {
       patientPhone: string;
       notes: string;
       source: 'Онлайн' | 'Утас / Хүлээн авах';
+      promoCode?: string;
     },
     userOverride?: AuthUser | null
   ): Appointment[] => {
@@ -234,6 +422,7 @@ export default function App() {
       createdAt: new Date().toISOString(),
       userId: activeUser?.id,
       patientEmail: activeUser?.email,
+      promoCode: input.promoCode,
     }));
 
     setAppointments((prev) => [...createdList, ...prev]);
@@ -321,6 +510,7 @@ export default function App() {
           patientPhone: resolvedPhone,
           notes: draft.notes,
           source: draft.source,
+          promoCode: draft.promoCode,
         },
         signedInUser
       );
@@ -335,6 +525,8 @@ export default function App() {
         source: draft.source,
         initialStep: 4,
         confirmedAppointments: created,
+        promoCode: draft.promoCode,
+        promoTitle: draft.promoTitle,
       });
       setIsBookingOpen(true);
       return;
@@ -351,6 +543,8 @@ export default function App() {
       notes: draft.notes,
       source: draft.source,
       initialStep: 3,
+      promoCode: draft.promoCode,
+      promoTitle: draft.promoTitle,
     });
     setIsBookingOpen(true);
   };
@@ -378,7 +572,10 @@ export default function App() {
 
   const handleViewInSchedule = (appointment: Appointment) => {
     setIsBookingOpen(false);
-    setViewMode('patient');
+    if (isAdminRoute) {
+      window.history.pushState({}, '', '/');
+      setIsAdminRoute(false);
+    }
     setSelectedScheduleDate(appointment.date);
     setSelectedDoctorFilter(appointment.doctorId);
     setHighlightedBookingCode(appointment.code);
@@ -395,8 +592,110 @@ export default function App() {
     );
   };
 
+  const handleRequestPushPermission = async () => {
+    const status = await requestBrowserNotificationPermission();
+    setNotificationPermission(status);
+    if (status === 'granted') {
+      void showBrowserPromoNotification({
+        id: 'permission-welcome',
+        title: 'Мэдэгдэл амжилттай идэвхжлээ',
+        type: 'Чухал мэдээлэл',
+        message:
+          'Шинэ хөнгөлөлт, урамшуулал болон чухал мэдээллийг та цаг алдалгүй авах болно.',
+      });
+      setToastMessage('Урамшууллын push мэдэгдэл идэвхжлээ.');
+    } else if (status === 'denied') {
+      setToastMessage(
+        'Хөтчийн тохиргооноос мэдэгдлийн зөвшөөрлийг нээнэ үү.'
+      );
+    }
+  };
+
+  const handleSendTestNotification = async () => {
+    const target = featuredPromo ?? {
+      id: `test-${Date.now()}`,
+      title: 'Амралтын өдрийн 20% хөнгөлөлт',
+      type: 'Хөнгөлөлт' as const,
+      message: 'Таны эмнэлгийн урамшууллын мэдэгдлийн туршилт амжилттай.',
+      promoCode: 'VIP20',
+    };
+    const sent = await showBrowserPromoNotification(target);
+    if (sent) {
+      setToastMessage('Туршилтын мэдэгдэл илгээгдлээ.');
+    } else {
+      setToastMessage('Мэдэгдэл илгээхийн тулд эхлээд зөвшөөрөл олгоно уу.');
+    }
+  };
+
+  const handleCreatePromotion = (input: {
+    title: string;
+    type: PromotionType;
+    message: string;
+    promoCode?: string;
+    expiresAt?: string;
+  }) => {
+    const newPromo: Promotion = {
+      id: `promo-${Date.now()}`,
+      title: input.title,
+      type: input.type,
+      message: input.message,
+      promoCode: input.promoCode,
+      expiresAt: input.expiresAt,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+    };
+    setPromotions((prev) => [newPromo, ...prev]);
+
+    if (getBrowserNotificationPermission() === 'granted') {
+      void showBrowserPromoNotification(newPromo);
+      setToastMessage(
+        `"${newPromo.title}" бүх хэрэглэгчдэд илгээгдэж, push мэдэгдэл гарлаа.`
+      );
+    } else {
+      setToastMessage(`"${newPromo.title}" бүх хэрэглэгчдэд илгээгдлээ.`);
+    }
+  };
+
+  const handleTogglePromotionActive = (promotionId: string) => {
+    setPromotions((prev) =>
+      prev.map((p) =>
+        p.id === promotionId ? { ...p, isActive: !p.isActive } : p
+      )
+    );
+    setToastMessage('Урамшууллын төлөв шинэчлэгдлээ.');
+  };
+
+  const handleDeletePromotion = (promotionId: string) => {
+    setPromotions((prev) => prev.filter((p) => p.id !== promotionId));
+    setToastMessage('Урамшуулал устгагдлаа.');
+  };
+
+  const handleMarkAllNotificationsRead = () => {
+    setReadPromotionIds((prev) => {
+      const nextSet = new Set(prev);
+      for (const p of activePromotions) {
+        nextSet.add(p.id);
+      }
+      return Array.from(nextSet);
+    });
+  };
+
+  const handleUsePromotion = (promo: Promotion) => {
+    setReadPromotionIds((prev) =>
+      prev.includes(promo.id) ? prev : [...prev, promo.id]
+    );
+    setIsNotificationsOpen(false);
+    handleOpenBooking({
+      date: selectedScheduleDate,
+      source: 'Онлайн',
+      promoCode: promo.promoCode,
+      promoTitle: promo.title,
+    });
+  };
+
   return (
-    <div className="relative min-h-screen flex flex-col overflow-x-hidden text-[#1E293B] dark:text-slate-100 transition-colors">
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen flex flex-col overflow-x-hidden text-[#1E293B] dark:text-slate-100 transition-colors">
       {/* Full-Bleed Clinic Background Photo + Subtle Readability Veil */}
       <div
         className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#E9F1ED] dark:bg-[#0B1310]"
@@ -411,7 +710,11 @@ export default function App() {
         <div className="absolute inset-0 bg-[#F2F7F4]/68 dark:bg-[#09120F]/82 backdrop-blur-[2px] transition-colors" />
       </div>
 
-      <div className="relative z-10 min-h-screen flex flex-col pb-24 md:pb-0">
+      <div
+        className={`relative z-10 min-h-screen flex flex-col ${
+          isAdminRoute ? 'pb-8' : 'pb-24 md:pb-0'
+        }`}
+      >
         {isMapsQuotaExceeded && (
           <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
             <span>
@@ -443,213 +746,272 @@ export default function App() {
           </div>
         )}
 
-        <Header
-          viewMode={viewMode}
-          activePage={activePage}
-          isDark={isDark}
-          isInstalled={isInstalled}
-          currentUser={currentUser}
-          onToggleDark={() => setIsDark((prev) => !prev)}
-          onSelectPage={handleSelectPage}
-          onChangeViewMode={(mode) => {
-            setViewMode(mode);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onOpenBooking={() =>
-            handleOpenBooking({
-              date: selectedScheduleDate,
-              source:
-                viewMode === 'reception' ? 'Утас / Хүлээн авах' : 'Онлайн',
-            })
-          }
-          onOpenInstallModal={() => setIsInstallModalOpen(true)}
-          onOpenAuthModal={() => {
-            setPendingBookingDraft(null);
-            setIsAuthModalOpen(true);
-          }}
-          onSignOut={handleSignOut}
-        />
-
-        {/* Desktop Workspace Mode Switcher Bar (Hidden on mobile for uncluttered top chrome) */}
-        <div className="hidden md:block bg-white/82 dark:bg-[#111C18]/85 backdrop-blur-md shadow-sm shadow-slate-900/5 dark:shadow-black/30 transition-colors">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="tablist"
-              aria-label="Харагдах горим"
-              className="inline-flex items-center gap-1 p-1 bg-white/90 dark:bg-[#172520]/90 shadow-sm shadow-slate-900/8 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 rounded-xl"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === 'patient'}
-                onClick={() => setViewMode('patient')}
-                className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                  viewMode === 'patient'
-                    ? 'bg-[#0F9D76] text-white shadow-md shadow-[#0F9D76]/30'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
-                }`}
-              >
-                Үйлчлүүлэгч
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === 'reception'}
-                onClick={() => setViewMode('reception')}
-                className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                  viewMode === 'reception'
-                    ? 'bg-[#0F9D76] text-white shadow-md shadow-[#0F9D76]/30'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
-                }`}
-              >
-                Хүлээн авах самбар
-              </button>
-            </div>
-
-            <p className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 tabular-nums">
-              {viewMode === 'patient'
-                ? `Өнөөдөр нийт ${todayOpenCount} сул цаг нээлттэй байна`
-                : 'Хүлээн авах ажилтны шуурхай бүртгэл ба төлөв удирдлагын горим'}
-            </p>
-          </div>
-        </div>
-
         {/* Live Toast Feedback */}
-        {toastMessage && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="fixed bottom-24 md:bottom-5 right-4 sm:right-5 left-4 sm:left-auto z-50 sm:max-w-sm bg-[#1E293B] dark:bg-[#192823] text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700 dark:border-[#2A4038]"
-          >
-            {toastMessage}
-          </div>
-        )}
+        <AnimatePresence>
+          {toastMessage && (
+            <motion.div
+              key={toastMessage}
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.97 }}
+              transition={{ duration: 0.95, ease: GRACEFUL_EASE }}
+              role="status"
+              aria-live="polite"
+              className="fixed bottom-24 md:bottom-5 right-4 sm:right-5 left-4 sm:left-auto z-50 sm:max-w-sm bg-[#1E293B] dark:bg-[#192823] text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700 dark:border-[#2A4038]"
+            >
+              {toastMessage}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        <main className="flex-1">
-          {viewMode === 'patient' ? (
-            <>
-              {activePage === 'home' && (
-                <HeroSection
-                  todayOpenCount={todayOpenCount}
-                  todayBookedCount={todayBookedCount}
-                  isInstalled={isInstalled}
-                  onStartBooking={() =>
-                    handleOpenBooking({
-                      date: selectedScheduleDate,
-                      source: 'Онлайн',
-                    })
-                  }
-                  onScrollToSchedule={() => handleSelectPage('schedule')}
-                  onNavigateServices={() => handleSelectPage('services')}
-                  onNavigateDoctors={() => handleSelectPage('doctors')}
-                  onNavigateBookings={() => handleSelectPage('bookings')}
-                  onOpenInstallModal={() => setIsInstallModalOpen(true)}
-                />
-              )}
-
-              {activePage === 'services' && (
-                <ServicesSection
-                  onSelectServiceForBooking={handleSelectServiceForBooking}
-                />
-              )}
-
-              {activePage === 'doctors' && (
-                <DoctorsSection
-                  todayDateStr={todayDateStr}
-                  appointments={appointments}
-                  onBookWithDoctor={handleBookWithDoctor}
-                />
-              )}
-
-              {activePage === 'schedule' && (
-                <ScheduleSection
-                  days={days}
-                  selectedDate={selectedScheduleDate}
-                  onSelectDate={setSelectedScheduleDate}
-                  selectedDoctorFilter={selectedDoctorFilter}
-                  onSelectDoctorFilter={setSelectedDoctorFilter}
-                  appointments={appointments}
-                  highlightedBookingCode={highlightedBookingCode}
-                  onBookSlot={handleScheduleBookSlot}
-                  onInspectAppointment={(apt) => setInspectedAppointment(apt)}
-                />
-              )}
-
-              {activePage === 'bookings' && (
-                <MyBookingsSection
-                  appointments={appointments}
-                  highlightedBookingCode={highlightedBookingCode}
-                  currentUser={currentUser}
-                  onInspectAppointment={(apt) => setInspectedAppointment(apt)}
-                  onOpenBooking={() =>
-                    handleOpenBooking({
-                      date: selectedScheduleDate,
-                      source: 'Онлайн',
-                    })
-                  }
-                  onOpenSchedule={() => handleSelectPage('schedule')}
-                  onOpenAuthModal={() => {
-                    setPendingBookingDraft(null);
-                    setIsAuthModalOpen(true);
-                  }}
-                />
-              )}
-
-              {activePage === 'address' && (
-                <AddressSection
-                  isDark={isDark}
-                  onStartBooking={() =>
-                    handleOpenBooking({
-                      date: selectedScheduleDate,
-                      source: 'Онлайн',
-                    })
-                  }
-                />
-              )}
-            </>
+        {isAdminRoute ? (
+          !isAdminUnlocked ? (
+            <AdminLockScreen
+              isDark={isDark}
+              onToggleDark={() => setIsDark((prev) => !prev)}
+              onUnlockSuccess={() => {
+                setIsAdminUnlocked(true);
+                setToastMessage('Ажилтны самбар нээгдлээ.');
+              }}
+              onNavigateHome={navigateToHome}
+            />
           ) : (
-            <ReceptionDashboard
-              todayDateStr={todayDateStr}
-              tomorrowDateStr={tomorrowDateStr}
-              appointments={appointments}
-              onUpdateStatus={handleUpdateStatus}
-              onAddWalkInBooking={() =>
+            <>
+              {/* Dedicated Staff Header Bar */}
+              <header className="sticky top-0 z-40 bg-white/92 dark:bg-[#111C18]/94 backdrop-blur-md shadow-sm shadow-slate-900/5 dark:shadow-black/30 transition-colors">
+                <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white inline-flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(15,157,118,0.35)]"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M6.5 2.5C6.5 1.94772 6.94772 1.5 7.5 1.5H8.5C9.05228 1.5 9.5 1.94772 9.5 2.5V6.5H13.5C14.0523 6.5 14.5 6.94772 14.5 7.5V8.5C14.5 9.05228 14.0523 9.5 13.5 9.5H9.5V13.5C9.5 14.0523 9.05228 14.5 8.5 14.5H7.5C6.94772 14.5 6.5 14.0523 6.5 13.5V9.5H2.5C1.94772 9.5 1.5 9.05228 1.5 8.5V7.5C1.5 6.94772 1.94772 6.5 2.5 6.5H6.5V2.5Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm sm:text-base font-bold text-[#1E293B] dark:text-slate-100 truncate">
+                        Таны эмнэлэг · Хүлээн авах самбар
+                      </p>
+                      <p className="hidden sm:block text-[11px] font-medium text-[#0B7D5D] dark:text-emerald-400">
+                        Ажилтны дотоод удирдлагын горим
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <ThemeSwitch
+                      isDark={isDark}
+                      onToggleDark={() => setIsDark((prev) => !prev)}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleExitAdmin}
+                      className="inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#1E293B] dark:text-slate-100 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-300 shadow-sm shadow-slate-900/8 dark:shadow-black/30 ring-1 ring-slate-900/8 dark:ring-white/10 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span className="hidden sm:inline">
+                        Гарах / Үндсэн сайт руу буцах
+                      </span>
+                      <span className="sm:hidden">Гарах</span>
+                    </button>
+                  </div>
+                </div>
+              </header>
+
+              <main className="flex-1">
+                <motion.div
+                  key="admin-reception"
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.95, ease: GRACEFUL_EASE }}
+                >
+                  <ReceptionDashboard
+                    todayDateStr={todayDateStr}
+                    tomorrowDateStr={tomorrowDateStr}
+                    appointments={appointments}
+                    promotions={promotions}
+                    permissionState={notificationPermission}
+                    onRequestPermission={() => {
+                      void handleRequestPushPermission();
+                    }}
+                    onCreatePromotion={handleCreatePromotion}
+                    onTogglePromotionActive={handleTogglePromotionActive}
+                    onDeletePromotion={handleDeletePromotion}
+                    onUpdateStatus={handleUpdateStatus}
+                    onAddWalkInBooking={() =>
+                      handleOpenBooking({
+                        date: todayDateStr,
+                        source: 'Утас / Хүлээн авах',
+                      })
+                    }
+                    onInspectAppointment={(apt) => setInspectedAppointment(apt)}
+                    onResetDemoData={handleResetDemoData}
+                  />
+                </motion.div>
+              </main>
+            </>
+          )
+        ) : (
+          <>
+            <Header
+              activePage={activePage}
+              isDark={isDark}
+              isInstalled={isInstalled}
+              currentUser={currentUser}
+              unreadNotificationCount={unreadNotificationCount}
+              onToggleDark={() => setIsDark((prev) => !prev)}
+              onSelectPage={handleSelectPage}
+              onOpenBooking={() =>
                 handleOpenBooking({
-                  date: todayDateStr,
-                  source: 'Утас / Хүлээн авах',
+                  date: selectedScheduleDate,
+                  source: 'Онлайн',
                 })
               }
-              onInspectAppointment={(apt) => setInspectedAppointment(apt)}
-              onResetDemoData={handleResetDemoData}
+              onOpenInstallModal={() => setIsInstallModalOpen(true)}
+              onOpenAuthModal={() => {
+                setPendingBookingDraft(null);
+                setIsAuthModalOpen(true);
+              }}
+              onOpenNotifications={() => {
+                setNotificationPermission(getBrowserNotificationPermission());
+                setIsNotificationsOpen(true);
+              }}
+              onSignOut={handleSignOut}
             />
-          )}
-        </main>
 
-        <Footer
-          onSelectPage={handleSelectPage}
-          onOpenBooking={() =>
-            handleOpenBooking({
-              date: selectedScheduleDate,
-              source:
-                viewMode === 'reception' ? 'Утас / Хүлээн авах' : 'Онлайн',
-            })
-          }
-        />
+            <main className="flex-1">
+              {featuredPromo &&
+                (activePage === 'home' || activePage === 'schedule') &&
+                dismissedBannerPromoId !== featuredPromo.id && (
+                  <PromoBanner
+                    promotion={featuredPromo}
+                    onUsePromotion={handleUsePromotion}
+                    onDismiss={() => setDismissedBannerPromoId(featuredPromo.id)}
+                  />
+                )}
 
-        <MobileBottomBar
-          viewMode={viewMode}
-          activePage={activePage}
-          isInstalled={isInstalled}
-          onSelectPage={handleSelectPage}
-          onOpenBooking={() =>
-            handleOpenBooking({
-              date: selectedScheduleDate,
-              source:
-                viewMode === 'reception' ? 'Утас / Хүлээн авах' : 'Онлайн',
-            })
-          }
-          onOpenInstallModal={() => setIsInstallModalOpen(true)}
-        />
+              <motion.div
+                key={`patient-${activePage}`}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.95, ease: GRACEFUL_EASE }}
+              >
+                {activePage === 'home' && (
+                  <HeroSection
+                    todayOpenCount={todayOpenCount}
+                    todayBookedCount={todayBookedCount}
+                    isInstalled={isInstalled}
+                    onStartBooking={() =>
+                      handleOpenBooking({
+                        date: selectedScheduleDate,
+                        source: 'Онлайн',
+                      })
+                    }
+                    onScrollToSchedule={() => handleSelectPage('schedule')}
+                    onNavigateServices={() => handleSelectPage('services')}
+                    onNavigateDoctors={() => handleSelectPage('doctors')}
+                    onNavigateBookings={() => handleSelectPage('bookings')}
+                    onOpenInstallModal={() => setIsInstallModalOpen(true)}
+                  />
+                )}
+
+                {activePage === 'services' && (
+                  <ServicesSection
+                    onSelectServiceForBooking={handleSelectServiceForBooking}
+                  />
+                )}
+
+                {activePage === 'doctors' && (
+                  <DoctorsSection
+                    todayDateStr={todayDateStr}
+                    appointments={appointments}
+                    onBookWithDoctor={handleBookWithDoctor}
+                  />
+                )}
+
+                {activePage === 'schedule' && (
+                  <ScheduleSection
+                    days={days}
+                    selectedDate={selectedScheduleDate}
+                    onSelectDate={setSelectedScheduleDate}
+                    selectedDoctorFilter={selectedDoctorFilter}
+                    onSelectDoctorFilter={setSelectedDoctorFilter}
+                    appointments={appointments}
+                    highlightedBookingCode={highlightedBookingCode}
+                    onBookSlot={handleScheduleBookSlot}
+                    onInspectAppointment={(apt) => setInspectedAppointment(apt)}
+                  />
+                )}
+
+                {activePage === 'bookings' && (
+                  <MyBookingsSection
+                    appointments={appointments}
+                    highlightedBookingCode={highlightedBookingCode}
+                    currentUser={currentUser}
+                    onInspectAppointment={(apt) => setInspectedAppointment(apt)}
+                    onOpenBooking={() =>
+                      handleOpenBooking({
+                        date: selectedScheduleDate,
+                        source: 'Онлайн',
+                      })
+                    }
+                    onOpenSchedule={() => handleSelectPage('schedule')}
+                    onOpenAuthModal={() => {
+                      setPendingBookingDraft(null);
+                      setIsAuthModalOpen(true);
+                    }}
+                  />
+                )}
+
+                {activePage === 'address' && (
+                  <AddressSection
+                    isDark={isDark}
+                    onStartBooking={() =>
+                      handleOpenBooking({
+                        date: selectedScheduleDate,
+                        source: 'Онлайн',
+                      })
+                    }
+                  />
+                )}
+              </motion.div>
+            </main>
+
+            <Footer
+              onSelectPage={handleSelectPage}
+              onOpenBooking={() =>
+                handleOpenBooking({
+                  date: selectedScheduleDate,
+                  source: 'Онлайн',
+                })
+              }
+              onOpenAdmin={navigateToAdmin}
+            />
+
+            <MobileBottomBar
+              activePage={activePage}
+              isInstalled={isInstalled}
+              onSelectPage={handleSelectPage}
+              onOpenBooking={() =>
+                handleOpenBooking({
+                  date: selectedScheduleDate,
+                  source: 'Онлайн',
+                })
+              }
+              onOpenInstallModal={() => setIsInstallModalOpen(true)}
+            />
+          </>
+        )}
 
         <BookingModal
           isOpen={isBookingOpen}
@@ -663,35 +1025,61 @@ export default function App() {
           onViewInSchedule={handleViewInSchedule}
         />
 
-        <AuthModal
-          isOpen={isAuthModalOpen}
-          onClose={() => {
-            setIsAuthModalOpen(false);
-            setPendingBookingDraft(null);
-          }}
-          pendingDraft={pendingBookingDraft}
-          onPhoneAuth={authenticateWithPhone}
-          onGmailAuth={authenticateWithGmail}
-          onAuthSuccess={handleAuthSuccess}
-        />
+        {!isAdminRoute && (
+          <AuthModal
+            isOpen={isAuthModalOpen}
+            onClose={() => {
+              setIsAuthModalOpen(false);
+              setPendingBookingDraft(null);
+            }}
+            pendingDraft={pendingBookingDraft}
+            onPhoneAuth={authenticateWithPhone}
+            onGmailAuth={authenticateWithGmail}
+            onAuthSuccess={handleAuthSuccess}
+          />
+        )}
 
         <BookingDetailModal
           appointment={inspectedAppointment}
           onClose={() => setInspectedAppointment(null)}
-          onUpdateStatus={handleUpdateStatus}
+          allowAdminActions={isAdminRoute && isAdminUnlocked}
+          onUpdateStatus={
+            isAdminRoute && isAdminUnlocked ? handleUpdateStatus : undefined
+          }
         />
 
-        <PWAInstallModal
-          isOpen={isInstallModalOpen}
-          onClose={() => setIsInstallModalOpen(false)}
-          isInstallable={isInstallable}
-          isInstalled={isInstalled}
-          isIOS={isIOS}
-          isAndroid={isAndroid}
-          onTriggerNativeInstall={install}
-        />
+        {!isAdminRoute && (
+          <NotificationDrawer
+            isOpen={isNotificationsOpen}
+            onClose={() => setIsNotificationsOpen(false)}
+            promotions={activePromotions}
+            readIds={readPromotionIds}
+            permissionState={notificationPermission}
+            onRequestPermission={() => {
+              void handleRequestPushPermission();
+            }}
+            onSendTestNotification={() => {
+              void handleSendTestNotification();
+            }}
+            onMarkAllRead={handleMarkAllNotificationsRead}
+            onUsePromotion={handleUsePromotion}
+          />
+        )}
+
+        {!isAdminRoute && (
+          <PWAInstallModal
+            isOpen={isInstallModalOpen}
+            onClose={() => setIsInstallModalOpen(false)}
+            isInstallable={isInstallable}
+            isInstalled={isInstalled}
+            isIOS={isIOS}
+            isAndroid={isAndroid}
+            onTriggerNativeInstall={install}
+          />
+        )}
       </div>
     </div>
+    </MotionConfig>
   );
 }
 

@@ -5,10 +5,9 @@ import {
   Download,
   MapPin,
 } from 'lucide-react';
-import { PatientPage, ViewMode } from '../types';
+import { PatientPage } from '../types';
 
 interface MobileBottomBarProps {
-  viewMode: ViewMode;
   activePage: PatientPage;
   isInstalled: boolean;
   onSelectPage: (page: PatientPage) => void;
@@ -17,16 +16,15 @@ interface MobileBottomBarProps {
 }
 
 export function MobileBottomBar({
-  viewMode,
   activePage,
   isInstalled,
   onSelectPage,
   onOpenBooking,
   onOpenInstallModal,
 }: MobileBottomBarProps) {
-  const isScheduleActive = viewMode === 'patient' && activePage === 'schedule';
-  const isAddressActive = viewMode === 'patient' && activePage === 'address';
-  const isBookingsActive = viewMode === 'patient' && activePage === 'bookings';
+  const isScheduleActive = activePage === 'schedule';
+  const isAddressActive = activePage === 'address';
+  const isBookingsActive = activePage === 'bookings';
 
   return (
     <nav
@@ -50,7 +48,7 @@ export function MobileBottomBar({
         <button
           type="button"
           onClick={onOpenBooking}
-          className="min-h-[50px] px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] shadow-md shadow-[#0F9D76]/30 transition-colors cursor-pointer"
+          className="min-h-[50px] px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.4)] transition-all cursor-pointer"
         >
           <CalendarPlus className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span className="truncate max-w-full">Цаг авах</span>

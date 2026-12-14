@@ -6,6 +6,8 @@ import {
   Smartphone,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { GRACEFUL_EASE } from './MotionPrimitives';
 
 interface PWAInstallModalProps {
   isOpen: boolean;
@@ -26,8 +28,6 @@ export function PWAInstallModal({
   isAndroid,
   onTriggerNativeInstall,
 }: PWAInstallModalProps) {
-  if (!isOpen) return null;
-
   const handleNativeClick = async () => {
     const accepted = await onTriggerNativeInstall();
     if (accepted) {
@@ -36,17 +36,28 @@ export function PWAInstallModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="pwa-install-title"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white dark:bg-[#131F1B] w-full sm:max-w-lg max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="pwa-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.85, ease: GRACEFUL_EASE }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pwa-install-title"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 38, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.96 }}
+            transition={{ duration: 1.15, ease: GRACEFUL_EASE }}
+            className="bg-white dark:bg-[#131F1B] w-full sm:max-w-lg max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Mobile grab handle */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
           <span className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
@@ -55,7 +66,10 @@ export function PWAInstallModal({
         {/* Sticky Modal Header */}
         <div className="px-5 sm:px-6 py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <img
+            <motion.img
+              initial={{ scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 1.15, delay: 0.15, ease: GRACEFUL_EASE }}
               src="/pwa-192x192.png"
               alt="Таны эмнэлэг апп икон"
               className="w-11 h-11 rounded-2xl shadow-md shadow-[#0F9D76]/25 shrink-0"
@@ -115,7 +129,7 @@ export function PWAInstallModal({
               onClick={() => {
                 void handleNativeClick();
               }}
-              className="w-full min-h-[52px] px-5 py-3 inline-flex items-center justify-center gap-2.5 text-base font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 rounded-xl transition-all cursor-pointer"
+              className="w-full min-h-[52px] px-5 py-3 inline-flex items-center justify-center gap-2.5 text-base font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
             >
               <Download className="w-5 h-5 shrink-0" aria-hidden="true" />
               <span>Шууд суулгах (Install App)</span>
@@ -230,7 +244,9 @@ export function PWAInstallModal({
             Ойлголоо, хаах
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

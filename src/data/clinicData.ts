@@ -2,6 +2,7 @@ import {
   Appointment,
   Doctor,
   MedicalService,
+  Promotion,
   ServiceCategory,
 } from '../types';
 import { toLocalDateString } from '../utils/dateUtils';
@@ -372,6 +373,37 @@ export function createInitialAppointments(): Appointment[] {
       status: 'Баталгаажсан',
       source: 'Онлайн',
       createdAt: new Date(Date.now() - 5000000).toISOString(),
+    },
+  ];
+}
+
+export function createInitialPromotions(): Promotion[] {
+  const nextWeek = new Date();
+  nextWeek.setDate(nextWeek.getDate() + 10);
+  const nextMonth = new Date();
+  nextMonth.setDate(nextMonth.getDate() + 21);
+
+  return [
+    {
+      id: 'promo-weekend-20',
+      title: 'Амралтын өдрийн 20% хөнгөлөлт',
+      type: 'Хөнгөлөлт',
+      message:
+        'Бямба, Ням гарагт шүдний чулуу цэвэрлэгээ болон урьдчилан сэргийлэх цогц үзлэгт 20% хөнгөлөлттэй хамрагдаарай.',
+      promoCode: 'VIP20',
+      expiresAt: toLocalDateString(nextWeek),
+      isActive: true,
+      createdAt: new Date(Date.now() - 3600000 * 6).toISOString(),
+    },
+    {
+      id: 'promo-echo-service',
+      title: 'Өнгөт допплер ЭХО оношилгоо шинэчлэгдлээ',
+      type: 'Шинэ үйлчилгээ',
+      message:
+        'Хэвлийн хөндий болон бамбай булчирхайн өнгөт допплер ЭХО шинжилгээг өдөр бүр 09:00–17:00 цагийн хооронд хүлээлтгүй хийж байна.',
+      expiresAt: toLocalDateString(nextMonth),
+      isActive: true,
+      createdAt: new Date(Date.now() - 3600000 * 24).toISOString(),
     },
   ];
 }

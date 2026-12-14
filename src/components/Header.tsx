@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Bell,
   CalendarCheck,
   CalendarDays,
   ChevronDown,
@@ -14,36 +15,37 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
-import { AuthUser, PatientPage, ViewMode } from '../types';
+import { AuthUser, PatientPage } from '../types';
 import { formatPhoneDisplay } from '../utils/dateUtils';
+import { ThemeSwitch } from './ThemeSwitch';
 
 interface HeaderProps {
-  viewMode: ViewMode;
   activePage: PatientPage;
   isDark: boolean;
   isInstalled: boolean;
   currentUser: AuthUser | null;
+  unreadNotificationCount: number;
   onToggleDark: () => void;
   onSelectPage: (page: PatientPage) => void;
-  onChangeViewMode: (mode: ViewMode) => void;
   onOpenBooking: () => void;
   onOpenInstallModal: () => void;
   onOpenAuthModal: () => void;
+  onOpenNotifications: () => void;
   onSignOut: () => void;
 }
 
 export function Header({
-  viewMode,
   activePage,
   isDark,
   isInstalled,
   currentUser,
+  unreadNotificationCount,
   onToggleDark,
   onSelectPage,
-  onChangeViewMode,
   onOpenBooking,
   onOpenInstallModal,
   onOpenAuthModal,
+  onOpenNotifications,
   onSignOut,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -135,8 +137,7 @@ export function Header({
           className="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium text-slate-600 dark:text-slate-300"
         >
           {navItems.map((item) => {
-            const isActive =
-              viewMode === 'patient' && activePage === item.id;
+            const isActive = activePage === item.id;
             return (
               <button
                 key={item.id}
@@ -168,108 +169,38 @@ export function Header({
             </button>
           )}
 
-          {/* Custom Rounded Sliding Theme Switch (Emerald Healthcare Palette) */}
+          {/* Notification Bell with Unread Count Badge */}
           <button
             type="button"
-            role="switch"
-            aria-checked={isDark}
-            onClick={onToggleDark}
+            onClick={onOpenNotifications}
             aria-label={
-              isDark ? 'Өдрийн горим руу шилжих' : 'Шөнийн горим руу шилжих'
+              unreadNotificationCount > 0
+                ? `Мэдэгдэл (${unreadNotificationCount} шинэ)`
+                : 'Мэдэгдэл ба урамшуулал'
             }
-            title={isDark ? 'Өдрийн горим руу шилжих' : 'Шөнийн горим руу шилжих'}
-            className={`relative inline-flex items-center w-[72px] h-10 p-[3px] rounded-full border transition-colors duration-300 shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D76] ${
-              isDark
-                ? 'bg-[#0D1714] border-[#263C34] shadow-inner shadow-black/60'
-                : 'bg-[#E6F7F1] border-[#BBE5D4] shadow-inner shadow-emerald-950/10'
-            }`}
+            className="relative inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#1E293B] dark:text-slate-100 hover:bg-[#E6F7F1] dark:hover:bg-[#1E312B] hover:text-[#0B7D5D] dark:hover:text-emerald-300 shadow-sm shadow-slate-900/8 dark:shadow-black/30 ring-1 ring-slate-900/6 dark:ring-white/10 transition-all shrink-0 cursor-pointer"
           >
-            {/* Circular Sliding Thumb */}
-            <span
-              aria-hidden="true"
-              className={`absolute top-[3px] left-[3px] w-8 h-8 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] transition-transform duration-300 ease-out shadow-[0_2px_10px_rgba(15,157,118,0.42)] ${
-                isDark ? 'translate-x-8' : 'translate-x-0'
-              }`}
-            />
-
-            {/* Left & Right Icon Slots */}
-            <span className="relative z-10 grid grid-cols-2 w-full h-full items-center">
-              {/* Day / Compass-Sun Slot */}
-              <span
-                className={`flex items-center justify-center transition-colors duration-300 ${
-                  !isDark ? 'text-white' : 'text-[#4E7063]'
-                }`}
-              >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="3.9" fill="currentColor" />
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="5.8"
-                    stroke="currentColor"
-                    strokeWidth="1.25"
-                  />
-                  {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
-                    <path
-                      key={angle}
-                      d="M12 1.8L13.1 4.5H10.9L12 1.8Z"
-                      fill="currentColor"
-                      transform={`rotate(${angle} 12 12)`}
-                    />
-                  ))}
-                </svg>
+            <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
+            {unreadNotificationCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none inline-flex items-center justify-center shadow-sm ring-2 ring-white dark:ring-[#111C18] tabular-nums">
+                {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
               </span>
-
-              {/* Night / Crescent Moon + Sparkle Star + Dot Slot */}
-              <span
-                className={`flex items-center justify-center transition-colors duration-300 ${
-                  isDark ? 'text-white' : 'text-[#5A8575]'
-                }`}
-              >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M10.6 6.2A6.5 6.5 0 1 0 17.6 15.2A5.75 5.75 0 0 1 10.6 6.2Z"
-                    fill="currentColor"
-                  />
-                  <path
-                    d="M18 5.6L18.8 7.9L21.1 8.7L18.8 9.5L18 11.8L17.2 9.5L14.9 8.7L17.2 7.9L18 5.6Z"
-                    fill="currentColor"
-                  />
-                  <circle
-                    cx="15.1"
-                    cy="5.4"
-                    r="1"
-                    fill="currentColor"
-                    opacity="0.72"
-                  />
-                </svg>
-              </span>
-            </span>
+            )}
           </button>
+
+          {/* Custom Rounded Sliding Theme Switch (Emerald Healthcare Palette) */}
+          <ThemeSwitch isDark={isDark} onToggleDark={onToggleDark} />
 
           {/* Auth Trigger / User Profile Menu */}
           {!currentUser ? (
             <button
               type="button"
               onClick={onOpenAuthModal}
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3.5 text-xs sm:text-sm font-semibold rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#0B7D5D] dark:text-emerald-300 hover:bg-[#E6F7F1] dark:hover:bg-[#1E312B] shadow-sm shadow-slate-900/8 dark:shadow-black/30 ring-1 ring-[#0F9D76]/30 dark:ring-emerald-400/25 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              aria-label="Нэвтрэх"
+              className="inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-3.5 text-xs sm:text-sm font-semibold rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#0B7D5D] dark:text-emerald-300 hover:bg-[#E6F7F1] dark:hover:bg-[#1E312B] shadow-sm shadow-slate-900/8 dark:shadow-black/30 ring-1 ring-[#0F9D76]/30 dark:ring-emerald-400/25 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <LogIn className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Нэвтрэх</span>
+              <LogIn className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Нэвтрэх</span>
             </button>
           ) : (
             <div ref={userMenuRef} className="relative shrink-0">
@@ -280,7 +211,7 @@ export function Header({
                 aria-label="Хэрэглэгчийн цэс"
                 className="inline-flex items-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#1E293B] dark:text-slate-100 shadow-sm shadow-slate-900/8 dark:shadow-black/30 ring-1 ring-[#0F9D76]/35 dark:ring-emerald-400/25 hover:bg-[#E6F7F1]/50 dark:hover:bg-[#1E312B] transition-all cursor-pointer"
               >
-                <span className="w-6 h-6 rounded-full bg-[#0F9D76] text-white text-xs font-bold inline-flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white text-xs font-bold inline-flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(15,157,118,0.38)]">
                   {currentUser.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="hidden sm:inline text-xs font-semibold max-w-[96px] truncate">
@@ -347,7 +278,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenBooking}
-            className="hidden sm:inline-flex items-center justify-center h-10 px-4 text-sm font-semibold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/25 hover:shadow-lg hover:shadow-[#0F9D76]/30 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111C18] focus-visible:ring-[#0F9D76]"
+            className="hidden sm:inline-flex items-center justify-center h-10 px-4 text-sm font-semibold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.4)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.5)] rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111C18] focus-visible:ring-[#14B88A]"
           >
             Цаг захиалах
           </button>
@@ -378,7 +309,7 @@ export function Header({
             {currentUser ? (
               <div className="p-3.5 rounded-2xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/70 dark:border-[#243630] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-9 h-9 rounded-full bg-[#0F9D76] text-white text-sm font-bold inline-flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white text-sm font-bold inline-flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(15,157,118,0.38)]">
                     {currentUser.name.charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0">
@@ -412,7 +343,7 @@ export function Header({
                   setMobileMenuOpen(false);
                   onOpenAuthModal();
                 }}
-                className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#0F9D76] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm shadow-[#0F9D76]/30 cursor-pointer"
+                className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-[0_2px_10px_rgba(15,157,118,0.38)] transition-all cursor-pointer"
               >
                 <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Нэвтрэх / Бүртгүүлэх</span>
@@ -422,8 +353,7 @@ export function Header({
             <div className="grid grid-cols-1 gap-1.5">
               {mobileDrawerItems.map((item) => {
                 const Icon = item.icon;
-                const isActive =
-                  viewMode === 'patient' && activePage === item.id;
+                const isActive = activePage === item.id;
                 return (
                   <button
                     key={item.id}
@@ -453,43 +383,6 @@ export function Header({
                   </button>
                 );
               })}
-            </div>
-
-            {/* Mode Switcher inside Mobile Drawer */}
-            <div className="pt-3 border-t border-slate-200/70 dark:border-[#22342E] space-y-2.5">
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
-                Харагдах горим
-              </p>
-              <div className="grid grid-cols-2 gap-2 p-1 bg-[#F4F7F5] dark:bg-[#0E1714] rounded-xl">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChangeViewMode('patient');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`min-h-[44px] px-3 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                    viewMode === 'patient'
-                      ? 'bg-[#0F9D76] text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  Үйлчлүүлэгч
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChangeViewMode('reception');
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`min-h-[44px] px-3 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                    viewMode === 'reception'
-                      ? 'bg-[#0F9D76] text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  Хүлээн авах самбар
-                </button>
-              </div>
             </div>
 
             {!isInstalled && (

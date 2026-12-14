@@ -200,7 +200,7 @@ export function CompactCalendarDatePicker({
                   isPast
                     ? 'bg-slate-50/70 dark:bg-[#111B17] text-slate-300 dark:text-slate-600 cursor-not-allowed opacity-45'
                     : isSelected
-                      ? 'bg-[#0F9D76] text-white shadow-sm shadow-[#0F9D76]/35 cursor-pointer'
+                      ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.38)] cursor-pointer'
                       : isToday
                         ? 'bg-[#E6F7F1]/75 dark:bg-emerald-950/40 text-[#0B7D5D] dark:text-emerald-300 ring-1 ring-[#0F9D76]/45 hover:bg-[#E6F7F1] dark:hover:bg-emerald-950/60 cursor-pointer'
                         : 'bg-white dark:bg-[#172520] text-[#1E293B] dark:text-slate-100 ring-1 ring-slate-200/80 dark:ring-[#283C35] hover:ring-[#0F9D76]/60 cursor-pointer'
@@ -275,7 +275,7 @@ export function CompactCalendarDatePicker({
                       : isPast
                         ? 'text-slate-400 dark:text-slate-600 opacity-40 cursor-not-allowed'
                         : isSelected
-                          ? 'bg-[#0F9D76] text-white shadow-sm shadow-[#0F9D76]/35 font-bold cursor-pointer'
+                          ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.38)] font-bold cursor-pointer'
                           : isToday
                             ? 'bg-[#E6F7F1]/80 dark:bg-emerald-950/45 text-[#0B7D5D] dark:text-emerald-300 ring-1 ring-[#0F9D76]/45 font-bold hover:bg-[#E6F7F1] cursor-pointer'
                             : 'bg-white dark:bg-[#172520] text-[#1E293B] dark:text-slate-100 ring-1 ring-slate-200/75 dark:ring-[#263A33] hover:ring-[#0F9D76]/60 cursor-pointer'

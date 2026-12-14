@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { DOCTORS, MEDICAL_SERVICES } from '../data/clinicData';
 import { Appointment, AppointmentStatus } from '../types';
 import {
@@ -6,32 +7,52 @@ import {
   formatMongolianDate,
   formatPhoneDisplay,
 } from '../utils/dateUtils';
+import { GRACEFUL_EASE } from './MotionPrimitives';
 import { StatusLabel } from './StatusLabel';
 
 interface BookingDetailModalProps {
   appointment: Appointment | null;
   onClose: () => void;
-  onUpdateStatus: (appointmentId: string, status: AppointmentStatus) => void;
+  onUpdateStatus?: (appointmentId: string, status: AppointmentStatus) => void;
+  allowAdminActions?: boolean;
 }
 
 export function BookingDetailModal({
   appointment,
   onClose,
   onUpdateStatus,
+  allowAdminActions = false,
 }: BookingDetailModalProps) {
-  if (!appointment) return null;
-
-  const doctor = DOCTORS.find((d) => d.id === appointment.doctorId);
-  const service = MEDICAL_SERVICES.find((s) => s.id === appointment.serviceId);
+  const doctor = appointment
+    ? DOCTORS.find((d) => d.id === appointment.doctorId)
+    : undefined;
+  const service = appointment
+    ? MEDICAL_SERVICES.find((s) => s.id === appointment.serviceId)
+    : undefined;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="booking-detail-title"
-    >
-      <div className="bg-white dark:bg-[#131F1B] w-full max-w-lg max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden">
+    <AnimatePresence>
+      {appointment && (
+        <motion.div
+          key="booking-detail-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.85, ease: GRACEFUL_EASE }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-detail-title"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 38, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.96 }}
+            transition={{ duration: 1.15, ease: GRACEFUL_EASE }}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#131F1B] w-full max-w-lg max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden"
+          >
         <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3">
           <div>
             <p className="font-mono text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400">
@@ -114,6 +135,16 @@ export function BookingDetailModal({
                 {appointment.source}
               </dd>
             </div>
+            {appointment.promoCode && (
+              <div className="flex justify-between gap-4">
+                <dt className="text-slate-500 dark:text-slate-400 shrink-0">
+                  Урамшууллын код
+                </dt>
+                <dd className="font-mono font-bold text-[#0B7D5D] dark:text-emerald-400 text-right min-w-0 break-words">
+                  {appointment.promoCode}
+                </dd>
+              </div>
+            )}
             {appointment.notes && (
               <div className="pt-2 border-t border-slate-200/80 dark:border-[#22342E]">
                 <dt className="text-xs text-slate-500 dark:text-slate-400 mb-1">
@@ -128,20 +159,26 @@ export function BookingDetailModal({
         </div>
 
         <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-slate-200/80 dark:border-[#22342E] bg-white dark:bg-[#131F1B] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-          {appointment.status !== 'Цуцлагдсан' ? (
-            <button
-              type="button"
-              onClick={() => {
-                onUpdateStatus(appointment.id, 'Цуцлагдсан');
-                onClose();
-              }}
-              className="w-full sm:w-auto min-h-[48px] px-4 py-2.5 text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800/70 rounded-xl transition-colors cursor-pointer"
-            >
-              Захиалга цуцлах (Цаг чөлөөлөх)
-            </button>
+          {allowAdminActions && onUpdateStatus ? (
+            appointment.status !== 'Цуцлагдсан' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateStatus(appointment.id, 'Цуцлагдсан');
+                  onClose();
+                }}
+                className="w-full sm:w-auto min-h-[48px] px-4 py-2.5 text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800/70 rounded-xl transition-colors cursor-pointer"
+              >
+                Захиалга цуцлах (Цаг чөлөөлөх)
+              </button>
+            ) : (
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Энэ захиалга цуцлагдсан байна.
+              </span>
+            )
           ) : (
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              Энэ захиалга цуцлагдсан байна.
+              Цаг өөрчлөх бол эмнэлгийн 7700-2026 утсаар холбогдоно уу.
             </span>
           )}
           <button
@@ -152,7 +189,9 @@ export function BookingDetailModal({
             Хаах
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -33,6 +33,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { GlideIn } from './MotionPrimitives';
 
 interface AddressSectionProps {
   isDark: boolean;
@@ -773,7 +774,12 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
   return (
     <section className="py-6 sm:py-12">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-        <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <GlideIn
+          trigger="mount"
+          duration={1.1}
+          yOffset={30}
+          className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+        >
           <div>
             <p className="text-xs sm:text-sm font-bold text-[#0B7D5D] dark:text-emerald-400">
               Байршил ба чиглэл
@@ -799,13 +805,20 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
             />
             <span>Google Maps дээр нээх</span>
           </a>
-        </div>
+        </GlideIn>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
           {/* Left Column: Address Info & Route Finder */}
           <div className="lg:col-span-5 space-y-5 sm:space-y-6">
             {/* Clinic Details Card */}
-            <div className="p-4 sm:p-7 rounded-2xl bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 space-y-5">
+            <GlideIn
+              trigger="mount"
+              delay={0.14}
+              duration={1.1}
+              yOffset={32}
+              scaleFrom={0.96}
+              className="p-4 sm:p-7 rounded-2xl bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 space-y-5"
+            >
               <div className="flex items-start gap-3.5">
                 <div className="w-11 h-11 rounded-xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-xs">
                   <MapPin className="w-5 h-5" aria-hidden="true" />
@@ -862,16 +875,23 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
                 <button
                   type="button"
                   onClick={onStartBooking}
-                  className="w-full min-h-[48px] px-5 py-3 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 hover:shadow-lg rounded-xl transition-all cursor-pointer"
+                  className="w-full min-h-[48px] px-5 py-3 inline-flex items-center justify-center gap-2 text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_4px_14px_rgba(15,157,118,0.38)] hover:shadow-[0_6px_18px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
                 >
                   <CalendarPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Энэ салбарт цаг захиалах</span>
                 </button>
               </div>
-            </div>
+            </GlideIn>
 
             {/* Route Calculator Card */}
-            <div className="p-4 sm:p-7 rounded-2xl bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 space-y-4">
+            <GlideIn
+              trigger="mount"
+              delay={0.3}
+              duration={1.15}
+              yOffset={32}
+              scaleFrom={0.96}
+              className="p-4 sm:p-7 rounded-2xl bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 space-y-4"
+            >
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h2 className="font-display font-bold text-lg text-[#1E293B] dark:text-white">
@@ -1044,11 +1064,18 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
                   ) : null}
                 </div>
               )}
-            </div>
+            </GlideIn>
           </div>
 
           {/* Right Column: Interactive Google Map */}
-          <div className="lg:col-span-7">
+          <GlideIn
+            trigger="mount"
+            delay={0.22}
+            duration={1.25}
+            yOffset={34}
+            scaleFrom={0.95}
+            className="lg:col-span-7"
+          >
             {isAuthFailed || clinicError ? (
               <div className="h-[360px] sm:h-[520px] rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10">
                 <div className="w-12 h-12 rounded-2xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center mb-4">
@@ -1067,7 +1094,7 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
                       lastClinicFetchRef.current = null;
                       setClinicRetryCount((c) => c + 1);
                     }}
-                    className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-[#0F9D76] hover:bg-[#0B7D5D] text-white shadow-md cursor-pointer"
+                    className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] text-white shadow-[0_2px_10px_rgba(15,157,118,0.38)] transition-all cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" aria-hidden="true" />
                     <span>Дахин ачаалах</span>
@@ -1106,7 +1133,7 @@ function AddressWorkspace({ isDark, onStartBooking }: AddressWorkspaceProps) {
                 onRouteError={setRouteError}
               />
             )}
-          </div>
+          </GlideIn>
         </div>
       </div>
     </section>

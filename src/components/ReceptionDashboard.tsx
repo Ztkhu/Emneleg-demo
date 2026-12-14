@@ -1,14 +1,39 @@
 import { useMemo, useState } from 'react';
-import { Plus, RotateCcw, Search } from 'lucide-react';
+import { Megaphone, Plus, RotateCcw, Search } from 'lucide-react';
 import { DOCTORS, MEDICAL_SERVICES, TIME_SLOTS } from '../data/clinicData';
-import { Appointment, AppointmentStatus } from '../types';
+import {
+  Appointment,
+  AppointmentStatus,
+  Promotion,
+  PromotionType,
+} from '../types';
 import { formatMnt, formatPhoneDisplay } from '../utils/dateUtils';
+import { BrowserNotificationState } from '../utils/notifications';
+import { PromotionsAdminPanel } from './PromotionsAdminPanel';
 import { StatusLabel } from './StatusLabel';
+import {
+  AnimatedNumber,
+  GlideIn,
+  StaggerWave,
+  StaggerWaveItem,
+} from './MotionPrimitives';
 
 interface ReceptionDashboardProps {
   todayDateStr: string;
   tomorrowDateStr: string;
   appointments: Appointment[];
+  promotions: Promotion[];
+  permissionState: BrowserNotificationState;
+  onRequestPermission: () => void;
+  onCreatePromotion: (input: {
+    title: string;
+    type: PromotionType;
+    message: string;
+    promoCode?: string;
+    expiresAt?: string;
+  }) => void;
+  onTogglePromotionActive: (promotionId: string) => void;
+  onDeletePromotion: (promotionId: string) => void;
   onUpdateStatus: (appointmentId: string, status: AppointmentStatus) => void;
   onAddWalkInBooking: () => void;
   onInspectAppointment: (appointment: Appointment) => void;
@@ -19,6 +44,12 @@ export function ReceptionDashboard({
   todayDateStr,
   tomorrowDateStr,
   appointments,
+  promotions,
+  permissionState,
+  onRequestPermission,
+  onCreatePromotion,
+  onTogglePromotionActive,
+  onDeletePromotion,
   onUpdateStatus,
   onAddWalkInBooking,
   onInspectAppointment,
@@ -95,81 +126,104 @@ export function ReceptionDashboard({
     <section className="py-6 sm:py-10">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-5 sm:space-y-6">
         {/* Top Reception Header */}
-        <div className="bg-white/88 dark:bg-[#131F1B]/90 backdrop-blur-md rounded-2xl p-4 sm:p-6 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <p className="text-xs sm:text-sm font-medium text-[#0B7D5D] dark:text-emerald-400">
-              Хүлээн авах хэсэг · Шуурхай удирдлагын самбар
-            </p>
-            <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#1E293B] dark:text-slate-100 mt-1">
-              Өдрийн цаг захиалгын бүртгэл
-            </h1>
+        <GlideIn trigger="mount" duration={1.1} yOffset={28}>
+          <div className="bg-white/88 dark:bg-[#131F1B]/90 backdrop-blur-md rounded-2xl p-4 sm:p-6 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <p className="text-xs sm:text-sm font-medium text-[#0B7D5D] dark:text-emerald-400">
+                Хүлээн авах хэсэг · Шуурхай удирдлагын самбар
+              </p>
+              <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#1E293B] dark:text-slate-100 mt-1">
+                Өдрийн цаг захиалгын бүртгэл
+              </h1>
+            </div>
+            <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 w-full md:w-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  document
+                    .getElementById('admin-promotions-section')
+                    ?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-[#D2F2E5] dark:hover:bg-emerald-900/60 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Megaphone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Урамшуулал илгээх</span>
+              </button>
+              <button
+                type="button"
+                onClick={onResetDemoData}
+                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-[#182722] hover:bg-slate-50 dark:hover:bg-[#1E312B] shadow-sm shadow-slate-900/8 dark:shadow-black/35 hover:shadow-md ring-1 ring-slate-900/6 dark:ring-white/10 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Жишээ өгөгдөл сэргээх</span>
+              </button>
+              <button
+                type="button"
+                onClick={onAddWalkInBooking}
+                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>Шууд цаг бүртгэх</span>
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 w-full md:w-auto">
-            <button
-              type="button"
-              onClick={onResetDemoData}
-              className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-[#182722] hover:bg-slate-50 dark:hover:bg-[#1E312B] shadow-sm shadow-slate-900/8 dark:shadow-black/35 hover:shadow-md ring-1 ring-slate-900/6 dark:ring-white/10 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Жишээ өгөгдөл сэргээх</span>
-            </button>
-            <button
-              type="button"
-              onClick={onAddWalkInBooking}
-              className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] shadow-md shadow-[#0F9D76]/30 hover:shadow-lg rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              <span>Шууд цаг бүртгэх</span>
-            </button>
-          </div>
-        </div>
+        </GlideIn>
 
         {/* Today Metrics Strip */}
-        <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-[#243630]">
-          <div className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Өнөөдрийн идэвхтэй
-            </p>
-            <p className="mt-1.5 text-2xl font-display font-bold text-[#1E293B] dark:text-slate-100 tabular-nums">
-              {todayStats.total}
-            </p>
+        <GlideIn
+          trigger="mount"
+          delay={0.14}
+          duration={1.15}
+          yOffset={30}
+          scaleFrom={0.97}
+        >
+          <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-[#243630]">
+            <div className="p-4 sm:p-5">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Өнөөдрийн идэвхтэй
+              </p>
+              <p className="mt-1.5 text-2xl font-display font-bold text-[#1E293B] dark:text-slate-100 tabular-nums">
+                <AnimatedNumber value={todayStats.total} durationMs={1500} />
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Баталгаажсан
+              </p>
+              <p className="mt-1.5 text-2xl font-display font-bold text-[#0F9D76] dark:text-emerald-400 tabular-nums">
+                <AnimatedNumber value={todayStats.confirmed} durationMs={1550} />
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Хүлээгдэж буй
+              </p>
+              <p className="mt-1.5 text-2xl font-display font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+                <AnimatedNumber value={todayStats.pending} durationMs={1600} />
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Эмнэлэгт ирсэн
+              </p>
+              <p className="mt-1.5 text-2xl font-display font-bold text-sky-700 dark:text-sky-400 tabular-nums">
+                <AnimatedNumber value={todayStats.arrived} durationMs={1650} />
+              </p>
+            </div>
+            <div className="p-4 sm:p-5 col-span-2 sm:col-span-1">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Өнөөдрийн сул цаг
+              </p>
+              <p className="mt-1.5 text-2xl font-display font-bold text-[#1E293B] dark:text-slate-100 tabular-nums">
+                <AnimatedNumber value={todayStats.openSlots} durationMs={1700} />
+              </p>
+            </div>
           </div>
-          <div className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Баталгаажсан
-            </p>
-            <p className="mt-1.5 text-2xl font-display font-bold text-[#0F9D76] dark:text-emerald-400 tabular-nums">
-              {todayStats.confirmed}
-            </p>
-          </div>
-          <div className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Хүлээгдэж буй
-            </p>
-            <p className="mt-1.5 text-2xl font-display font-bold text-amber-700 dark:text-amber-400 tabular-nums">
-              {todayStats.pending}
-            </p>
-          </div>
-          <div className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Эмнэлэгт ирсэн
-            </p>
-            <p className="mt-1.5 text-2xl font-display font-bold text-sky-700 dark:text-sky-400 tabular-nums">
-              {todayStats.arrived}
-            </p>
-          </div>
-          <div className="p-4 sm:p-5 col-span-2 sm:col-span-1">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Өнөөдрийн сул цаг
-            </p>
-            <p className="mt-1.5 text-2xl font-display font-bold text-[#1E293B] dark:text-slate-100 tabular-nums">
-              {todayStats.openSlots}
-            </p>
-          </div>
-        </div>
+        </GlideIn>
 
         {/* Filter & Search Toolbar */}
-        <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 p-4 sm:p-5 space-y-4">
+        <GlideIn trigger="mount" delay={0.26} duration={1.15} yOffset={30}>
+          <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 p-4 sm:p-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             {/* Date Filter */}
             <div className="grid grid-cols-3 sm:inline-flex items-center gap-1.5 p-1 bg-[#F4F7F5] dark:bg-[#0E1714] shadow-inner rounded-xl w-full sm:w-fit">
@@ -252,7 +306,7 @@ export function ReceptionDashboard({
                   onClick={() => setStatusFilter(tab)}
                   className={`min-h-[40px] px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#0F9D76] text-white shadow-md shadow-[#0F9D76]/30'
+                      ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.38)]'
                       : 'bg-[#F4F7F5] dark:bg-[#182621] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white hover:shadow-sm'
                   }`}
                 >
@@ -261,10 +315,18 @@ export function ReceptionDashboard({
               );
             })}
           </div>
-        </div>
+          </div>
+        </GlideIn>
 
         {/* Responsive Appointments List & Desktop Table */}
-        <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden">
+        <GlideIn
+          trigger="scroll"
+          delay={0.1}
+          duration={1.15}
+          yOffset={32}
+          scaleFrom={0.97}
+        >
+          <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden">
           {filteredAppointments.length === 0 ? (
             <div className="p-8 sm:p-12 text-center">
               <p className="text-base font-semibold text-[#1E293B] dark:text-slate-100">
@@ -290,7 +352,7 @@ export function ReceptionDashboard({
                 <button
                   type="button"
                   onClick={onAddWalkInBooking}
-                  className="min-h-[48px] px-5 py-2.5 text-sm font-semibold text-white bg-[#0F9D76] hover:bg-[#0B7D5D] dark:hover:bg-[#12B387] rounded-xl cursor-pointer"
+                  className="min-h-[48px] px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] rounded-xl transition-all cursor-pointer"
                 >
                   Шууд цаг бүртгэх
                 </button>
@@ -299,14 +361,19 @@ export function ReceptionDashboard({
           ) : (
             <>
               {/* Mobile Cards */}
-              <div className="md:hidden divide-y divide-slate-100 dark:divide-[#22342E]">
+              <StaggerWave
+                trigger="scroll"
+                staggerMs={140}
+                className="md:hidden divide-y divide-slate-100 dark:divide-[#22342E]"
+              >
                 {filteredAppointments.map((apt) => {
                   const doc = DOCTORS.find((d) => d.id === apt.doctorId);
                   const srv = MEDICAL_SERVICES.find(
                     (s) => s.id === apt.serviceId
                   );
                   return (
-                    <div key={apt.id} className="p-4 space-y-3">
+                    <StaggerWaveItem key={apt.id} duration={0.98} yOffset={24} scaleFrom={0.97}>
+                      <div className="p-4 space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <button
@@ -350,7 +417,7 @@ export function ReceptionDashboard({
                             onClick={() =>
                               onUpdateStatus(apt.id, 'Баталгаажсан')
                             }
-                            className="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-[#0F9D76] hover:text-white rounded-xl transition-colors cursor-pointer"
+                            className="flex-1 min-h-[44px] px-3 py-2 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white rounded-xl transition-all cursor-pointer"
                           >
                             Баталгаажуулах
                           </button>
@@ -388,10 +455,11 @@ export function ReceptionDashboard({
                           </button>
                         )}
                       </div>
-                    </div>
+                      </div>
+                    </StaggerWaveItem>
                   );
                 })}
-              </div>
+              </StaggerWave>
 
               {/* Desktop Table */}
               <div className="hidden md:block overflow-x-auto">
@@ -468,7 +536,7 @@ export function ReceptionDashboard({
                                   onClick={() =>
                                     onUpdateStatus(apt.id, 'Баталгаажсан')
                                   }
-                                  className="px-2.5 py-1 text-xs font-medium text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-[#0F9D76] hover:text-white rounded-lg transition-colors cursor-pointer"
+                                  className="px-2.5 py-1 text-xs font-medium text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white rounded-lg transition-all cursor-pointer"
                                 >
                                   Баталгаажуулах
                                 </button>
@@ -517,7 +585,18 @@ export function ReceptionDashboard({
               </div>
             </>
           )}
-        </div>
+          </div>
+        </GlideIn>
+
+        {/* Promotional Offers & Alerts Publisher */}
+        <PromotionsAdminPanel
+          promotions={promotions}
+          permissionState={permissionState}
+          onRequestPermission={onRequestPermission}
+          onCreatePromotion={onCreatePromotion}
+          onToggleActive={onTogglePromotionActive}
+          onDeletePromotion={onDeletePromotion}
+        />
       </div>
     </section>
   );
