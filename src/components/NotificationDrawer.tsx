@@ -6,6 +6,7 @@ import {
   CalendarPlus,
   Check,
   CheckCheck,
+  Share,
   Sparkles,
   Tag,
   X,
@@ -15,6 +16,7 @@ import { Promotion, PromotionType } from '../types';
 import {
   BrowserNotificationState,
   formatShortPromoDate,
+  getNotificationEnvironment,
 } from '../utils/notifications';
 import { GRACEFUL_EASE } from './MotionPrimitives';
 
@@ -60,6 +62,17 @@ export function NotificationDrawer({
   onUsePromotion,
 }: NotificationDrawerProps) {
   const unreadCount = promotions.filter((p) => !readIds.includes(p.id)).length;
+  const notifEnv = getNotificationEnvironment();
+  const showIOSGuide =
+    notifEnv.isIOS &&
+    !notifEnv.isStandalone &&
+    notifEnv.supportsServiceWorker &&
+    permissionState !== 'denied' &&
+    permissionState !== 'granted';
+  const showEnableButton =
+    permissionState === 'default' &&
+    notifEnv.isSupported &&
+    (notifEnv.isStandalone || !notifEnv.isIOS);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -159,14 +172,16 @@ export function NotificationDrawer({
                       <p className="text-xs sm:text-sm font-bold text-[#1E293B] dark:text-slate-100">
                         Урамшууллын мэдэгдэл
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
                         {permissionState === 'granted'
                           ? 'Төхөөрөмжийн мэдэгдэл идэвхтэй байна. Шинэ урамшуулал шууд ирнэ.'
                           : permissionState === 'denied'
-                            ? 'Хөтчийн тохиргоо дотор мэдэгдлийн зөвшөөрлийг нээнэ үү.'
-                            : permissionState === 'unsupported'
-                              ? 'Энэ хөтөч дээр шууд push мэдэгдэл дэмжигдэхгүй байна.'
-                              : 'Шинэ хямдрал, чөлөөт цагийн мэдээллийг утсандаа шууд аваарай.'}
+                            ? 'Мэдэгдэл хаалттай байна. Утасны Settings → Таны эмнэлэг → Notifications хэсгээс асаана уу.'
+                            : showIOSGuide
+                              ? "Мэдэгдэл хүлээн авахын тулд доорх Share (Дээшээ сум) товч дээр дараад 'Add to Home Screen' сонгож апп-аа утсан дээрээ суулгана уу."
+                              : permissionState === 'unsupported'
+                                ? 'Энэ хөтөч дээр шууд push мэдэгдэл дэмжигдэхгүй байна.'
+                                : 'Шинэ хямдрал, захиалгын хариу болон сануулгыг цаг алдалгүй авахын тулд мэдэгдлээ асаана уу.'}
                       </p>
                     </div>
                   </div>
@@ -188,17 +203,24 @@ export function NotificationDrawer({
                   </span>
                 </div>
 
-                {permissionState === 'default' && (
+                {showIOSGuide && (
+                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-[#172520] border border-slate-200/80 dark:border-[#243630] text-xs font-semibold text-[#1E293B] dark:text-slate-200">
+                    <Share
+                      className="w-4 h-4 text-[#0B7D5D] dark:text-emerald-400 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>Share (↑) → Add to Home Screen</span>
+                  </div>
+                )}
+
+                {showEnableButton && (
                   <button
                     type="button"
                     onClick={onRequestPermission}
                     className="w-full min-h-[42px] sm:min-h-[46px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_3px_12px_rgba(15,157,118,0.38)] rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2"
                   >
                     <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span className="sm:hidden">Мэдэгдэл зөвшөөрөх</span>
-                    <span className="hidden sm:inline">
-                      Мэдэгдэл зөвшөөрөх (Push Notification)
-                    </span>
+                    <span>Мэдэгдэл асаах</span>
                   </button>
                 )}
 

@@ -4,9 +4,99 @@ export type BrowserNotificationState =
   | NotificationPermission
   | 'unsupported';
 
+export interface NotificationEnvironment {
+  supportsNotification: boolean;
+  supportsServiceWorker: boolean;
+  isSupported: boolean;
+  isStandalone: boolean;
+  isIOS: boolean;
+  permission: BrowserNotificationState;
+}
+
+const PROMPT_DISMISS_STORAGE_KEY = 'tany_emneleg_notif_prompt_dismissed_until_v1';
+const DISMISS_DURATION_MS = 24 * 60 * 60 * 1000;
+
 type SwNotificationOptions = NotificationOptions & {
   vibrate?: number[];
 };
+
+export function isStandalonePWA(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (window.navigator as unknown as { standalone?: boolean }).standalone === true
+  );
+}
+
+export function isIOSDevice(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return false;
+  }
+  const ua = navigator.userAgent;
+  return (
+    /iphone|ipad|ipod/i.test(ua) ||
+    (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
+  );
+}
+
+export function getNotificationEnvironment(): NotificationEnvironment {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return {
+      supportsNotification: false,
+      supportsServiceWorker: false,
+      isSupported: false,
+      isStandalone: false,
+      isIOS: false,
+      permission: 'unsupported',
+    };
+  }
+
+  const supportsNotification = 'Notification' in window;
+  const supportsServiceWorker = 'serviceWorker' in navigator;
+  const isStandalone = isStandalonePWA();
+  const isIOS = isIOSDevice();
+  const permission: BrowserNotificationState = supportsNotification
+    ? Notification.permission
+    : 'unsupported';
+
+  return {
+    supportsNotification,
+    supportsServiceWorker,
+    isSupported: supportsNotification && supportsServiceWorker,
+    isStandalone,
+    isIOS,
+    permission,
+  };
+}
+
+export function isNotificationPromptDismissed(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = localStorage.getItem(PROMPT_DISMISS_STORAGE_KEY);
+    if (!raw) return false;
+    const dismissedUntil = Number(raw);
+    if (!Number.isFinite(dismissedUntil)) return false;
+    if (Date.now() < dismissedUntil) {
+      return true;
+    }
+    localStorage.removeItem(PROMPT_DISMISS_STORAGE_KEY);
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function dismissNotificationPromptFor24h(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(
+      PROMPT_DISMISS_STORAGE_KEY,
+      String(Date.now() + DISMISS_DURATION_MS)
+    );
+  } catch {
+    // Ignore localStorage quota/privacy errors
+  }
+}
 
 export function getBrowserNotificationPermission(): BrowserNotificationState {
   if (typeof window === 'undefined' || !('Notification' in window)) {

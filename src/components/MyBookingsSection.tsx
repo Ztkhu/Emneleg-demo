@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, LogIn, Plus, Search, UserCheck } from 'lucide-react';
+import { BellOff, CalendarDays, LogIn, Plus, Search, UserCheck } from 'lucide-react';
 import { DOCTORS, MEDICAL_SERVICES } from '../data/clinicData';
 import { Appointment, AuthUser } from '../types';
 import { formatMnt, formatPhoneDisplay } from '../utils/dateUtils';
+import { BrowserNotificationState } from '../utils/notifications';
 import { GlideIn, StaggerWave, StaggerWaveItem } from './MotionPrimitives';
 import { StatusLabel } from './StatusLabel';
 
@@ -10,6 +11,7 @@ interface MyBookingsSectionProps {
   appointments: Appointment[];
   highlightedBookingCode: string | null;
   currentUser: AuthUser | null;
+  permissionState: BrowserNotificationState;
   onInspectAppointment: (appointment: Appointment) => void;
   onOpenBooking: () => void;
   onOpenSchedule: () => void;
@@ -20,6 +22,7 @@ export function MyBookingsSection({
   appointments,
   highlightedBookingCode,
   currentUser,
+  permissionState,
   onInspectAppointment,
   onOpenBooking,
   onOpenSchedule,
@@ -196,6 +199,19 @@ export function MyBookingsSection({
               </div>
             </div>
           </div>
+
+          {permissionState === 'denied' && (
+            <div className="mb-4 sm:mb-5 px-3.5 py-2.5 rounded-xl bg-amber-50/85 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-700/40 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+              <BellOff
+                className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <p className="leading-relaxed">
+                Мэдэгдэл хаалттай байна. Утасны Settings → Таны эмнэлэг →
+                Notifications хэсгээс асаана уу.
+              </p>
+            </div>
+          )}
 
           {filteredBookings.length === 0 ? (
             <div className="py-8 sm:py-12 text-center border-t border-slate-100 dark:border-[#22342E]">

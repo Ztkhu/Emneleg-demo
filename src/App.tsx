@@ -14,6 +14,7 @@ import { MobileBottomBar } from './components/MobileBottomBar';
 import { GRACEFUL_EASE } from './components/MotionPrimitives';
 import { MyBookingsSection } from './components/MyBookingsSection';
 import { NotificationDrawer } from './components/NotificationDrawer';
+import { NotificationPrompt } from './components/NotificationPrompt';
 import { PromoBanner } from './components/PromoBanner';
 import { PWAInstallModal } from './components/PWAInstallModal';
 import { ReceptionDashboard } from './components/ReceptionDashboard';
@@ -212,6 +213,18 @@ export default function App() {
     useState<BrowserNotificationState>(() =>
       getBrowserNotificationPermission()
     );
+
+  useEffect(() => {
+    const syncPermissionState = () => {
+      setNotificationPermission(getBrowserNotificationPermission());
+    };
+    window.addEventListener('focus', syncPermissionState);
+    document.addEventListener('visibilitychange', syncPermissionState);
+    return () => {
+      window.removeEventListener('focus', syncPermissionState);
+      document.removeEventListener('visibilitychange', syncPermissionState);
+    };
+  }, []);
 
   const [selectedScheduleDate, setSelectedScheduleDate] =
     useState<string>(todayDateStr);
@@ -932,15 +945,15 @@ export default function App() {
     if (status === 'granted') {
       void showBrowserPromoNotification({
         id: 'permission-welcome',
-        title: 'Мэдэгдэл амжилттай идэвхжлээ',
+        title: 'Мэдэгдэл амжилттай идэвхжлээ!',
         type: 'Чухал мэдээлэл',
         message:
-          'Шинэ хөнгөлөлт, урамшуулал болон чухал мэдээллийг та цаг алдалгүй авах болно.',
+          'Шинэ хямдрал, захиалгын хариу болон сануулгыг та цаг алдалгүй авах болно.',
       });
-      setToastMessage('Урамшууллын push мэдэгдэл идэвхжлээ.');
+      setToastMessage('Мэдэгдэл амжилттай идэвхжлээ!');
     } else if (status === 'denied') {
       setToastMessage(
-        'Хөтчийн тохиргооноос мэдэгдлийн зөвшөөрлийг нээнэ үү.'
+        'Мэдэгдэл хаалттай байна. Утасны Settings → Таны эмнэлэг → Notifications хэсгээс асаана уу.'
       );
     }
   };
@@ -1329,6 +1342,7 @@ export default function App() {
                     appointments={appointments}
                     highlightedBookingCode={highlightedBookingCode}
                     currentUser={currentUser}
+                    permissionState={notificationPermission}
                     onInspectAppointment={(apt) => setInspectedAppointment(apt)}
                     onOpenBooking={() =>
                       handleOpenBooking({
@@ -1394,6 +1408,9 @@ export default function App() {
           onRequireAuthForBooking={handleRequireAuthForBooking}
           onConfirmBooking={handleConfirmBooking}
           onViewInSchedule={handleViewInSchedule}
+          permissionState={notificationPermission}
+          onPermissionUpdated={setNotificationPermission}
+          onShowToast={(msg) => setToastMessage(msg)}
         />
 
         {!isAdminRoute && (
@@ -1446,6 +1463,15 @@ export default function App() {
             isIOS={isIOS}
             isAndroid={isAndroid}
             onTriggerNativeInstall={install}
+          />
+        )}
+
+        {!isAdminRoute && (
+          <NotificationPrompt
+            permissionState={notificationPermission}
+            onPermissionUpdated={setNotificationPermission}
+            onShowToast={(msg) => setToastMessage(msg)}
+            onOpenInstallGuide={() => setIsInstallModalOpen(true)}
           />
         )}
       </div>

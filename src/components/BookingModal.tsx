@@ -2,8 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Bell,
+  BellOff,
   CalendarDays,
   CheckCircle2,
+  Share,
   Tag,
   X,
 } from 'lucide-react';
@@ -27,6 +30,11 @@ import {
   formatMongolianDate,
   formatPhoneDisplay,
 } from '../utils/dateUtils';
+import {
+  BrowserNotificationState,
+  getNotificationEnvironment,
+  showBrowserPromoNotification,
+} from '../utils/notifications';
 import { CompactCalendarDatePicker } from './CompactCalendarDatePicker';
 import { AnimatedNumber, GRACEFUL_EASE } from './MotionPrimitives';
 import { TimeSlotChipGrid } from './TimeSlotChipGrid';
@@ -51,6 +59,9 @@ interface BookingModalProps {
     promoCode?: string;
   }) => Appointment[];
   onViewInSchedule: (appointment: Appointment) => void;
+  permissionState: BrowserNotificationState;
+  onPermissionUpdated: (next: BrowserNotificationState) => void;
+  onShowToast?: (message: string) => void;
 }
 
 export function BookingModal({
@@ -63,6 +74,9 @@ export function BookingModal({
   onRequireAuthForBooking,
   onConfirmBooking,
   onViewInSchedule,
+  permissionState,
+  onPermissionUpdated,
+  onShowToast,
 }: BookingModalProps) {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [categoryFilter, setCategoryFilter] = useState<
@@ -85,11 +99,13 @@ export function BookingModal({
   const [confirmedAppointments, setConfirmedAppointments] = useState<
     Appointment[]
   >([]);
+  const [justGrantedPush, setJustGrantedPush] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     setFormError('');
     setCategoryFilter('Бүгд');
+    setJustGrantedPush(false);
 
     const initialDate = prefill?.date ?? days[0]?.dateStr ?? '';
     setDate(initialDate);
@@ -319,6 +335,7 @@ export function BookingModal({
 
   const handleResetNewBooking = () => {
     setConfirmedAppointments([]);
+    setJustGrantedPush(false);
     setPatientName('');
     setPatientPhone('');
     setNotes('');
@@ -326,6 +343,55 @@ export function BookingModal({
     setFormError('');
     setStep(1);
   };
+
+  // Call Notification.requestPermission() directly inside click handler for iOS gesture compliance
+  const handleEnableBookingNotifications = () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      onPermissionUpdated('unsupported');
+      return;
+    }
+    try {
+      const resultOrPromise = Notification.requestPermission((cbResult) => {
+        if (cbResult) {
+          onPermissionUpdated(cbResult);
+        }
+      });
+      if (resultOrPromise && typeof resultOrPromise.then === 'function') {
+        void resultOrPromise.then((result) => {
+          onPermissionUpdated(result);
+          if (result === 'granted') {
+            setJustGrantedPush(true);
+            onShowToast?.('Мэдэгдэл амжилттай идэвхжлээ!');
+            void showBrowserPromoNotification({
+              id: 'booking-permission-welcome',
+              title: 'Мэдэгдэл амжилттай идэвхжлээ!',
+              type: 'Чухал мэдээлэл',
+              message:
+                'Таны захиалгын баталгаажуулалт болон сануулга шууд ирэх болно.',
+            });
+          } else if (result === 'denied') {
+            onShowToast?.(
+              'Мэдэгдэл хаалттай байна. Утасны Settings → Таны эмнэлэг → Notifications хэсгээс асаана уу.'
+            );
+          }
+        });
+      }
+    } catch {
+      onPermissionUpdated(Notification.permission);
+    }
+  };
+
+  const notifEnv = getNotificationEnvironment();
+  const showBookingPushOptIn =
+    permissionState === 'default' &&
+    notifEnv.isSupported &&
+    (notifEnv.isStandalone || !notifEnv.isIOS);
+  const showBookingIOSGuide =
+    notifEnv.isIOS &&
+    !notifEnv.isStandalone &&
+    notifEnv.supportsServiceWorker &&
+    permissionState !== 'denied' &&
+    permissionState !== 'granted';
 
   const stepsMeta = [
     { num: 1, label: 'Үйлчилгээ' },
@@ -858,6 +924,67 @@ export function BookingModal({
                   )}
                 </dl>
               </div>
+
+              {(showBookingPushOptIn ||
+                justGrantedPush ||
+                showBookingIOSGuide ||
+                permissionState === 'denied') && (
+                <div className="mt-3.5 sm:mt-4 p-3.5 sm:p-4 rounded-2xl border border-[#0F9D76]/25 dark:border-emerald-500/25 bg-[#E6F7F1]/65 dark:bg-emerald-950/35">
+                  {justGrantedPush ? (
+                    <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Мэдэгдэл амжилттай идэвхжлээ!</span>
+                    </div>
+                  ) : showBookingPushOptIn ? (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <span className="w-8 h-8 rounded-xl bg-white dark:bg-[#172520] text-[#0B7D5D] dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-xs">
+                          <Bell className="w-4 h-4" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-bold text-[#1E293B] dark:text-white">
+                            Захиалгын баталгаажуулалтыг мэдэгдлээр авах уу?
+                          </p>
+                          <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                            Цагийн сануулга болон хариуг утсандаа шууд авна.
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleEnableBookingNotifications}
+                        className="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.36)] rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                      >
+                        <Bell className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Мэдэгдэл асаах</span>
+                      </button>
+                    </div>
+                  ) : showBookingIOSGuide ? (
+                    <div className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-200">
+                      <Share
+                        className="w-4 h-4 text-[#0B7D5D] dark:text-emerald-400 shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <p className="leading-relaxed">
+                        Мэдэгдэл хүлээн авахын тулд доорх Share (Дээшээ сум)
+                        товч дээр дараад &apos;Add to Home Screen&apos; сонгож
+                        апп-аа утсан дээрээ суулгана уу.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+                      <BellOff
+                        className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <p className="leading-relaxed">
+                        Мэдэгдэл хаалттай байна. Утасны Settings → Таны эмнэлэг →
+                        Notifications хэсгээс асаана уу.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
             </motion.div>
           )}
           </AnimatePresence>
