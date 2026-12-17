@@ -3,16 +3,23 @@ import {
   Bell,
   BellOff,
   BellRing,
+  CalendarCheck,
   CalendarPlus,
   Check,
   CheckCheck,
+  CheckCircle2,
   Share,
   Sparkles,
   Tag,
   X,
+  XCircle,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Promotion, PromotionType } from '../types';
+import {
+  CustomerBookingNotification,
+  Promotion,
+  PromotionType,
+} from '../types';
 import {
   BrowserNotificationState,
   formatShortPromoDate,
@@ -25,11 +32,14 @@ interface NotificationDrawerProps {
   onClose: () => void;
   promotions: Promotion[];
   readIds: string[];
+  bookingNotifications: CustomerBookingNotification[];
+  readBookingIds: string[];
   permissionState: BrowserNotificationState;
   onRequestPermission: () => void;
   onSendTestNotification: () => void;
   onMarkAllRead: () => void;
   onUsePromotion: (promo: Promotion) => void;
+  onViewBookingNotification: (notif: CustomerBookingNotification) => void;
 }
 
 const TYPE_STYLE_MAP: Record<
@@ -55,13 +65,22 @@ export function NotificationDrawer({
   onClose,
   promotions,
   readIds,
+  bookingNotifications,
+  readBookingIds,
   permissionState,
   onRequestPermission,
   onSendTestNotification,
   onMarkAllRead,
   onUsePromotion,
+  onViewBookingNotification,
 }: NotificationDrawerProps) {
-  const unreadCount = promotions.filter((p) => !readIds.includes(p.id)).length;
+  const unreadPromoCount = promotions.filter(
+    (p) => !readIds.includes(p.id)
+  ).length;
+  const unreadBookingCount = bookingNotifications.filter(
+    (b) => !readBookingIds.includes(b.id)
+  ).length;
+  const unreadCount = unreadPromoCount + unreadBookingCount;
   const notifEnv = getNotificationEnvironment();
   const showIOSGuide =
     notifEnv.isIOS &&
@@ -241,8 +260,79 @@ export function NotificationDrawer({
                 )}
               </div>
 
+              {/* Personal Booking Status Notifications */}
+              {bookingNotifications.length > 0 && (
+                <div className="space-y-2.5">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#0B7D5D] dark:text-emerald-400">
+                    Захиалгын мэдэгдэл
+                  </p>
+                  {bookingNotifications.map((notif) => {
+                    const isUnread = !readBookingIds.includes(notif.id);
+                    const isCancelled = notif.kind === 'cancelled';
+                    return (
+                      <article
+                        key={notif.id}
+                        className={`p-3.5 sm:p-4 rounded-2xl border transition-colors space-y-2 ${
+                          isCancelled
+                            ? isUnread
+                              ? 'bg-rose-50/80 dark:bg-rose-950/35 border-rose-300/70 dark:border-rose-700/50'
+                              : 'bg-white dark:bg-[#172520] border-slate-200/80 dark:border-[#243630]'
+                            : isUnread
+                              ? 'bg-[#E6F7F1]/70 dark:bg-emerald-950/35 border-[#0F9D76]/45 dark:border-emerald-500/40'
+                              : 'bg-white dark:bg-[#172520] border-slate-200/80 dark:border-[#243630]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span
+                            className={`inline-flex items-center gap-1.5 font-bold ${
+                              isCancelled
+                                ? 'text-rose-700 dark:text-rose-400'
+                                : 'text-[#0B7D5D] dark:text-emerald-400'
+                            }`}
+                          >
+                            {isCancelled ? (
+                              <XCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            ) : (
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            )}
+                            <span>
+                              {isCancelled
+                                ? 'Захиалга цуцлагдлаа'
+                                : 'Захиалга баталгаажлаа'}
+                            </span>
+                          </span>
+                          <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 tabular-nums">
+                            {isUnread && (
+                              <span className="font-bold text-rose-600 dark:text-rose-400">
+                                Шинэ
+                              </span>
+                            )}
+                            <span>{formatShortPromoDate(notif.createdAt)}</span>
+                          </div>
+                        </div>
+                        <p className="text-xs sm:text-sm text-[#1E293B] dark:text-slate-100 leading-relaxed">
+                          {notif.message}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => onViewBookingNotification(notif)}
+                          className={`w-full min-h-[38px] px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+                            isCancelled
+                              ? 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-600 hover:text-white'
+                              : 'text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white'
+                          }`}
+                        >
+                          <CalendarCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>Захиалга харах ({notif.bookingCode})</span>
+                        </button>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+
               {/* Active Promotions & Alerts List */}
-              {promotions.length === 0 ? (
+              {promotions.length === 0 && bookingNotifications.length === 0 ? (
                 <div className="py-10 px-4 text-center">
                   <p className="text-sm font-semibold text-[#1E293B] dark:text-slate-100">
                     Одоогоор идэвхтэй урамшуулал байхгүй байна

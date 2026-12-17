@@ -215,6 +215,72 @@ export async function showBrowserPromoNotification(
   }
 }
 
+export async function showBrowserBookingConfirmationNotification(input: {
+  id: string;
+  kind?: 'confirmed' | 'cancelled';
+  bookingCode: string;
+  doctorName: string;
+  date: string;
+  time: string;
+  message?: string;
+}): Promise<boolean> {
+  if (typeof window === 'undefined' || !('Notification' in window)) {
+    return false;
+  }
+  if (Notification.permission !== 'granted') {
+    return false;
+  }
+
+  const isCancelled = input.kind === 'cancelled';
+  const title = isCancelled
+    ? `Захиалга цуцлагдлаа · Таны эмнэлэг`
+    : `Захиалга баталгаажлаа! · Таны эмнэлэг`;
+  const body =
+    input.message ||
+    (isCancelled
+      ? `Таны ${input.bookingCode} дугаартай ${input.date} ${input.time} цагийн үзлэг (${input.doctorName}) цуцлагдлаа.`
+      : `Таны ${input.bookingCode} дугаартай ${input.date} ${input.time} цагийн үзлэг (${input.doctorName}) баталгаажлаа.`);
+
+  const options: SwNotificationOptions = {
+    body,
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+    vibrate: [200, 100, 200],
+    tag: `clinic-booking-${isCancelled ? 'cancel' : 'confirm'}-${input.bookingCode}-${input.id}`,
+  };
+
+  if ('serviceWorker' in navigator) {
+    try {
+      const existingReg = await navigator.serviceWorker.getRegistration();
+      const reg =
+        existingReg ??
+        (await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise<null>((resolve) =>
+            window.setTimeout(() => resolve(null), 600)
+          ),
+        ]));
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(title, options);
+        return true;
+      }
+    } catch {
+      // Fallback to standard Notification constructor below
+    }
+  }
+
+  try {
+    new Notification(title, {
+      body: options.body,
+      icon: '/icon-192.png',
+      tag: options.tag,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function formatShortPromoDate(isoOrYmd: string): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(isoOrYmd)) {
     return isoOrYmd.replace(/-/g, '.');

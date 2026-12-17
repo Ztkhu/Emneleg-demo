@@ -34,14 +34,20 @@ import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
 import { supabase } from './lib/supabase';
 import {
   AnnouncementRow,
+  BOOKING_CANCELLED_TAG,
+  BOOKING_CONFIRMED_TAG,
+  BOOKING_NOTES_TAG,
   BookingRow,
   deleteAnnouncementInSupabase,
   fetchAnnouncementsFromSupabase,
+  fetchBookingConfirmationsFromSupabase,
   fetchBookingsFromSupabase,
   insertAnnouncementToSupabase,
+  insertBookingConfirmationNotificationToSupabase,
   insertBookingsToSupabase,
   mapAnnouncementRowToPromotion,
   mapBookingRowToAppointment,
+  parseBookingConfirmationAnnouncementRow,
   toggleAnnouncementInSupabase,
   updateBookingStatusInSupabase,
 } from './lib/supabaseSync';
@@ -50,6 +56,7 @@ import {
   AppointmentStatus,
   AuthUser,
   BookingPrefill,
+  CustomerBookingNotification,
   Doctor,
   MedicalService,
   PatientPage,
@@ -63,15 +70,29 @@ import {
   getBrowserNotificationPermission,
   playNotificationChime,
   requestBrowserNotificationPermission,
+  showBrowserBookingConfirmationNotification,
   showBrowserPromoNotification,
 } from './utils/notifications';
 
 const STORAGE_KEY = 'tany_emneleg_appointments_v1';
 const PROMOTIONS_STORAGE_KEY = 'tany_emneleg_promotions_v1';
 const READ_PROMOTIONS_STORAGE_KEY = 'tany_emneleg_read_promotions_v1';
+const MY_BOOKING_CODES_STORAGE_KEY = 'tany_emneleg_my_booking_codes_v1';
+const BOOKING_NOTIFS_STORAGE_KEY = 'tany_emneleg_booking_notifs_v1';
+const READ_BOOKING_NOTIFS_STORAGE_KEY = 'tany_emneleg_read_booking_notifs_v1';
+const SEEN_BOOKING_CONFIRMS_KEY = 'tany_emneleg_seen_booking_confirms_v1';
 const THEME_STORAGE_KEY = 'tany_emneleg_theme_v1';
 const PENDING_BOOKING_STORAGE_KEY = 'tany_emneleg_pending_booking_v1';
 const ADMIN_UNLOCK_STORAGE_KEY = 'tany_emneleg_admin_unlocked_v1';
+
+function normalizePhone8(raw?: string | null): string {
+  if (!raw) return '';
+  const digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('976') && digits.length >= 11) {
+    return digits.slice(3, 11);
+  }
+  return digits.slice(-8);
+}
 
 function isAdminUrl(): boolean {
   if (typeof window === 'undefined') return false;
@@ -242,8 +263,62 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isMapsQuotaExceeded, setIsMapsQuotaExceeded] = useState(false);
 
+  const [myBookingCodes, setMyBookingCodes] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(MY_BOOKING_CODES_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as string[];
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return [];
+  });
+
+  const [bookingNotifications, setBookingNotifications] = useState<
+    CustomerBookingNotification[]
+  >(() => {
+    try {
+      const saved = localStorage.getItem(BOOKING_NOTIFS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as CustomerBookingNotification[];
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return [];
+  });
+
+  const [readBookingNotificationIds, setReadBookingNotificationIds] = useState<
+    string[]
+  >(() => {
+    try {
+      const saved = localStorage.getItem(READ_BOOKING_NOTIFS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as string[];
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return [];
+  });
+
   const isAdminRouteRef = useRef(isAdminRoute);
   isAdminRouteRef.current = isAdminRoute;
+
+  const currentUserRef = useRef(currentUser);
+  currentUserRef.current = currentUser;
+
+  const myBookingCodesRef = useRef<string[]>(myBookingCodes);
+  myBookingCodesRef.current = myBookingCodes;
+
+  const highlightedBookingCodeRef = useRef<string | null>(
+    highlightedBookingCode
+  );
+  highlightedBookingCodeRef.current = highlightedBookingCode;
 
   const knownAnnouncementIdsRef = useRef<Set<string>>(
     new Set(promotions.map((p) => p.id))
@@ -251,6 +326,26 @@ export default function App() {
   const knownBookingCodesRef = useRef<Set<string>>(
     new Set(appointments.map((a) => a.code))
   );
+  const knownBookingStatusRef = useRef<Map<string, AppointmentStatus>>(
+    new Map(appointments.map((a) => [a.code, a.status]))
+  );
+  const seenConfirmationIdsRef = useRef<Set<string>>(
+    (() => {
+      try {
+        const saved = localStorage.getItem(SEEN_BOOKING_CONFIRMS_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved) as string[];
+          if (Array.isArray(parsed)) return new Set(parsed);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      return new Set<string>();
+    })()
+  );
+  const bookingConfirmationsChannelRef = useRef<ReturnType<
+    typeof supabase.channel
+  > | null>(null);
   const initialAnnouncementsSyncedRef = useRef(false);
   const initialBookingsSyncedRef = useRef(false);
   const lastAnnouncementsSigRef = useRef('');
@@ -262,7 +357,43 @@ export default function App() {
 
   useEffect(() => {
     knownBookingCodesRef.current = new Set(appointments.map((a) => a.code));
+    for (const apt of appointments) {
+      knownBookingStatusRef.current.set(apt.code, apt.status);
+    }
   }, [appointments]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        MY_BOOKING_CODES_STORAGE_KEY,
+        JSON.stringify(myBookingCodes)
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [myBookingCodes]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        BOOKING_NOTIFS_STORAGE_KEY,
+        JSON.stringify(bookingNotifications)
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [bookingNotifications]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        READ_BOOKING_NOTIFS_STORAGE_KEY,
+        JSON.stringify(readBookingNotificationIds)
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [readBookingNotificationIds]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -325,6 +456,91 @@ export default function App() {
       setToastMessage(`Supabase алдаа: ${errMsg}`);
     };
 
+    const persistSeenConfirmation = (id: string) => {
+      seenConfirmationIdsRef.current.add(id);
+      try {
+        const recent = Array.from(seenConfirmationIdsRef.current).slice(-100);
+        localStorage.setItem(
+          SEEN_BOOKING_CONFIRMS_KEY,
+          JSON.stringify(recent)
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    const isConfirmationForThisUser = (
+      notif: Pick<
+        CustomerBookingNotification,
+        'bookingCode' | 'patientPhone' | 'patientEmail' | 'userId'
+      >
+    ): boolean => {
+      if (notif.bookingCode && myBookingCodesRef.current.includes(notif.bookingCode)) {
+        return true;
+      }
+      if (
+        notif.bookingCode &&
+        highlightedBookingCodeRef.current === notif.bookingCode
+      ) {
+        return true;
+      }
+      const user = currentUserRef.current;
+      if (user) {
+        if (user.id && notif.userId && user.id === notif.userId) return true;
+        const userPhone8 = normalizePhone8(user.phone);
+        const notifPhone8 = normalizePhone8(notif.patientPhone);
+        if (userPhone8 && notifPhone8 && userPhone8 === notifPhone8) {
+          return true;
+        }
+        if (
+          user.email &&
+          notif.patientEmail &&
+          user.email.toLowerCase() === notif.patientEmail.toLowerCase()
+        ) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const isAppointmentForThisUser = (apt: Appointment): boolean =>
+      isConfirmationForThisUser({
+        bookingCode: apt.code,
+        patientPhone: apt.patientPhone,
+        patientEmail: apt.patientEmail,
+        userId: apt.userId,
+      });
+
+    const deliverCustomerConfirmation = (
+      notif: CustomerBookingNotification,
+      options?: { silent?: boolean }
+    ) => {
+      setBookingNotifications((prev) =>
+        prev.some((item) => item.id === notif.id)
+          ? prev
+          : [notif, ...prev].slice(0, 30)
+      );
+
+      if (seenConfirmationIdsRef.current.has(notif.id)) {
+        return;
+      }
+      persistSeenConfirmation(notif.id);
+
+      if (options?.silent || isAdminRouteRef.current) {
+        return;
+      }
+
+      playNotificationChime();
+      if (getBrowserNotificationPermission() === 'granted') {
+        void showBrowserBookingConfirmationNotification(notif);
+      }
+      setToastMessage(
+        notif.kind === 'cancelled'
+          ? `Захиалга цуцлагдлаа: ${notif.bookingCode} (${notif.date} ${notif.time})`
+          : `Захиалга баталгаажлаа: ${notif.bookingCode} (${notif.date} ${notif.time})`
+      );
+    };
+
     const syncAnnouncements = async (isInitialLoad: boolean) => {
       const annRes = await fetchAnnouncementsFromSupabase({
         activeOnly: !isAdminRouteRef.current,
@@ -377,6 +593,26 @@ export default function App() {
       }
     };
 
+    const syncConfirmations = async (isInitialLoad: boolean) => {
+      const confRes = await fetchBookingConfirmationsFromSupabase();
+      if (!isMounted || confRes.error || confRes.data === null) return;
+
+      const mine = confRes.data.filter(isConfirmationForThisUser);
+      if (mine.length === 0) {
+        return;
+      }
+
+      const nowMs = Date.now();
+      for (const notif of mine) {
+        const createdMs = new Date(notif.createdAt).getTime();
+        const isRecent = Number.isFinite(createdMs)
+          ? nowMs - createdMs < 15 * 60 * 1000
+          : false;
+        const shouldBeSilent = isInitialLoad && !isRecent;
+        deliverCustomerConfirmation(notif, { silent: shouldBeSilent });
+      }
+    };
+
     const syncBookings = async (isInitialLoad: boolean) => {
       const bookRes = await fetchBookingsFromSupabase();
 
@@ -391,12 +627,15 @@ export default function App() {
 
       const incomingRows = bookRes.data;
       const nextSig = incomingRows
-        .map((a) => `${a.id}:${a.code}:${a.status}`)
+        .map((a) => `${a.id}:${a.code}:${a.status}:${a.notes}`)
         .join('|');
 
       if (!initialBookingsSyncedRef.current) {
         initialBookingsSyncedRef.current = true;
         knownBookingCodesRef.current = new Set(incomingRows.map((b) => b.code));
+        knownBookingStatusRef.current = new Map(
+          incomingRows.map((b) => [b.code, b.status])
+        );
         lastBookingsSigRef.current = nextSig;
         setAppointments(incomingRows);
         return;
@@ -405,13 +644,33 @@ export default function App() {
       const newlyAdded = incomingRows.filter(
         (b) => !knownBookingCodesRef.current.has(b.code)
       );
+      const newlyResolvedForCustomer = incomingRows.filter((b) => {
+        const prevStatus = knownBookingStatusRef.current.get(b.code);
+        return (
+          prevStatus &&
+          prevStatus !== b.status &&
+          (b.status === 'Баталгаажсан' || b.status === 'Цуцлагдсан') &&
+          isAppointmentForThisUser(b)
+        );
+      });
+
       for (const b of incomingRows) {
         knownBookingCodesRef.current.add(b.code);
+        knownBookingStatusRef.current.set(b.code, b.status);
       }
 
       if (lastBookingsSigRef.current !== nextSig) {
         lastBookingsSigRef.current = nextSig;
-        setAppointments(incomingRows);
+        setAppointments((prev) => {
+          const prevNotesByCode = new Map(
+            prev.filter((p) => p.notes).map((p) => [p.code, p.notes])
+          );
+          return incomingRows.map((row) =>
+            !row.notes && prevNotesByCode.has(row.code)
+              ? { ...row, notes: prevNotesByCode.get(row.code) ?? '' }
+              : row
+          );
+        });
       }
 
       if (newlyAdded.length > 0 && isAdminRouteRef.current) {
@@ -421,9 +680,40 @@ export default function App() {
           `Шинэ захиалга ирлээ: ${latest.patientName} (${latest.date} ${latest.time})`
         );
       }
+
+      if (newlyResolvedForCustomer.length > 0 && !isAdminRouteRef.current) {
+        for (const apt of newlyResolvedForCustomer) {
+          const doc = DOCTORS.find((d) => d.id === apt.doctorId);
+          const srv = MEDICAL_SERVICES.find((s) => s.id === apt.serviceId);
+          const kind: 'confirmed' | 'cancelled' =
+            apt.status === 'Цуцлагдсан' ? 'cancelled' : 'confirmed';
+          deliverCustomerConfirmation({
+            id: `status-${apt.code}-${apt.status}-${apt.date}-${apt.time}`,
+            kind,
+            bookingCode: apt.code,
+            patientName: apt.patientName,
+            patientPhone: normalizePhone8(apt.patientPhone),
+            patientEmail: apt.patientEmail,
+            userId: apt.userId,
+            serviceName: srv?.name ?? '',
+            doctorName: doc?.name ?? 'Эмч',
+            date: apt.date,
+            time: apt.time,
+            message:
+              kind === 'cancelled'
+                ? `Таны ${apt.code} дугаартай ${apt.date} ${apt.time} цагийн (${doc?.name ?? 'Эмч'}) захиалга цуцлагдлаа.`
+                : `Таны ${apt.code} дугаартай ${apt.date} ${apt.time} цагийн (${doc?.name ?? 'Эмч'}) захиалга баталгаажлаа.`,
+            createdAt: new Date().toISOString(),
+          });
+        }
+      }
     };
 
-    void Promise.all([syncAnnouncements(true), syncBookings(true)]);
+    void Promise.all([
+      syncAnnouncements(true),
+      syncBookings(true),
+      syncConfirmations(true),
+    ]);
 
     const announcementsChannel = supabase
       .channel('public:announcements')
@@ -432,9 +722,36 @@ export default function App() {
         { event: 'INSERT', schema: 'public', table: 'announcements' },
         (payload) => {
           if (!payload.new) return;
-          const incoming = mapAnnouncementRowToPromotion(
-            payload.new as AnnouncementRow
-          );
+          const rawRow = payload.new as AnnouncementRow;
+
+          if (
+            rawRow.tag === BOOKING_CONFIRMED_TAG ||
+            rawRow.tag === BOOKING_CANCELLED_TAG
+          ) {
+            const parsedConfirm =
+              parseBookingConfirmationAnnouncementRow(rawRow);
+            if (parsedConfirm && isConfirmationForThisUser(parsedConfirm)) {
+              deliverCustomerConfirmation(parsedConfirm);
+            }
+            return;
+          }
+
+          if (rawRow.tag === BOOKING_NOTES_TAG) {
+            const bookingCode = rawRow.promo_code;
+            const noteText = rawRow.message?.trim();
+            if (bookingCode && noteText) {
+              setAppointments((prev) =>
+                prev.map((a) =>
+                  a.code === bookingCode && !a.notes
+                    ? { ...a, notes: noteText }
+                    : a
+                )
+              );
+            }
+            return;
+          }
+
+          const incoming = mapAnnouncementRowToPromotion(rawRow);
           if (knownAnnouncementIdsRef.current.has(incoming.id)) {
             return;
           }
@@ -459,9 +776,15 @@ export default function App() {
         { event: 'UPDATE', schema: 'public', table: 'announcements' },
         (payload) => {
           if (!payload.new) return;
-          const updated = mapAnnouncementRowToPromotion(
-            payload.new as AnnouncementRow
-          );
+          const rawRow = payload.new as AnnouncementRow;
+          if (
+            rawRow.tag === BOOKING_CONFIRMED_TAG ||
+            rawRow.tag === BOOKING_CANCELLED_TAG ||
+            rawRow.tag === BOOKING_NOTES_TAG
+          ) {
+            return;
+          }
+          const updated = mapAnnouncementRowToPromotion(rawRow);
           knownAnnouncementIdsRef.current.add(updated.id);
           setPromotions((prev) => {
             if (!isAdminRouteRef.current && !updated.isActive) {
@@ -489,6 +812,18 @@ export default function App() {
       )
       .subscribe();
 
+    const bookingConfirmationsChannel = supabase
+      .channel('public:booking-confirmations')
+      .on('broadcast', { event: 'booking_confirmed' }, ({ payload }) => {
+        if (!payload) return;
+        const incoming = payload as CustomerBookingNotification;
+        if (isConfirmationForThisUser(incoming)) {
+          deliverCustomerConfirmation(incoming);
+        }
+      })
+      .subscribe();
+    bookingConfirmationsChannelRef.current = bookingConfirmationsChannel;
+
     const bookingsChannel = supabase
       .channel('public:bookings')
       .on(
@@ -499,9 +834,14 @@ export default function App() {
             const incoming = mapBookingRowToAppointment(
               payload.new as BookingRow
             );
+            knownBookingStatusRef.current.set(incoming.code, incoming.status);
             if (knownBookingCodesRef.current.has(incoming.code)) {
               setAppointments((prev) =>
-                prev.map((a) => (a.code === incoming.code ? incoming : a))
+                prev.map((a) =>
+                  a.code === incoming.code
+                    ? { ...incoming, notes: incoming.notes || a.notes }
+                    : a
+                )
               );
               return;
             }
@@ -526,11 +866,48 @@ export default function App() {
             const updated = mapBookingRowToAppointment(
               payload.new as BookingRow
             );
+            const prevStatus = knownBookingStatusRef.current.get(updated.code);
+            knownBookingStatusRef.current.set(updated.code, updated.status);
             setAppointments((prev) =>
               prev.map((a) =>
-                a.id === updated.id || a.code === updated.code ? updated : a
+                a.id === updated.id || a.code === updated.code
+                  ? { ...updated, notes: updated.notes || a.notes }
+                  : a
               )
             );
+            if (
+              prevStatus &&
+              prevStatus !== updated.status &&
+              (updated.status === 'Баталгаажсан' ||
+                updated.status === 'Цуцлагдсан') &&
+              isAppointmentForThisUser(updated) &&
+              !isAdminRouteRef.current
+            ) {
+              const doc = DOCTORS.find((d) => d.id === updated.doctorId);
+              const srv = MEDICAL_SERVICES.find(
+                (s) => s.id === updated.serviceId
+              );
+              const kind: 'confirmed' | 'cancelled' =
+                updated.status === 'Цуцлагдсан' ? 'cancelled' : 'confirmed';
+              deliverCustomerConfirmation({
+                id: `status-${updated.code}-${updated.status}-${updated.date}-${updated.time}`,
+                kind,
+                bookingCode: updated.code,
+                patientName: updated.patientName,
+                patientPhone: normalizePhone8(updated.patientPhone),
+                patientEmail: updated.patientEmail,
+                userId: updated.userId,
+                serviceName: srv?.name ?? '',
+                doctorName: doc?.name ?? 'Эмч',
+                date: updated.date,
+                time: updated.time,
+                message:
+                  kind === 'cancelled'
+                    ? `Таны ${updated.code} дугаартай ${updated.date} ${updated.time} цагийн (${doc?.name ?? 'Эмч'}) захиалга цуцлагдлаа.`
+                    : `Таны ${updated.code} дугаартай ${updated.date} ${updated.time} цагийн (${doc?.name ?? 'Эмч'}) захиалга баталгаажлаа.`,
+                createdAt: new Date().toISOString(),
+              });
+            }
           } else if (payload.eventType === 'DELETE' && payload.old) {
             const deletedId = String(
               (payload.old as { id?: string | number }).id ?? ''
@@ -545,17 +922,19 @@ export default function App() {
       )
       .subscribe();
 
-    // 5-second polling fallback so suspended mobile WebSockets never miss new alerts or bookings
+    // 5-second polling fallback so suspended mobile WebSockets never miss new alerts, confirmations, or bookings
     const pollTimer = window.setInterval(() => {
       if (document.visibilityState === 'hidden') return;
       void syncAnnouncements(false);
       void syncBookings(false);
+      void syncConfirmations(false);
     }, 5000);
 
     const handleVisibilityRefresh = () => {
       if (document.visibilityState === 'visible') {
         void syncAnnouncements(false);
         void syncBookings(false);
+        void syncConfirmations(false);
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityRefresh);
@@ -564,7 +943,9 @@ export default function App() {
       isMounted = false;
       window.clearInterval(pollTimer);
       document.removeEventListener('visibilitychange', handleVisibilityRefresh);
+      bookingConfirmationsChannelRef.current = null;
       void supabase.removeChannel(announcementsChannel);
+      void supabase.removeChannel(bookingConfirmationsChannel);
       void supabase.removeChannel(bookingsChannel);
     };
   }, []);
@@ -588,6 +969,39 @@ export default function App() {
       active = false;
     };
   }, [isAdminRoute]);
+
+  useEffect(() => {
+    if (isAdminRoute) return;
+    let active = true;
+    void fetchBookingConfirmationsFromSupabase().then(({ data, error }) => {
+      if (!active || error || !data) return;
+      const userPhone8 = normalizePhone8(currentUser?.phone);
+      const userEmail = currentUser?.email?.toLowerCase();
+      const mine = data.filter((notif) => {
+        if (notif.bookingCode && myBookingCodes.includes(notif.bookingCode)) {
+          return true;
+        }
+        if (userPhone8 && normalizePhone8(notif.patientPhone) === userPhone8) {
+          return true;
+        }
+        if (currentUser?.id && notif.userId === currentUser.id) return true;
+        if (userEmail && notif.patientEmail?.toLowerCase() === userEmail) {
+          return true;
+        }
+        return false;
+      });
+      if (mine.length > 0) {
+        setBookingNotifications((prev) => {
+          const existingIds = new Set(prev.map((p) => p.id));
+          const merged = [...mine.filter((m) => !existingIds.has(m.id)), ...prev];
+          return merged.slice(0, 30);
+        });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [currentUser, isAdminRoute, myBookingCodes]);
 
   useEffect(() => {
     const handleStorageSync = (e: StorageEvent) => {
@@ -639,8 +1053,17 @@ export default function App() {
   );
 
   const unreadNotificationCount = useMemo(
-    () => activePromotions.filter((p) => !readPromotionIds.includes(p.id)).length,
-    [activePromotions, readPromotionIds]
+    () =>
+      activePromotions.filter((p) => !readPromotionIds.includes(p.id)).length +
+      bookingNotifications.filter(
+        (b) => !readBookingNotificationIds.includes(b.id)
+      ).length,
+    [
+      activePromotions,
+      readPromotionIds,
+      bookingNotifications,
+      readBookingNotificationIds,
+    ]
   );
 
   const featuredPromo = activePromotions[0] ?? null;
@@ -731,7 +1154,7 @@ export default function App() {
       patientName: input.patientName,
       patientPhone: input.patientPhone,
       notes: input.notes,
-      status: 'Баталгаажсан',
+      status: input.source === 'Онлайн' ? 'Хүлээгдэж буй' : 'Баталгаажсан',
       source: input.source,
       createdAt: new Date().toISOString(),
       userId: activeUser?.id,
@@ -741,7 +1164,15 @@ export default function App() {
 
     for (const item of createdList) {
       knownBookingCodesRef.current.add(item.code);
+      knownBookingStatusRef.current.set(item.code, item.status);
     }
+    setMyBookingCodes((prev) => {
+      const next = new Set(prev);
+      for (const item of createdList) {
+        next.add(item.code);
+      }
+      return Array.from(next);
+    });
     setAppointments((prev) => [...createdList, ...prev]);
 
     void insertBookingsToSupabase(createdList).then(({ data, error }) => {
@@ -762,15 +1193,19 @@ export default function App() {
 
     if (createdList.length > 0) {
       setHighlightedBookingCode(createdList[0].code);
+      const isPendingOnline = input.source === 'Онлайн';
       if (createdList.length === 1) {
         setToastMessage(
-          `Захиалга ${createdList[0].code} амжилттай бүртгэгдлээ.`
+          isPendingOnline
+            ? `Захиалгын хүсэлт (${createdList[0].code}) илгээгдлээ — Хүлээгдэж буй.`
+            : `Захиалга ${createdList[0].code} амжилттай бүртгэгдлээ.`
         );
       } else {
+        const codes = createdList.map((a) => a.code).join(', ');
         setToastMessage(
-          `${createdList.length} цагийн захиалга (${createdList
-            .map((a) => a.code)
-            .join(', ')}) амжилттай бүртгэгдлээ.`
+          isPendingOnline
+            ? `${createdList.length} цагийн захиалгын хүсэлт (${codes}) илгээгдлээ — Хүлээгдэж буй.`
+            : `${createdList.length} цагийн захиалга (${codes}) амжилттай бүртгэгдлээ.`
         );
       }
     }
@@ -893,11 +1328,22 @@ export default function App() {
     status: AppointmentStatus
   ) => {
     const targetApt = appointments.find((a) => a.id === appointmentId);
+    if (targetApt && status === 'Баталгаажсан') {
+      void handleConfirmAndNotifyBooking(targetApt);
+      return;
+    }
+
+    if (targetApt) {
+      knownBookingStatusRef.current.set(targetApt.code, status);
+    }
+
     setAppointments((prev) =>
       prev.map((apt) => (apt.id === appointmentId ? { ...apt, status } : apt))
     );
+
     if (targetApt) {
-      void updateBookingStatusInSupabase(targetApt, status).then(({ error }) => {
+      void (async () => {
+        const { error } = await updateBookingStatusInSupabase(targetApt, status);
         if (error) {
           try {
             window.alert(`Supabase алдаа: ${error}`);
@@ -905,9 +1351,41 @@ export default function App() {
             // Ignore if alert is blocked
           }
           setToastMessage(`Supabase алдаа: ${error}`);
+          return;
         }
-      });
+
+        if (status === 'Цуцлагдсан') {
+          const notifRes =
+            await insertBookingConfirmationNotificationToSupabase(
+              targetApt,
+              'cancelled'
+            );
+          if (notifRes.error || !notifRes.data) {
+            const errMsg = notifRes.error || 'Мэдэгдэл илгээхэд алдаа гарлаа.';
+            try {
+              window.alert(`Supabase алдаа: ${errMsg}`);
+            } catch {
+              // Ignore if alert is blocked
+            }
+            setToastMessage(`Supabase алдаа: ${errMsg}`);
+            return;
+          }
+
+          if (bookingConfirmationsChannelRef.current) {
+            void bookingConfirmationsChannelRef.current.send({
+              type: 'broadcast',
+              event: 'booking_confirmed',
+              payload: notifRes.data,
+            });
+          }
+
+          setToastMessage(
+            `${targetApt.code} захиалга цуцлагдаж, ${targetApt.patientName}-д мэдэгдэл илгээгдлээ.`
+          );
+        }
+      })();
     }
+
     const labelMap: Record<AppointmentStatus, string> = {
       Баталгаажсан: 'Захиалга баталгаажлаа.',
       'Хүлээгдэж буй': 'Захиалга хүлээгдэж буй төлөвт орлоо.',
@@ -915,6 +1393,52 @@ export default function App() {
       Цуцлагдсан: 'Захиалга цуцлагдаж, цаг чөлөөлөгдлөө.',
     };
     setToastMessage(labelMap[status]);
+  };
+
+  const handleConfirmAndNotifyBooking = async (apt: Appointment) => {
+    knownBookingStatusRef.current.set(apt.code, 'Баталгаажсан');
+    setAppointments((prev) =>
+      prev.map((item) =>
+        item.id === apt.id || item.code === apt.code
+          ? { ...item, status: 'Баталгаажсан' }
+          : item
+      )
+    );
+
+    const statusRes = await updateBookingStatusInSupabase(apt, 'Баталгаажсан');
+    if (statusRes.error) {
+      try {
+        window.alert(`Supabase алдаа: ${statusRes.error}`);
+      } catch {
+        // Ignore if alert is blocked
+      }
+      setToastMessage(`Supabase алдаа: ${statusRes.error}`);
+      return;
+    }
+
+    const notifRes = await insertBookingConfirmationNotificationToSupabase(apt);
+    if (notifRes.error || !notifRes.data) {
+      const errMsg = notifRes.error || 'Мэдэгдэл илгээхэд алдаа гарлаа.';
+      try {
+        window.alert(`Supabase алдаа: ${errMsg}`);
+      } catch {
+        // Ignore if alert is blocked
+      }
+      setToastMessage(`Supabase алдаа: ${errMsg}`);
+      return;
+    }
+
+    if (bookingConfirmationsChannelRef.current) {
+      void bookingConfirmationsChannelRef.current.send({
+        type: 'broadcast',
+        event: 'booking_confirmed',
+        payload: notifRes.data,
+      });
+    }
+
+    setToastMessage(
+      `${apt.code} захиалга баталгаажиж, ${apt.patientName}-д мэдэгдэл илгээгдлээ!`
+    );
   };
 
   const handleViewInSchedule = (appointment: Appointment) => {
@@ -1062,6 +1586,13 @@ export default function App() {
       }
       return Array.from(nextSet);
     });
+    setReadBookingNotificationIds((prev) => {
+      const nextSet = new Set(prev);
+      for (const b of bookingNotifications) {
+        nextSet.add(b.id);
+      }
+      return Array.from(nextSet);
+    });
   };
 
   const handleUsePromotion = (promo: Promotion) => {
@@ -1075,6 +1606,18 @@ export default function App() {
       promoCode: promo.promoCode,
       promoTitle: promo.title,
     });
+  };
+
+  const handleViewBookingNotification = (
+    notif: CustomerBookingNotification
+  ) => {
+    setReadBookingNotificationIds((prev) =>
+      prev.includes(notif.id) ? prev : [...prev, notif.id]
+    );
+    setIsNotificationsOpen(false);
+    setHighlightedBookingCode(notif.bookingCode);
+    setActivePage('bookings');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -1232,6 +1775,7 @@ export default function App() {
                     onTogglePromotionActive={handleTogglePromotionActive}
                     onDeletePromotion={handleDeletePromotion}
                     onUpdateStatus={handleUpdateStatus}
+                    onConfirmAndNotify={handleConfirmAndNotifyBooking}
                     onAddWalkInBooking={() =>
                       handleOpenBooking({
                         date: todayDateStr,
@@ -1428,11 +1972,24 @@ export default function App() {
         )}
 
         <BookingDetailModal
-          appointment={inspectedAppointment}
+          appointment={
+            inspectedAppointment
+              ? (appointments.find(
+                  (a) =>
+                    a.id === inspectedAppointment.id ||
+                    a.code === inspectedAppointment.code
+                ) ?? inspectedAppointment)
+              : null
+          }
           onClose={() => setInspectedAppointment(null)}
           allowAdminActions={isAdminRoute && isAdminUnlocked}
           onUpdateStatus={
             isAdminRoute && isAdminUnlocked ? handleUpdateStatus : undefined
+          }
+          onConfirmAndNotify={
+            isAdminRoute && isAdminUnlocked
+              ? handleConfirmAndNotifyBooking
+              : undefined
           }
         />
 
@@ -1442,6 +1999,8 @@ export default function App() {
             onClose={() => setIsNotificationsOpen(false)}
             promotions={activePromotions}
             readIds={readPromotionIds}
+            bookingNotifications={bookingNotifications}
+            readBookingIds={readBookingNotificationIds}
             permissionState={notificationPermission}
             onRequestPermission={() => {
               void handleRequestPushPermission();
@@ -1451,6 +2010,7 @@ export default function App() {
             }}
             onMarkAllRead={handleMarkAllNotificationsRead}
             onUsePromotion={handleUsePromotion}
+            onViewBookingNotification={handleViewBookingNotification}
           />
         )}
 

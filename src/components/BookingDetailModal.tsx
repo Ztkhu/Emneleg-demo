@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { BellRing, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { DOCTORS, MEDICAL_SERVICES } from '../data/clinicData';
 import { Appointment, AppointmentStatus } from '../types';
@@ -14,6 +14,7 @@ interface BookingDetailModalProps {
   appointment: Appointment | null;
   onClose: () => void;
   onUpdateStatus?: (appointmentId: string, status: AppointmentStatus) => void;
+  onConfirmAndNotify?: (appointment: Appointment) => Promise<void> | void;
   allowAdminActions?: boolean;
 }
 
@@ -21,6 +22,7 @@ export function BookingDetailModal({
   appointment,
   onClose,
   onUpdateStatus,
+  onConfirmAndNotify,
   allowAdminActions = false,
 }: BookingDetailModalProps) {
   const doctor = appointment
@@ -145,35 +147,56 @@ export function BookingDetailModal({
                 </dd>
               </div>
             )}
-            {appointment.notes && (
-              <div className="pt-2 border-t border-slate-200/80 dark:border-[#22342E]">
-                <dt className="text-xs text-slate-500 dark:text-slate-400 mb-1">
-                  Шинж тэмдэг / Тэмдэглэл
-                </dt>
-                <dd className="text-slate-700 dark:text-slate-300">
+            <div className="pt-2 border-t border-slate-200/80 dark:border-[#22342E]">
+              <dt className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+                Шинж тэмдэг / Тэмдэглэл
+              </dt>
+              {appointment.notes?.trim() ? (
+                <dd className="text-[#1E293B] dark:text-slate-100 bg-white/80 dark:bg-[#14221D] border border-slate-200/80 dark:border-[#243630] rounded-xl p-2.5 sm:p-3 leading-relaxed break-words">
                   {appointment.notes}
                 </dd>
-              </div>
-            )}
+              ) : (
+                <dd className="text-slate-400 dark:text-slate-500 italic">
+                  Тэмдэглэл оруулаагүй байна
+                </dd>
+              )}
+            </div>
           </dl>
         </div>
 
         <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-200/80 dark:border-[#22342E] bg-white dark:bg-[#131F1B] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
           {allowAdminActions && onUpdateStatus ? (
             appointment.status !== 'Цуцлагдсан' ? (
-              <button
-                type="button"
-                onClick={() => {
-                  onUpdateStatus(appointment.id, 'Цуцлагдсан');
-                  onClose();
-                }}
-                className="w-full sm:w-auto min-h-[42px] sm:min-h-[48px] px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800/70 rounded-xl transition-colors cursor-pointer"
-              >
-                <span className="sm:hidden">Захиалга цуцлах</span>
-                <span className="hidden sm:inline">
-                  Захиалга цуцлах (Цаг чөлөөлөх)
-                </span>
-              </button>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                {onConfirmAndNotify &&
+                  (appointment.status === 'Хүлээгдэж буй' ||
+                    appointment.status === 'Баталгаажсан') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void onConfirmAndNotify(appointment);
+                        onClose();
+                      }}
+                      className="w-full sm:w-auto min-h-[42px] sm:min-h-[48px] px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.38)] rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-1.5"
+                    >
+                      <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Баталгаажуулах</span>
+                    </button>
+                  )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdateStatus(appointment.id, 'Цуцлагдсан');
+                    onClose();
+                  }}
+                  className="w-full sm:w-auto min-h-[42px] sm:min-h-[48px] px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800/70 rounded-xl transition-colors cursor-pointer"
+                >
+                  <span className="sm:hidden">Захиалга цуцлах</span>
+                  <span className="hidden sm:inline">
+                    Захиалга цуцлах (Цаг чөлөөлөх)
+                  </span>
+                </button>
+              </div>
             ) : (
               <span className="text-xs text-slate-500 dark:text-slate-400">
                 Энэ захиалга цуцлагдсан байна.

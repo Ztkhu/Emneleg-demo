@@ -114,3 +114,20 @@ export interface Promotion {
   isActive: boolean;
   createdAt: string;
 }
+
+export interface CustomerBookingNotification {
+  id: string;
+  kind?: 'confirmed' | 'cancelled';
+  bookingCode: string;
+  patientName: string;
+  patientPhone: string;
+  patientEmail?: string;
+  userId?: string;
+  serviceName: string;
+  doctorName: string;
+  date: string;
+  time: string;
+  message: string;
+  createdAt: string;
+}
+

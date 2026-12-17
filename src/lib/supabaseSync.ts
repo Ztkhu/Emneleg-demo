@@ -2,10 +2,21 @@ import { DOCTORS, MEDICAL_SERVICES } from '../data/clinicData';
 import {
   Appointment,
   AppointmentStatus,
+  CustomerBookingNotification,
   Promotion,
   PromotionType,
 } from '../types';
 import { supabase } from './supabase';
+
+export const BOOKING_CONFIRMED_TAG = 'Захиалга баталгаажлаа';
+export const BOOKING_CANCELLED_TAG = 'Захиалга цуцлагдлаа';
+export const BOOKING_NOTES_TAG = 'Захиалгын тэмдэглэл';
+
+const INTERNAL_ANNOUNCEMENT_TAGS = new Set([
+  BOOKING_CONFIRMED_TAG,
+  BOOKING_CANCELLED_TAG,
+  BOOKING_NOTES_TAG,
+]);
 
 export interface AnnouncementRow {
   id: string | number;
@@ -98,7 +109,7 @@ export function mapBookingRowToAppointment(row: BookingRow): Appointment {
 
   const status = VALID_STATUSES.includes(row.status as AppointmentStatus)
     ? (row.status as AppointmentStatus)
-    : 'Баталгаажсан';
+    : 'Хүлээгдэж буй';
 
   const source: 'Онлайн' | 'Утас / Хүлээн авах' =
     row.source === 'Утас / Хүлээн авах' ? 'Утас / Хүлээн авах' : 'Онлайн';
@@ -143,8 +154,11 @@ export async function fetchAnnouncementsFromSupabase(options?: {
     if (error) {
       return { data: null, error: error.message };
     }
+    const promoRows = (data as AnnouncementRow[]).filter(
+      (row) => !row.tag || !INTERNAL_ANNOUNCEMENT_TAGS.has(row.tag)
+    );
     return {
-      data: (data as AnnouncementRow[]).map(mapAnnouncementRowToPromotion),
+      data: promoRows.map(mapAnnouncementRowToPromotion),
       error: null,
     };
   } catch (err) {
@@ -249,16 +263,43 @@ export async function fetchBookingsFromSupabase(): Promise<{
   error: string | null;
 }> {
   try {
-    const { data, error } = await supabase
-      .from('bookings')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const [bookingsRes, notesRes] = await Promise.all([
+      supabase
+        .from('bookings')
+        .select('*')
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('announcements')
+        .select('promo_code,message')
+        .eq('tag', BOOKING_NOTES_TAG)
+        .order('created_at', { ascending: false })
+        .limit(120),
+    ]);
 
-    if (error) {
-      return { data: null, error: error.message };
+    if (bookingsRes.error) {
+      return { data: null, error: bookingsRes.error.message };
     }
+
+    const notesByCode = new Map<string, string>();
+    if (!notesRes.error && Array.isArray(notesRes.data)) {
+      for (const row of notesRes.data as Array<{
+        promo_code?: string | null;
+        message?: string | null;
+      }>) {
+        if (row.promo_code && row.message && !notesByCode.has(row.promo_code)) {
+          notesByCode.set(row.promo_code, row.message);
+        }
+      }
+    }
+
     return {
-      data: (data as BookingRow[]).map(mapBookingRowToAppointment),
+      data: (bookingsRes.data as BookingRow[]).map((row) => {
+        const mapped = mapBookingRowToAppointment(row);
+        if (!mapped.notes && notesByCode.has(mapped.code)) {
+          return { ...mapped, notes: notesByCode.get(mapped.code) ?? '' };
+        }
+        return mapped;
+      }),
       error: null,
     };
   } catch (err) {
@@ -266,6 +307,27 @@ export async function fetchBookingsFromSupabase(): Promise<{
       data: null,
       error: err instanceof Error ? err.message : 'Network error',
     };
+  }
+}
+
+let coreWithNotesSupported = true;
+
+async function persistFallbackBookingNotes(items: Appointment[]): Promise<void> {
+  const rows = items
+    .filter((apt) => apt.notes.trim().length > 0)
+    .map((apt) => ({
+      title: `Тэмдэглэл · ${apt.patientName}`,
+      tag: BOOKING_NOTES_TAG,
+      message: apt.notes.trim(),
+      promo_code: apt.code,
+      expiry_date: apt.date,
+      is_active: false,
+    }));
+  if (rows.length === 0) return;
+  try {
+    await supabase.from('announcements').insert(rows);
+  } catch {
+    // Ignore non-fatal fallback note persistence error
   }
 }
 
@@ -289,14 +351,35 @@ export async function insertBookingsToSupabase(
     };
   };
 
-  const buildExtendedRow = (apt: Appointment) => ({
+  const buildCoreWithNotesRow = (apt: Appointment) => ({
     ...buildCoreRow(apt),
     notes: apt.notes || null,
+  });
+
+  const buildExtendedRow = (apt: Appointment) => ({
+    ...buildCoreWithNotesRow(apt),
     source: apt.source,
     promo_code: apt.promoCode || null,
     user_id: apt.userId || null,
     customer_email: apt.patientEmail || null,
   });
+
+  const mergeOriginalNotes = (rows: BookingRow[]): Appointment[] => {
+    const byCode = new Map(items.map((item) => [item.code, item]));
+    return rows.map((row) => {
+      const mapped = mapBookingRowToAppointment(row);
+      const orig = byCode.get(mapped.code);
+      if (!orig) return mapped;
+      return {
+        ...mapped,
+        notes: mapped.notes || orig.notes,
+        source: orig.source,
+        promoCode: mapped.promoCode ?? orig.promoCode,
+        userId: mapped.userId ?? orig.userId,
+        patientEmail: mapped.patientEmail ?? orig.patientEmail,
+      };
+    });
+  };
 
   try {
     if (extendedBookingColsSupported) {
@@ -307,13 +390,33 @@ export async function insertBookingsToSupabase(
 
       if (!error && data) {
         return {
-          data: (data as BookingRow[]).map(mapBookingRowToAppointment),
+          data: mergeOriginalNotes(data as BookingRow[]),
           error: null,
         };
       }
 
       if (isSchemaColumnError(error)) {
         extendedBookingColsSupported = false;
+      } else if (error) {
+        return { data: null, error: error.message };
+      }
+    }
+
+    if (coreWithNotesSupported) {
+      const { data, error } = await supabase
+        .from('bookings')
+        .insert(items.map(buildCoreWithNotesRow))
+        .select();
+
+      if (!error && data) {
+        return {
+          data: mergeOriginalNotes(data as BookingRow[]),
+          error: null,
+        };
+      }
+
+      if (isSchemaColumnError(error)) {
+        coreWithNotesSupported = false;
       } else if (error) {
         return { data: null, error: error.message };
       }
@@ -328,8 +431,10 @@ export async function insertBookingsToSupabase(
       return { data: null, error: error.message };
     }
 
+    await persistFallbackBookingNotes(items);
+
     return {
-      data: (data as BookingRow[]).map(mapBookingRowToAppointment),
+      data: mergeOriginalNotes(data as BookingRow[]),
       error: null,
     };
   } catch (err) {
@@ -363,3 +468,152 @@ export async function updateBookingStatusInSupabase(
     return { error: err instanceof Error ? err.message : 'Network error' };
   }
 }
+
+export function buildBookingConfirmationPromoMeta(
+  apt: Pick<Appointment, 'code' | 'patientPhone' | 'date' | 'time'>
+): string {
+  const digitsPhone = apt.patientPhone.replace(/\D/g, '');
+  return `CONFIRM|${apt.code}|${digitsPhone}|${apt.date}|${apt.time}`;
+}
+
+export function parseBookingConfirmationAnnouncementRow(
+  row: AnnouncementRow
+): CustomerBookingNotification | null {
+  if (row.tag !== BOOKING_CONFIRMED_TAG && row.tag !== BOOKING_CANCELLED_TAG) {
+    return null;
+  }
+  const kind: 'confirmed' | 'cancelled' =
+    row.tag === BOOKING_CANCELLED_TAG ? 'cancelled' : 'confirmed';
+  const meta = (row.promo_code || '').split('|');
+  const bookingCode = meta[1] || '';
+  const patientPhone = meta[2] || '';
+  const date = meta[3] || '';
+  const time = meta[4] || '';
+
+  const titleParts = (row.title || '').split(' · ');
+  const patientName = titleParts[1] || 'Үйлчлүүлэгч';
+  const doctorName = titleParts[2] || 'Эмнэлгийн эмч';
+
+  return {
+    id: String(row.id),
+    kind,
+    bookingCode,
+    patientName,
+    patientPhone,
+    serviceName: '',
+    doctorName,
+    date,
+    time,
+    message: row.message || '',
+    createdAt: row.created_at || new Date().toISOString(),
+  };
+}
+
+export async function insertBookingConfirmationNotificationToSupabase(
+  apt: Appointment,
+  kind: 'confirmed' | 'cancelled' = 'confirmed'
+): Promise<{ data: CustomerBookingNotification | null; error: string | null }> {
+  const doctor = DOCTORS.find((d) => d.id === apt.doctorId);
+  const service = MEDICAL_SERVICES.find((s) => s.id === apt.serviceId);
+  const doctorName = doctor?.name ?? 'Эмч';
+  const serviceName = service?.name ?? 'Үзлэг';
+  const isCancelled = kind === 'cancelled';
+  const tag = isCancelled ? BOOKING_CANCELLED_TAG : BOOKING_CONFIRMED_TAG;
+  const title = `${tag} · ${apt.patientName} · ${doctorName}`;
+  const message = isCancelled
+    ? `Таны ${apt.code} дугаартай ${apt.date} ${apt.time} цагийн "${serviceName}" (${doctorName}) захиалга цуцлагдлаа.`
+    : `Таны ${apt.code} дугаартай ${apt.date} ${apt.time} цагийн "${serviceName}" (${doctorName}) захиалга баталгаажлаа.`;
+
+  try {
+    const { data, error } = await supabase
+      .from('announcements')
+      .insert([
+        {
+          title,
+          tag,
+          message,
+          promo_code: buildBookingConfirmationPromoMeta(apt),
+          expiry_date: apt.date,
+          is_active: false,
+        },
+      ])
+      .select();
+
+    if (error) {
+      return { data: null, error: error.message };
+    }
+
+    const insertedRow = Array.isArray(data)
+      ? (data[0] as AnnouncementRow | undefined)
+      : undefined;
+
+    if (!insertedRow) {
+      return {
+        data: {
+          id: `${kind}-${Date.now()}`,
+          kind,
+          bookingCode: apt.code,
+          patientName: apt.patientName,
+          patientPhone: apt.patientPhone.replace(/\D/g, ''),
+          patientEmail: apt.patientEmail,
+          userId: apt.userId,
+          serviceName,
+          doctorName,
+          date: apt.date,
+          time: apt.time,
+          message,
+          createdAt: new Date().toISOString(),
+        },
+        error: null,
+      };
+    }
+
+    const parsed = parseBookingConfirmationAnnouncementRow(insertedRow);
+    return {
+      data: parsed
+        ? {
+            ...parsed,
+            serviceName,
+            patientEmail: apt.patientEmail,
+            userId: apt.userId,
+          }
+        : null,
+      error: null,
+    };
+  } catch (err) {
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : 'Network error',
+    };
+  }
+}
+
+export async function fetchBookingConfirmationsFromSupabase(): Promise<{
+  data: CustomerBookingNotification[] | null;
+  error: string | null;
+}> {
+  try {
+    const { data, error } = await supabase
+      .from('announcements')
+      .select('*')
+      .in('tag', [BOOKING_CONFIRMED_TAG, BOOKING_CANCELLED_TAG])
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) {
+      return { data: null, error: error.message };
+    }
+
+    const parsed = (data as AnnouncementRow[])
+      .map(parseBookingConfirmationAnnouncementRow)
+      .filter((item): item is CustomerBookingNotification => item !== null);
+
+    return { data: parsed, error: null };
+  } catch (err) {
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : 'Network error',
+    };
+  }
+}
+

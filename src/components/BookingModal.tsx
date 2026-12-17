@@ -6,6 +6,7 @@ import {
   BellOff,
   CalendarDays,
   CheckCircle2,
+  Clock,
   Share,
   Tag,
   X,
@@ -37,6 +38,7 @@ import {
 } from '../utils/notifications';
 import { CompactCalendarDatePicker } from './CompactCalendarDatePicker';
 import { AnimatedNumber, GRACEFUL_EASE } from './MotionPrimitives';
+import { StatusLabel } from './StatusLabel';
 import { TimeSlotChipGrid } from './TimeSlotChipGrid';
 
 interface BookingModalProps {
@@ -806,17 +808,34 @@ export function BookingModal({
                   initial={{ scale: 0.65, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 1.0, delay: 0.15, ease: GRACEFUL_EASE }}
-                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#E6F7F1] dark:bg-emerald-950/70 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center mb-2.5 sm:mb-3"
+                  className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center mb-2.5 sm:mb-3 ${
+                    confirmedAppointments[0].status === 'Хүлээгдэж буй'
+                      ? 'bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400'
+                      : 'bg-[#E6F7F1] dark:bg-emerald-950/70 text-[#0F9D76] dark:text-emerald-400'
+                  }`}
                 >
-                  <CheckCircle2 className="w-6 h-6" />
+                  {confirmedAppointments[0].status === 'Хүлээгдэж буй' ? (
+                    <Clock className="w-6 h-6" />
+                  ) : (
+                    <CheckCircle2 className="w-6 h-6" />
+                  )}
                 </motion.div>
+                <div className="mb-2">
+                  <StatusLabel status={confirmedAppointments[0].status} />
+                </div>
                 <h3 className="font-display font-bold text-lg sm:text-xl text-[#1E293B] dark:text-slate-100">
-                  {confirmedAppointments.length > 1
-                    ? `Таны ${confirmedAppointments.length} цаг амжилттай баталгаажлаа`
-                    : 'Таны цаг амжилттай баталгаажлаа'}
+                  {confirmedAppointments[0].status === 'Хүлээгдэж буй'
+                    ? confirmedAppointments.length > 1
+                      ? `Таны ${confirmedAppointments.length} цагийн хүсэлт илгээгдлээ`
+                      : 'Таны цагийн хүсэлт илгээгдлээ'
+                    : confirmedAppointments.length > 1
+                      ? `Таны ${confirmedAppointments.length} цаг амжилттай баталгаажлаа`
+                      : 'Таны цаг амжилттай баталгаажлаа'}
                 </h3>
-                <p className="hidden sm:block text-sm text-slate-600 dark:text-slate-300 mt-1">
-                  Захиалга эмнэлгийн нэгдсэн хуваарьт шууд бүртгэгдлээ.
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-md">
+                  {confirmedAppointments[0].status === 'Хүлээгдэж буй'
+                    ? 'Таны захиалга хүлээгдэж байна. Админ баталгаажуулах эсвэл цуцлах үед танд мэдэгдэл ирнэ.'
+                    : 'Захиалга эмнэлгийн нэгдсэн хуваарьт шууд бүртгэгдлээ.'}
                 </p>
               </div>
 
