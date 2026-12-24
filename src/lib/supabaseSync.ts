@@ -3,6 +3,7 @@ import {
   Appointment,
   AppointmentStatus,
   CustomerBookingNotification,
+  MedicalService,
   Promotion,
   PromotionType,
 } from '../types';
@@ -86,15 +87,22 @@ export function mapAnnouncementRowToPromotion(row: AnnouncementRow): Promotion {
   };
 }
 
-export function mapBookingRowToAppointment(row: BookingRow): Appointment {
+export function mapBookingRowToAppointment(
+  row: BookingRow,
+  serviceLookup: MedicalService[] = MEDICAL_SERVICES
+): Appointment {
+  const catalog = serviceLookup.length > 0 ? serviceLookup : MEDICAL_SERVICES;
   const matchedService =
+    catalog.find(
+      (s) => s.name.toLowerCase() === (row.service_name || '').toLowerCase()
+    ) ??
     MEDICAL_SERVICES.find(
       (s) => s.name.toLowerCase() === (row.service_name || '').toLowerCase()
     ) ??
-    MEDICAL_SERVICES.find((s) =>
+    catalog.find((s) =>
       (row.service_name || '').toLowerCase().includes(s.category.toLowerCase())
     ) ??
-    MEDICAL_SERVICES[0];
+    catalog[0];
 
   const matchedDoctor =
     DOCTORS.find(
@@ -258,7 +266,9 @@ export async function deleteAnnouncementInSupabase(
   }
 }
 
-export async function fetchBookingsFromSupabase(): Promise<{
+export async function fetchBookingsFromSupabase(
+  serviceLookup?: MedicalService[]
+): Promise<{
   data: Appointment[] | null;
   error: string | null;
 }> {
@@ -294,7 +304,7 @@ export async function fetchBookingsFromSupabase(): Promise<{
 
     return {
       data: (bookingsRes.data as BookingRow[]).map((row) => {
-        const mapped = mapBookingRowToAppointment(row);
+        const mapped = mapBookingRowToAppointment(row, serviceLookup);
         if (!mapped.notes && notesByCode.has(mapped.code)) {
           return { ...mapped, notes: notesByCode.get(mapped.code) ?? '' };
         }
@@ -332,12 +342,15 @@ async function persistFallbackBookingNotes(items: Appointment[]): Promise<void> 
 }
 
 export async function insertBookingsToSupabase(
-  items: Appointment[]
+  items: Appointment[],
+  serviceLookup: MedicalService[] = MEDICAL_SERVICES
 ): Promise<{ data: Appointment[] | null; error: string | null }> {
   if (items.length === 0) return { data: [], error: null };
 
   const buildCoreRow = (apt: Appointment) => {
-    const service = MEDICAL_SERVICES.find((s) => s.id === apt.serviceId);
+    const service =
+      serviceLookup.find((s) => s.id === apt.serviceId) ??
+      MEDICAL_SERVICES.find((s) => s.id === apt.serviceId);
     const doctor = DOCTORS.find((d) => d.id === apt.doctorId);
     return {
       booking_code: apt.code,
@@ -367,11 +380,12 @@ export async function insertBookingsToSupabase(
   const mergeOriginalNotes = (rows: BookingRow[]): Appointment[] => {
     const byCode = new Map(items.map((item) => [item.code, item]));
     return rows.map((row) => {
-      const mapped = mapBookingRowToAppointment(row);
+      const mapped = mapBookingRowToAppointment(row, serviceLookup);
       const orig = byCode.get(mapped.code);
       if (!orig) return mapped;
       return {
         ...mapped,
+        serviceId: orig.serviceId || mapped.serviceId,
         notes: mapped.notes || orig.notes,
         source: orig.source,
         promoCode: mapped.promoCode ?? orig.promoCode,
@@ -511,10 +525,13 @@ export function parseBookingConfirmationAnnouncementRow(
 
 export async function insertBookingConfirmationNotificationToSupabase(
   apt: Appointment,
-  kind: 'confirmed' | 'cancelled' = 'confirmed'
+  kind: 'confirmed' | 'cancelled' = 'confirmed',
+  serviceLookup: MedicalService[] = MEDICAL_SERVICES
 ): Promise<{ data: CustomerBookingNotification | null; error: string | null }> {
   const doctor = DOCTORS.find((d) => d.id === apt.doctorId);
-  const service = MEDICAL_SERVICES.find((s) => s.id === apt.serviceId);
+  const service =
+    serviceLookup.find((s) => s.id === apt.serviceId) ??
+    MEDICAL_SERVICES.find((s) => s.id === apt.serviceId);
   const doctorName = doctor?.name ?? 'Эмч';
   const serviceName = service?.name ?? 'Үзлэг';
   const isCancelled = kind === 'cancelled';

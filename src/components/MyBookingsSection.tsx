@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BellOff, CalendarDays, LogIn, Plus, Search, UserCheck } from 'lucide-react';
 import { DOCTORS, MEDICAL_SERVICES } from '../data/clinicData';
-import { Appointment, AuthUser } from '../types';
+import { Appointment, AuthUser, MedicalService } from '../types';
 import { formatMnt, formatPhoneDisplay } from '../utils/dateUtils';
 import { BrowserNotificationState } from '../utils/notifications';
 import { GlideIn, StaggerWave, StaggerWaveItem } from './MotionPrimitives';
@@ -9,6 +9,7 @@ import { StatusLabel } from './StatusLabel';
 
 interface MyBookingsSectionProps {
   appointments: Appointment[];
+  services?: MedicalService[];
   highlightedBookingCode: string | null;
   currentUser: AuthUser | null;
   permissionState: BrowserNotificationState;
@@ -20,6 +21,7 @@ interface MyBookingsSectionProps {
 
 export function MyBookingsSection({
   appointments,
+  services = MEDICAL_SERVICES,
   highlightedBookingCode,
   currentUser,
   permissionState,
@@ -78,7 +80,7 @@ export function MyBookingsSection({
 
         if (isOwn) {
           const doc = DOCTORS.find((d) => d.id === a.doctorId);
-          const srv = MEDICAL_SERVICES.find((s) => s.id === a.serviceId);
+          const srv = services.find((s) => s.id === a.serviceId);
           return (
             a.code.toLowerCase().includes(q) ||
             a.patientPhone.includes(digitsOnly || q) ||
@@ -264,7 +266,7 @@ export function MyBookingsSection({
               >
                 {filteredBookings.map((apt) => {
                   const doc = DOCTORS.find((d) => d.id === apt.doctorId);
-                  const srv = MEDICAL_SERVICES.find(
+                  const srv = services.find(
                     (s) => s.id === apt.serviceId
                   );
                   const isHighlighted = highlightedBookingCode === apt.code;
@@ -341,7 +343,7 @@ export function MyBookingsSection({
                   <tbody className="divide-y divide-slate-100 dark:divide-[#22342E] text-sm">
                     {filteredBookings.map((apt) => {
                       const doc = DOCTORS.find((d) => d.id === apt.doctorId);
-                      const srv = MEDICAL_SERVICES.find(
+                      const srv = services.find(
                         (s) => s.id === apt.serviceId
                       );
                       const isHighlighted = highlightedBookingCode === apt.code;

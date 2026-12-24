@@ -13,12 +13,14 @@ import {
 interface DoctorsSectionProps {
   todayDateStr: string;
   appointments: Appointment[];
+  timeSlots?: string[];
   onBookWithDoctor: (doctor: Doctor) => void;
 }
 
 export function DoctorsSection({
   todayDateStr,
   appointments,
+  timeSlots = TIME_SLOTS,
   onBookWithDoctor,
 }: DoctorsSectionProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -34,7 +36,7 @@ export function DoctorsSection({
         )
         .map((apt) => apt.time)
     );
-    return TIME_SLOTS.filter((slot) => !bookedTimes.has(slot)).length;
+    return timeSlots.filter((slot) => !bookedTimes.has(slot)).length;
   };
 
   return (

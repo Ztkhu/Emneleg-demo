@@ -27,6 +27,7 @@ export interface MedicalService {
   durationMin: number;
   priceMnt: number;
   doctorIds: string[];
+  isActive?: boolean;
 }
 
 export interface Doctor {
@@ -130,4 +131,22 @@ export interface CustomerBookingNotification {
   message: string;
   createdAt: string;
 }
+
+export interface ClinicBusinessSettings {
+  id?: string;
+  openingTime: string; // HH:mm
+  closingTime: string; // HH:mm
+  lunchStart?: string; // HH:mm
+  lunchEnd?: string; // HH:mm
+  closedWeekdays: number[]; // 0 = Sun, 1 = Mon ... 6 = Sat
+  slotIntervalMin: number; // 15 | 20 | 30 | 45 | 60
+  updatedAt?: string;
+}
+
+export interface CustomerNoteRecord {
+  phoneKey: string;
+  note: string;
+  updatedAt: string;
+}
+
 

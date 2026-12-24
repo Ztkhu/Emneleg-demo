@@ -22,9 +22,15 @@ import {
   Appointment,
   AuthUser,
   BookingPrefill,
+  ClinicBusinessSettings,
+  MedicalService,
   PendingBookingDraft,
   ServiceCategory,
 } from '../types';
+import {
+  DEFAULT_BUSINESS_SETTINGS,
+  isWeekdayClosed,
+} from '../utils/clinicSettingsUtils';
 import {
   DayOption,
   formatMnt,
@@ -47,6 +53,9 @@ interface BookingModalProps {
   prefill: BookingPrefill | null;
   days: DayOption[];
   appointments: Appointment[];
+  services?: MedicalService[];
+  timeSlots?: string[];
+  businessSettings?: ClinicBusinessSettings;
   currentUser: AuthUser | null;
   onRequireAuthForBooking: (draft: PendingBookingDraft) => void;
   onConfirmBooking: (input: {
@@ -72,6 +81,9 @@ export function BookingModal({
   prefill,
   days,
   appointments,
+  services = MEDICAL_SERVICES,
+  timeSlots = TIME_SLOTS,
+  businessSettings = DEFAULT_BUSINESS_SETTINGS,
   currentUser,
   onRequireAuthForBooking,
   onConfirmBooking,
@@ -80,11 +92,12 @@ export function BookingModal({
   onPermissionUpdated,
   onShowToast,
 }: BookingModalProps) {
+  const serviceCatalog = services.length > 0 ? services : MEDICAL_SERVICES;
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [categoryFilter, setCategoryFilter] = useState<
     'Бүгд' | ServiceCategory
   >('Бүгд');
-  const [serviceId, setServiceId] = useState<string>(MEDICAL_SERVICES[0].id);
+  const [serviceId, setServiceId] = useState<string>(serviceCatalog[0].id);
   const [doctorId, setDoctorId] = useState<string>(DOCTORS[0].id);
   const [date, setDate] = useState<string>(days[0]?.dateStr ?? '');
   const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
@@ -140,7 +153,7 @@ export function BookingModal({
     setConfirmedAppointments([]);
 
     if (prefill?.serviceId) {
-      const srv = MEDICAL_SERVICES.find((s) => s.id === prefill.serviceId);
+      const srv = serviceCatalog.find((s) => s.id === prefill.serviceId);
       if (srv) {
         setServiceId(srv.id);
         setDoctorId(prefill.doctorId ?? srv.doctorIds[0] ?? DOCTORS[0].id);
@@ -149,7 +162,7 @@ export function BookingModal({
       setStep(prefill.initialStep ?? 2);
     } else if (prefill?.doctorId && initialTimes.length > 0) {
       const doc = DOCTORS.find((d) => d.id === prefill.doctorId);
-      const matchingService = MEDICAL_SERVICES.find((s) =>
+      const matchingService = serviceCatalog.find((s) =>
         s.doctorIds.includes(prefill.doctorId!)
       );
       setDoctorId(doc?.id ?? DOCTORS[0].id);
@@ -159,7 +172,7 @@ export function BookingModal({
       setSelectedTimes(initialTimes);
       setStep(prefill.initialStep ?? 1);
     } else if (prefill?.doctorId) {
-      const matchingService = MEDICAL_SERVICES.find((s) =>
+      const matchingService = serviceCatalog.find((s) =>
         s.doctorIds.includes(prefill.doctorId!)
       );
       setDoctorId(prefill.doctorId);
@@ -167,17 +180,17 @@ export function BookingModal({
       setSelectedTimes([]);
       setStep(prefill.initialStep ?? 1);
     } else {
-      setServiceId(MEDICAL_SERVICES[0].id);
-      setDoctorId(MEDICAL_SERVICES[0].doctorIds[0]);
+      setServiceId(serviceCatalog[0].id);
+      setDoctorId(serviceCatalog[0].doctorIds[0] ?? DOCTORS[0].id);
       setSelectedTimes([]);
       setStep(prefill?.initialStep ?? 1);
     }
-  }, [isOpen, prefill, days, currentUser]);
+  }, [isOpen, prefill, days, currentUser, serviceCatalog]);
 
   const selectedService = useMemo(
     () =>
-      MEDICAL_SERVICES.find((s) => s.id === serviceId) ?? MEDICAL_SERVICES[0],
-    [serviceId]
+      serviceCatalog.find((s) => s.id === serviceId) ?? serviceCatalog[0],
+    [serviceId, serviceCatalog]
   );
 
   const selectedDoctor = useMemo(
@@ -191,6 +204,11 @@ export function BookingModal({
     );
     return matches.length > 0 ? matches : DOCTORS;
   }, [selectedService]);
+
+  const selectedDateClosed = useMemo(
+    () => isWeekdayClosed(date, businessSettings),
+    [date, businessSettings]
+  );
 
   const bookedTimesForDoctorDate = useMemo(() => {
     return new Set(
@@ -206,15 +224,15 @@ export function BookingModal({
   }, [appointments, doctorId, date]);
 
   const filteredServices = useMemo(() => {
-    if (categoryFilter === 'Бүгд') return MEDICAL_SERVICES;
-    return MEDICAL_SERVICES.filter((s) => s.category === categoryFilter);
-  }, [categoryFilter]);
+    if (categoryFilter === 'Бүгд') return serviceCatalog;
+    return serviceCatalog.filter((s) => s.category === categoryFilter);
+  }, [categoryFilter, serviceCatalog]);
 
   const handleSelectService = (srvId: string) => {
     setServiceId(srvId);
-    const srv = MEDICAL_SERVICES.find((s) => s.id === srvId);
+    const srv = serviceCatalog.find((s) => s.id === srvId);
     if (srv && !srv.doctorIds.includes(doctorId)) {
-      setDoctorId(srv.doctorIds[0]);
+      setDoctorId(srv.doctorIds[0] ?? DOCTORS[0].id);
       setSelectedTimes([]);
     }
   };
@@ -238,6 +256,10 @@ export function BookingModal({
 
   const handleSelectDate = (nextDate: string) => {
     setDate(nextDate);
+    if (isWeekdayClosed(nextDate, businessSettings)) {
+      setSelectedTimes([]);
+      return;
+    }
     const bookedForNextDate = new Set(
       appointments
         .filter(
@@ -260,12 +282,16 @@ export function BookingModal({
         return prev.filter((t) => t !== slot);
       }
       return [...prev, slot].sort(
-        (a, b) => TIME_SLOTS.indexOf(a) - TIME_SLOTS.indexOf(b)
+        (a, b) => timeSlots.indexOf(a) - timeSlots.indexOf(b)
       );
     });
   };
 
   const handleProceedToStep3 = () => {
+    if (selectedDateClosed) {
+      setFormError('Энэ өдөр эмнэлэг амарна. Өөр ажлын өдөр сонгоно уу.');
+      return;
+    }
     const validTimes = selectedTimes.filter(
       (t) => !bookedTimesForDoctorDate.has(t)
     );
@@ -664,13 +690,14 @@ export function BookingModal({
                     setFormError('');
                   }}
                   getOpenCountForDay={(dStr) => {
+                    if (isWeekdayClosed(dStr, businessSettings)) return 0;
                     const booked = appointments.filter(
                       (a) =>
                         a.doctorId === doctorId &&
                         a.date === dStr &&
                         a.status !== 'Цуцлагдсан'
                     ).length;
-                    return Math.max(0, TIME_SLOTS.length - booked);
+                    return Math.max(0, timeSlots.length - booked);
                   }}
                 />
 
@@ -688,6 +715,8 @@ export function BookingModal({
                     selectedTimes={selectedTimes}
                     onToggleTime={handleToggleTime}
                     isSlotBooked={(slot) => bookedTimesForDoctorDate.has(slot)}
+                    timeSlots={timeSlots}
+                    isDayClosed={selectedDateClosed}
                   />
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">

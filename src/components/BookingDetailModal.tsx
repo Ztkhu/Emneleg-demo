@@ -1,7 +1,7 @@
 import { BellRing, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { DOCTORS, MEDICAL_SERVICES } from '../data/clinicData';
-import { Appointment, AppointmentStatus } from '../types';
+import { Appointment, AppointmentStatus, MedicalService } from '../types';
 import {
   formatMnt,
   formatMongolianDate,
@@ -12,6 +12,7 @@ import { StatusLabel } from './StatusLabel';
 
 interface BookingDetailModalProps {
   appointment: Appointment | null;
+  services?: MedicalService[];
   onClose: () => void;
   onUpdateStatus?: (appointmentId: string, status: AppointmentStatus) => void;
   onConfirmAndNotify?: (appointment: Appointment) => Promise<void> | void;
@@ -20,6 +21,7 @@ interface BookingDetailModalProps {
 
 export function BookingDetailModal({
   appointment,
+  services = MEDICAL_SERVICES,
   onClose,
   onUpdateStatus,
   onConfirmAndNotify,
@@ -29,7 +31,7 @@ export function BookingDetailModal({
     ? DOCTORS.find((d) => d.id === appointment.doctorId)
     : undefined;
   const service = appointment
-    ? MEDICAL_SERVICES.find((s) => s.id === appointment.serviceId)
+    ? services.find((s) => s.id === appointment.serviceId)
     : undefined;
 
   return (

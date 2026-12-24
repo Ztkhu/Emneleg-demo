@@ -13,10 +13,12 @@ import {
 } from './MotionPrimitives';
 
 interface ServicesSectionProps {
+  services?: MedicalService[];
   onSelectServiceForBooking: (service: MedicalService) => void;
 }
 
 export function ServicesSection({
+  services = MEDICAL_SERVICES,
   onSelectServiceForBooking,
 }: ServicesSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<
@@ -25,8 +27,8 @@ export function ServicesSection({
 
   const filteredServices =
     selectedCategory === 'Бүгд'
-      ? MEDICAL_SERVICES
-      : MEDICAL_SERVICES.filter((s) => s.category === selectedCategory);
+      ? services
+      : services.filter((s) => s.category === selectedCategory);
 
   return (
     <section id="services" className="py-4 sm:py-12">
@@ -81,7 +83,7 @@ export function ServicesSection({
                     : 'text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white hover:bg-white dark:hover:bg-[#1C2D27] hover:shadow-sm'
                 }`}
               >
-                Бүгд ({MEDICAL_SERVICES.length})
+                Бүгд ({services.length})
               </button>
             </StaggerWaveItem>
             {SERVICE_CATEGORIES.map((category) => {

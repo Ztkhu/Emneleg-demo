@@ -27,10 +27,20 @@ import {
   createInitialPromotions,
   DOCTORS,
   MEDICAL_SERVICES,
-  TIME_SLOTS,
 } from './data/clinicData';
 import { useAuth } from './hooks/useAuth';
 import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
+import {
+  deleteServiceFromSupabase,
+  fetchBusinessSettingsFromSupabase,
+  fetchCustomerNotesFromSupabase,
+  fetchServicesFromSupabase,
+  toggleServiceActiveInSupabase,
+  upsertBusinessSettingsToSupabase,
+  upsertCustomerNoteToSupabase,
+  upsertManyServicesToSupabase,
+  upsertServiceToSupabase,
+} from './lib/clinicAdminSync';
 import { supabase } from './lib/supabase';
 import {
   AnnouncementRow,
@@ -56,7 +66,9 @@ import {
   AppointmentStatus,
   AuthUser,
   BookingPrefill,
+  ClinicBusinessSettings,
   CustomerBookingNotification,
+  CustomerNoteRecord,
   Doctor,
   MedicalService,
   PatientPage,
@@ -64,6 +76,11 @@ import {
   Promotion,
   PromotionType,
 } from './types';
+import {
+  DEFAULT_BUSINESS_SETTINGS,
+  generateTimeSlotsFromSettings,
+  isWeekdayClosed,
+} from './utils/clinicSettingsUtils';
 import { getUpcomingDays } from './utils/dateUtils';
 import {
   BrowserNotificationState,
@@ -84,6 +101,9 @@ const SEEN_BOOKING_CONFIRMS_KEY = 'tany_emneleg_seen_booking_confirms_v1';
 const THEME_STORAGE_KEY = 'tany_emneleg_theme_v1';
 const PENDING_BOOKING_STORAGE_KEY = 'tany_emneleg_pending_booking_v1';
 const ADMIN_UNLOCK_STORAGE_KEY = 'tany_emneleg_admin_unlocked_v1';
+const EMNELEG_SERVICES_STORAGE_KEY = 'emneleg_services_v1';
+const EMNELEG_SETTINGS_STORAGE_KEY = 'emneleg_business_settings_v1';
+const EMNELEG_CUSTOMER_NOTES_STORAGE_KEY = 'emneleg_customer_notes_v1';
 
 function normalizePhone8(raw?: string | null): string {
   if (!raw) return '';
@@ -262,6 +282,71 @@ export default function App() {
   >(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isMapsQuotaExceeded, setIsMapsQuotaExceeded] = useState(false);
+
+  const [services, setServices] = useState<MedicalService[]>(() => {
+    try {
+      const saved = localStorage.getItem(EMNELEG_SERVICES_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as MedicalService[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return MEDICAL_SERVICES;
+  });
+
+  const [businessSettings, setBusinessSettings] =
+    useState<ClinicBusinessSettings>(() => {
+      try {
+        const saved = localStorage.getItem(EMNELEG_SETTINGS_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved) as ClinicBusinessSettings;
+          if (parsed && typeof parsed.openingTime === 'string') {
+            return { ...DEFAULT_BUSINESS_SETTINGS, ...parsed };
+          }
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      return DEFAULT_BUSINESS_SETTINGS;
+    });
+
+  const [customerNotes, setCustomerNotes] = useState<
+    Record<string, CustomerNoteRecord>
+  >(() => {
+    try {
+      const saved = localStorage.getItem(EMNELEG_CUSTOMER_NOTES_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Record<string, CustomerNoteRecord>;
+        if (parsed && typeof parsed === 'object') {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return {};
+  });
+
+  const [notesTableMissing, setNotesTableMissing] = useState(false);
+  const [servicesTableMissing, setServicesTableMissing] = useState(false);
+  const [settingsTableMissing, setSettingsTableMissing] = useState(false);
+  const servicesSeededInDbRef = useRef(false);
+  const servicesRef = useRef<MedicalService[]>(services);
+  servicesRef.current = services;
+
+  const activeServices = useMemo(() => {
+    const visible = services.filter((s) => s.isActive !== false);
+    return visible.length > 0 ? visible : services;
+  }, [services]);
+
+  const timeSlots = useMemo(
+    () => generateTimeSlotsFromSettings(businessSettings),
+    [businessSettings]
+  );
 
   const [myBookingCodes, setMyBookingCodes] = useState<string[]>(() => {
     try {
@@ -450,6 +535,80 @@ export default function App() {
   }, [readPromotionIds]);
 
   useEffect(() => {
+    try {
+      localStorage.setItem(
+        EMNELEG_SERVICES_STORAGE_KEY,
+        JSON.stringify(services)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [services]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        EMNELEG_SETTINGS_STORAGE_KEY,
+        JSON.stringify(businessSettings)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [businessSettings]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        EMNELEG_CUSTOMER_NOTES_STORAGE_KEY,
+        JSON.stringify(customerNotes)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [customerNotes]);
+
+  useEffect(() => {
+    let active = true;
+    const loadClinicAdminConfig = async () => {
+      const [notesRes, servicesRes, settingsRes] = await Promise.all([
+        fetchCustomerNotesFromSupabase(),
+        fetchServicesFromSupabase(),
+        fetchBusinessSettingsFromSupabase(),
+      ]);
+      if (!active) return;
+
+      if (notesRes.tableMissing) {
+        setNotesTableMissing(true);
+      } else if (!notesRes.error && notesRes.data) {
+        setNotesTableMissing(false);
+        setCustomerNotes((prev) => ({ ...prev, ...notesRes.data }));
+      }
+
+      if (servicesRes.tableMissing) {
+        setServicesTableMissing(true);
+      } else if (!servicesRes.error && servicesRes.data) {
+        setServicesTableMissing(false);
+        if (servicesRes.data.length > 0) {
+          servicesSeededInDbRef.current = true;
+          servicesRef.current = servicesRes.data;
+          setServices(servicesRes.data);
+        }
+      }
+
+      if (settingsRes.tableMissing) {
+        setSettingsTableMissing(true);
+      } else if (!settingsRes.error && settingsRes.data) {
+        setSettingsTableMissing(false);
+        setBusinessSettings(settingsRes.data);
+      }
+    };
+    void loadClinicAdminConfig();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     let isMounted = true;
 
     const surfaceSupabaseLoadError = (errMsg: string) => {
@@ -614,7 +773,7 @@ export default function App() {
     };
 
     const syncBookings = async (isInitialLoad: boolean) => {
-      const bookRes = await fetchBookingsFromSupabase();
+      const bookRes = await fetchBookingsFromSupabase(servicesRef.current);
 
       if (!isMounted) return;
 
@@ -832,7 +991,8 @@ export default function App() {
         (payload) => {
           if (payload.eventType === 'INSERT' && payload.new) {
             const incoming = mapBookingRowToAppointment(
-              payload.new as BookingRow
+              payload.new as BookingRow,
+              servicesRef.current
             );
             knownBookingStatusRef.current.set(incoming.code, incoming.status);
             if (knownBookingCodesRef.current.has(incoming.code)) {
@@ -864,7 +1024,8 @@ export default function App() {
             }
           } else if (payload.eventType === 'UPDATE' && payload.new) {
             const updated = mapBookingRowToAppointment(
-              payload.new as BookingRow
+              payload.new as BookingRow,
+              servicesRef.current
             );
             const prevStatus = knownBookingStatusRef.current.get(updated.code);
             knownBookingStatusRef.current.set(updated.code, updated.status);
@@ -1037,15 +1198,21 @@ export default function App() {
   }, [toastMessage]);
 
   const { todayOpenCount, todayBookedCount } = useMemo(() => {
-    const totalSlots = DOCTORS.length * TIME_SLOTS.length;
     const bookedToday = appointments.filter(
       (a) => a.date === todayDateStr && a.status !== 'Цуцлагдсан'
     ).length;
+    if (isWeekdayClosed(todayDateStr, businessSettings)) {
+      return {
+        todayOpenCount: 0,
+        todayBookedCount: bookedToday,
+      };
+    }
+    const totalSlots = DOCTORS.length * timeSlots.length;
     return {
       todayOpenCount: Math.max(0, totalSlots - bookedToday),
       todayBookedCount: bookedToday,
     };
-  }, [appointments, todayDateStr]);
+  }, [appointments, businessSettings, timeSlots.length, todayDateStr]);
 
   const activePromotions = useMemo(
     () => promotions.filter((p) => p.isActive),
@@ -1175,7 +1342,8 @@ export default function App() {
     });
     setAppointments((prev) => [...createdList, ...prev]);
 
-    void insertBookingsToSupabase(createdList).then(({ data, error }) => {
+    void insertBookingsToSupabase(createdList, servicesRef.current).then(
+      ({ data, error }) => {
       if (!error && data && data.length > 0) {
         const byCode = new Map(data.map((row) => [row.code, row]));
         setAppointments((prev) =>
@@ -1216,7 +1384,8 @@ export default function App() {
     if (!currentUser) {
       const doctorId = prefill.doctorId ?? DOCTORS[0].id;
       const matchingService =
-        MEDICAL_SERVICES.find((s) => s.doctorIds.includes(doctorId)) ??
+        activeServices.find((s) => s.doctorIds.includes(doctorId)) ??
+        activeServices[0] ??
         MEDICAL_SERVICES[0];
       const times =
         prefill.times && prefill.times.length > 0
@@ -1358,7 +1527,8 @@ export default function App() {
           const notifRes =
             await insertBookingConfirmationNotificationToSupabase(
               targetApt,
-              'cancelled'
+              'cancelled',
+              servicesRef.current
             );
           if (notifRes.error || !notifRes.data) {
             const errMsg = notifRes.error || 'Мэдэгдэл илгээхэд алдаа гарлаа.';
@@ -1416,7 +1586,11 @@ export default function App() {
       return;
     }
 
-    const notifRes = await insertBookingConfirmationNotificationToSupabase(apt);
+    const notifRes = await insertBookingConfirmationNotificationToSupabase(
+      apt,
+      'confirmed',
+      servicesRef.current
+    );
     if (notifRes.error || !notifRes.data) {
       const errMsg = notifRes.error || 'Мэдэгдэл илгээхэд алдаа гарлаа.';
       try {
@@ -1461,6 +1635,161 @@ export default function App() {
     setToastMessage(
       'Жишээ цагийн хуваарь болон захиалгын өгөгдөл сэргээгдлээ.'
     );
+  };
+
+  const handleSaveCustomerNote = async (
+    phoneKey: string,
+    note: string
+  ): Promise<boolean> => {
+    const trimmed = note.trim();
+    const record: CustomerNoteRecord = {
+      phoneKey,
+      note: trimmed,
+      updatedAt: new Date().toISOString(),
+    };
+    setCustomerNotes((prev) => ({ ...prev, [phoneKey]: record }));
+
+    const res = await upsertCustomerNoteToSupabase(phoneKey, trimmed);
+    if (res.tableMissing) {
+      setNotesTableMissing(true);
+      setToastMessage('Дотоод тэмдэглэл хадгалагдлаа (дотоод санд).');
+      return true;
+    }
+    if (res.error) {
+      setToastMessage(`Тэмдэглэл хадгалахад алдаа гарлаа: ${res.error}`);
+      return false;
+    }
+    setNotesTableMissing(false);
+    if (res.data) {
+      setCustomerNotes((prev) => ({ ...prev, [phoneKey]: res.data! }));
+    }
+    setToastMessage('Дотоод тэмдэглэл хадгалагдлаа.');
+    return true;
+  };
+
+  const handleSaveService = async (
+    service: MedicalService
+  ): Promise<boolean> => {
+    const current = servicesRef.current;
+    const existingIdx = current.findIndex((s) => s.id === service.id);
+    const nextList =
+      existingIdx >= 0
+        ? current.map((s) => (s.id === service.id ? service : s))
+        : [...current, service];
+    const sortOrder = existingIdx >= 0 ? existingIdx : nextList.length - 1;
+
+    servicesRef.current = nextList;
+    setServices(nextList);
+
+    const res = !servicesSeededInDbRef.current
+      ? await upsertManyServicesToSupabase(nextList)
+      : await upsertServiceToSupabase(service, sortOrder);
+
+    if (res.tableMissing) {
+      setServicesTableMissing(true);
+      setToastMessage('Үйлчилгээ хадгалагдлаа (дотоод санд).');
+      return true;
+    }
+    if (res.error) {
+      setToastMessage(`Үйлчилгээ хадгалахад алдаа гарлаа: ${res.error}`);
+      return false;
+    }
+    servicesSeededInDbRef.current = true;
+    setServicesTableMissing(false);
+    setToastMessage(
+      existingIdx >= 0
+        ? 'Үйлчилгээний мэдээлэл шинэчлэгдлээ.'
+        : 'Шинэ үйлчилгээ амжилттай нэмэгдлээ.'
+    );
+    return true;
+  };
+
+  const handleToggleServiceActive = async (
+    serviceId: string,
+    nextActive: boolean
+  ): Promise<boolean> => {
+    const current = servicesRef.current;
+    const nextList = current.map((s) =>
+      s.id === serviceId ? { ...s, isActive: nextActive } : s
+    );
+
+    servicesRef.current = nextList;
+    setServices(nextList);
+
+    const res = !servicesSeededInDbRef.current
+      ? await upsertManyServicesToSupabase(nextList)
+      : await toggleServiceActiveInSupabase(serviceId, nextActive);
+
+    if (res.tableMissing) {
+      setServicesTableMissing(true);
+      setToastMessage(
+        nextActive
+          ? 'Үйлчилгээ идэвхтэй боллоо (дотоод санд).'
+          : 'Үйлчилгээ түр нуугдлаа (дотоод санд).'
+      );
+      return true;
+    }
+    if (res.error) {
+      setToastMessage(`Төлөв өөрчлөхөд алдаа гарлаа: ${res.error}`);
+      return false;
+    }
+    servicesSeededInDbRef.current = true;
+    setServicesTableMissing(false);
+    setToastMessage(
+      nextActive ? 'Үйлчилгээ идэвхтэй боллоо.' : 'Үйлчилгээ түр нуугдлаа.'
+    );
+    return true;
+  };
+
+  const handleDeleteService = async (serviceId: string): Promise<boolean> => {
+    const current = servicesRef.current;
+    if (current.length <= 1) {
+      setToastMessage('Хамгийн багадаа 1 үйлчилгээ байх ёстой.');
+      return false;
+    }
+    const nextList = current.filter((s) => s.id !== serviceId);
+    servicesRef.current = nextList;
+    setServices(nextList);
+
+    const res = !servicesSeededInDbRef.current
+      ? await upsertManyServicesToSupabase(nextList)
+      : await deleteServiceFromSupabase(serviceId);
+
+    if (res.tableMissing) {
+      setServicesTableMissing(true);
+      setToastMessage('Үйлчилгээ устгагдлаа (дотоод санд).');
+      return true;
+    }
+    if (res.error) {
+      setToastMessage(`Үйлчилгээ устгахад алдаа гарлаа: ${res.error}`);
+      return false;
+    }
+    servicesSeededInDbRef.current = true;
+    setServicesTableMissing(false);
+    setToastMessage('Үйлчилгээ устгагдлаа.');
+    return true;
+  };
+
+  const handleSaveBusinessSettings = async (
+    settings: ClinicBusinessSettings
+  ): Promise<boolean> => {
+    setBusinessSettings(settings);
+    const res = await upsertBusinessSettingsToSupabase(settings);
+    if (res.tableMissing) {
+      setSettingsTableMissing(true);
+      setToastMessage('Ажлын цагийн хуваарь хадгалагдлаа (дотоод санд).');
+      return true;
+    }
+    if (res.error) {
+      setToastMessage(`Тохиргоо хадгалахад алдаа гарлаа: ${res.error}`);
+      return false;
+    }
+    setSettingsTableMissing(false);
+    if (res.data) {
+      setBusinessSettings(res.data);
+    }
+    setToastMessage('Ажлын цагийн хуваарь амжилттай шинэчлэгдлээ.');
+    return true;
   };
 
   const handleRequestPushPermission = async () => {
@@ -1639,7 +1968,7 @@ export default function App() {
 
       <div
         className={`relative z-10 min-h-screen flex flex-col ${
-          isAdminRoute ? 'pb-8' : 'pb-20 md:pb-0'
+          isAdminRoute ? 'pb-24 lg:pb-8' : 'pb-20 md:pb-0'
         }`}
       >
         {isMapsQuotaExceeded && (
@@ -1706,7 +2035,7 @@ export default function App() {
             <>
               {/* Dedicated Staff Header Bar */}
               <header className="sticky top-0 z-40 bg-white/92 dark:bg-[#111C18]/94 backdrop-blur-md shadow-sm shadow-slate-900/5 dark:shadow-black/30 transition-colors">
-                <div className="max-w-[1200px] mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+                <div className="max-w-[1260px] mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white inline-flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(15,157,118,0.35)]"
@@ -1725,12 +2054,13 @@ export default function App() {
                         />
                       </svg>
                     </span>
-                    <div className="min-w-0">
-                      <p className="text-sm sm:text-base font-bold text-[#1E293B] dark:text-slate-100 truncate">
-                        Таны эмнэлэг · Хүлээн авах самбар
+                    <div className="min-w-0 leading-tight">
+                      <p className="text-sm sm:text-base font-bold text-[#1E293B] dark:text-slate-100 whitespace-nowrap">
+                        Таны эмнэлэг
                       </p>
-                      <p className="hidden sm:block text-[11px] font-medium text-[#0B7D5D] dark:text-emerald-400">
-                        Ажилтны дотоод удирдлагын горим
+                      <p className="text-[11px] font-medium text-[#0B7D5D] dark:text-emerald-400 whitespace-nowrap">
+                        <span className="sm:hidden">Удирдлага</span>
+                        <span className="hidden sm:inline">Хүлээн авах самбар</span>
                       </p>
                     </div>
                   </div>
@@ -1766,6 +2096,13 @@ export default function App() {
                     todayDateStr={todayDateStr}
                     tomorrowDateStr={tomorrowDateStr}
                     appointments={appointments}
+                    services={services}
+                    timeSlots={timeSlots}
+                    businessSettings={businessSettings}
+                    customerNotes={customerNotes}
+                    notesTableMissing={notesTableMissing}
+                    servicesTableMissing={servicesTableMissing}
+                    settingsTableMissing={settingsTableMissing}
                     promotions={promotions}
                     permissionState={notificationPermission}
                     onRequestPermission={() => {
@@ -1784,6 +2121,12 @@ export default function App() {
                     }
                     onInspectAppointment={(apt) => setInspectedAppointment(apt)}
                     onResetDemoData={handleResetDemoData}
+                    onSaveCustomerNote={handleSaveCustomerNote}
+                    onSaveService={handleSaveService}
+                    onToggleServiceActive={handleToggleServiceActive}
+                    onDeleteService={handleDeleteService}
+                    onSaveBusinessSettings={handleSaveBusinessSettings}
+                    onShowToast={(msg) => setToastMessage(msg)}
                   />
                 </motion.div>
               </main>
@@ -1855,6 +2198,7 @@ export default function App() {
 
                 {activePage === 'services' && (
                   <ServicesSection
+                    services={activeServices}
                     onSelectServiceForBooking={handleSelectServiceForBooking}
                   />
                 )}
@@ -1863,6 +2207,7 @@ export default function App() {
                   <DoctorsSection
                     todayDateStr={todayDateStr}
                     appointments={appointments}
+                    timeSlots={timeSlots}
                     onBookWithDoctor={handleBookWithDoctor}
                   />
                 )}
@@ -1875,6 +2220,8 @@ export default function App() {
                     selectedDoctorFilter={selectedDoctorFilter}
                     onSelectDoctorFilter={setSelectedDoctorFilter}
                     appointments={appointments}
+                    timeSlots={timeSlots}
+                    businessSettings={businessSettings}
                     highlightedBookingCode={highlightedBookingCode}
                     onBookSlot={handleScheduleBookSlot}
                     onInspectAppointment={(apt) => setInspectedAppointment(apt)}
@@ -1884,6 +2231,7 @@ export default function App() {
                 {activePage === 'bookings' && (
                   <MyBookingsSection
                     appointments={appointments}
+                    services={services}
                     highlightedBookingCode={highlightedBookingCode}
                     currentUser={currentUser}
                     permissionState={notificationPermission}
@@ -1948,6 +2296,9 @@ export default function App() {
           prefill={bookingPrefill}
           days={days}
           appointments={appointments}
+          services={activeServices}
+          timeSlots={timeSlots}
+          businessSettings={businessSettings}
           currentUser={currentUser}
           onRequireAuthForBooking={handleRequireAuthForBooking}
           onConfirmBooking={handleConfirmBooking}
@@ -1965,6 +2316,7 @@ export default function App() {
               setPendingBookingDraft(null);
             }}
             pendingDraft={pendingBookingDraft}
+            services={activeServices}
             onPhoneAuth={authenticateWithPhone}
             onGmailAuth={authenticateWithGmail}
             onAuthSuccess={handleAuthSuccess}
@@ -1981,6 +2333,7 @@ export default function App() {
                 ) ?? inspectedAppointment)
               : null
           }
+          services={services}
           onClose={() => setInspectedAppointment(null)}
           allowAdminActions={isAdminRoute && isAdminUnlocked}
           onUpdateStatus={

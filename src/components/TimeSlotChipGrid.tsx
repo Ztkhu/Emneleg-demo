@@ -8,6 +8,8 @@ interface TimeSlotChipGridProps {
   selectedTimes: string[];
   onToggleTime: (slot: string) => void;
   isSlotBooked: (slot: string) => boolean;
+  timeSlots?: string[];
+  isDayClosed?: boolean;
 }
 
 const PERIOD_TABS: Array<{ id: TimeOfDayFilter; label: string }> = [
@@ -26,18 +28,33 @@ export function TimeSlotChipGrid({
   selectedTimes,
   onToggleTime,
   isSlotBooked,
+  timeSlots = TIME_SLOTS,
+  isDayClosed = false,
 }: TimeSlotChipGridProps) {
   const [periodFilter, setPeriodFilter] = useState<TimeOfDayFilter>('all');
 
   const visibleSlots = useMemo(() => {
-    if (periodFilter === 'all') return TIME_SLOTS;
-    return TIME_SLOTS.filter((slot) => {
+    if (periodFilter === 'all') return timeSlots;
+    return timeSlots.filter((slot) => {
       const hour = getSlotHour(slot);
       if (periodFilter === 'morning') return hour < 12;
       if (periodFilter === 'afternoon') return hour >= 12 && hour < 16;
       return hour >= 16;
     });
-  }, [periodFilter]);
+  }, [periodFilter, timeSlots]);
+
+  if (isDayClosed) {
+    return (
+      <div className="rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/75 dark:bg-rose-950/30 p-5 text-center">
+        <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">
+          Энэ өдөр эмнэлэг амарна
+        </p>
+        <p className="text-xs text-rose-600/80 dark:text-rose-300/80 mt-1">
+          Өөр ажлын өдөр сонгож цаг захиална уу.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">

@@ -2,7 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { CalendarCheck2, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { DOCTORS, TIME_SLOTS } from '../data/clinicData';
-import { Appointment, BookingPrefill } from '../types';
+import { Appointment, BookingPrefill, ClinicBusinessSettings } from '../types';
+import {
+  DEFAULT_BUSINESS_SETTINGS,
+  formatHoursRange,
+  isWeekdayClosed,
+} from '../utils/clinicSettingsUtils';
 import {
   DayOption,
   formatCompactSelectedDate,
@@ -25,6 +30,8 @@ interface ScheduleSectionProps {
   selectedDoctorFilter: string;
   onSelectDoctorFilter: (doctorId: string) => void;
   appointments: Appointment[];
+  timeSlots?: string[];
+  businessSettings?: ClinicBusinessSettings;
   highlightedBookingCode: string | null;
   onBookSlot: (prefill: BookingPrefill) => void;
   onInspectAppointment: (appointment: Appointment) => void;
@@ -36,6 +43,8 @@ export function ScheduleSection({
   selectedDoctorFilter,
   onSelectDoctorFilter,
   appointments,
+  timeSlots = TIME_SLOTS,
+  businessSettings = DEFAULT_BUSINESS_SETTINGS,
   highlightedBookingCode,
   onBookSlot,
   onInspectAppointment,
@@ -63,7 +72,10 @@ export function ScheduleSection({
     return map;
   }, [appointments, selectedDate]);
 
+  const selectedDayClosed = isWeekdayClosed(selectedDate, businessSettings);
+
   const isSlotBooked = (slot: string): boolean => {
+    if (selectedDayClosed) return true;
     return visibleDoctors.every((doc) =>
       activeAppointmentsBySlot.has(`${doc.id}_${slot}`)
     );
@@ -72,13 +84,16 @@ export function ScheduleSection({
   useEffect(() => {
     setSelectedTimes((prev) => prev.filter((t) => !isSlotBooked(t)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedDate, selectedDoctorFilter, appointments]);
+  }, [selectedDate, selectedDoctorFilter, appointments, selectedDayClosed, timeSlots]);
 
   const { openSlotCount, bookedSlotCount } = useMemo(() => {
-    const total = visibleDoctors.length * TIME_SLOTS.length;
+    if (selectedDayClosed) {
+      return { openSlotCount: 0, bookedSlotCount: 0 };
+    }
+    const total = visibleDoctors.length * timeSlots.length;
     let booked = 0;
     for (const doc of visibleDoctors) {
-      for (const slot of TIME_SLOTS) {
+      for (const slot of timeSlots) {
         if (activeAppointmentsBySlot.has(`${doc.id}_${slot}`)) {
           booked += 1;
         }
@@ -88,10 +103,11 @@ export function ScheduleSection({
       openSlotCount: Math.max(0, total - booked),
       bookedSlotCount: booked,
     };
-  }, [visibleDoctors, activeAppointmentsBySlot]);
+  }, [visibleDoctors, activeAppointmentsBySlot, selectedDayClosed, timeSlots]);
 
   const getOpenCountForDay = (dateStr: string): number => {
-    const totalSlots = visibleDoctors.length * TIME_SLOTS.length;
+    if (isWeekdayClosed(dateStr, businessSettings)) return 0;
+    const totalSlots = visibleDoctors.length * timeSlots.length;
     const doctorIds = new Set(visibleDoctors.map((d) => d.id));
     const bookedCount = appointments.filter(
       (a) =>
@@ -116,7 +132,7 @@ export function ScheduleSection({
         return prev.filter((t) => t !== slot);
       }
       return [...prev, slot].sort(
-        (a, b) => TIME_SLOTS.indexOf(a) - TIME_SLOTS.indexOf(b)
+        (a, b) => timeSlots.indexOf(a) - timeSlots.indexOf(b)
       );
     });
   };
@@ -275,7 +291,11 @@ export function ScheduleSection({
                     ? `${activeDoctor.name} · ${activeDoctor.room}`
                     : 'Өдөр сонгох'}
                 </span>
-                <span>{activeDoctor ? activeDoctor.specialty : '09:00–17:00'}</span>
+                <span>
+                  {activeDoctor
+                    ? activeDoctor.specialty
+                    : formatHoursRange(businessSettings)}
+                </span>
               </div>
 
               <CompactCalendarDatePicker
@@ -323,6 +343,8 @@ export function ScheduleSection({
                 selectedTimes={selectedTimes}
                 onToggleTime={handleToggleTime}
                 isSlotBooked={isSlotBooked}
+                timeSlots={timeSlots}
+                isDayClosed={selectedDayClosed}
               />
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

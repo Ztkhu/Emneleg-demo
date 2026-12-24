@@ -94,11 +94,10 @@ export function PromotionsAdminPanel({
 
   return (
     <GlideIn
-      trigger="scroll"
-      delay={0.12}
-      duration={1.1}
-      yOffset={28}
-      scaleFrom={0.98}
+      trigger="mount"
+      duration={0.9}
+      yOffset={22}
+      scaleFrom={0.985}
     >
       <div
         id="admin-promotions-section"

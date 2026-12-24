@@ -20,7 +20,7 @@ import {
   isValidMongolianPhone,
   normalizeMongolianPhone,
 } from '../hooks/useAuth';
-import { AuthUser, PendingBookingDraft } from '../types';
+import { AuthUser, MedicalService, PendingBookingDraft } from '../types';
 import {
   formatCompactSelectedDate,
   formatPhoneDisplay,
@@ -30,6 +30,7 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   pendingDraft: PendingBookingDraft | null;
+  services?: MedicalService[];
   onPhoneAuth: (input: { phone: string; name?: string }) => AuthUser;
   onGmailAuth: (input: {
     email: string;
@@ -76,6 +77,7 @@ export function AuthModal({
   isOpen,
   onClose,
   pendingDraft,
+  services = MEDICAL_SERVICES,
   onPhoneAuth,
   onGmailAuth,
   onAuthSuccess,
@@ -109,7 +111,7 @@ export function AuthModal({
   }, [isOpen, pendingDraft]);
 
   const pendingService = pendingDraft
-    ? MEDICAL_SERVICES.find((s) => s.id === pendingDraft.serviceId)
+    ? services.find((s) => s.id === pendingDraft.serviceId)
     : null;
 
   const normalizedPhone = normalizeMongolianPhone(phoneInput);
