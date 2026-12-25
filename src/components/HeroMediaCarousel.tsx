@@ -27,9 +27,6 @@ function CardMotionSlide({
   active: boolean;
   tilt: { x: number; y: number };
 }) {
-  const glareX = 50 + tilt.y * 3.5;
-  const glareY = 50 - tilt.x * 3.5;
-
   return (
     <div className="relative w-full h-full flex flex-col items-center justify-center px-5 pt-16 pb-16 sm:pb-18 overflow-hidden bg-[var(--bg-page)]">
       {/* Adaptive Studio Backdrop — Light: airy porcelain/sage, Dark: obsidian/emerald */}
@@ -73,15 +70,6 @@ function CardMotionSlide({
               transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
-            {/* Dynamic light refraction tracking tilt */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 pointer-events-none opacity-80 dark:opacity-100"
-              style={{
-                background: `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255, 255, 255, 0.65) 0%, rgba(15, 118, 110, 0.08) 38%, transparent 66%)`,
-              }}
-            />
-
             {/* Diagonal metallic sheen sweep */}
             <div
               aria-hidden="true"
