@@ -305,7 +305,11 @@ export default function App() {
         if (saved) {
           const parsed = JSON.parse(saved) as ClinicBusinessSettings;
           if (parsed && typeof parsed.openingTime === 'string') {
-            return { ...DEFAULT_BUSINESS_SETTINGS, ...parsed };
+            const merged = { ...DEFAULT_BUSINESS_SETTINGS, ...parsed };
+            if (merged.lunchStart === '12:00' && merged.lunchEnd === '13:30') {
+              merged.lunchEnd = '14:00';
+            }
+            return merged;
           }
         }
       } catch {
@@ -1951,20 +1955,22 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen flex flex-col overflow-x-hidden text-[#1E293B] dark:text-slate-100 transition-colors">
-      {/* Full-Bleed Clinic Background Photo + Subtle Readability Veil */}
-      <div
-        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#E9F1ED] dark:bg-[#0B1310]"
-        aria-hidden="true"
-      >
-        <img
-          src={CLINIC_BACKDROP_IMAGE}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center scale-[1.01]"
-        />
-        <div className="absolute inset-0 bg-[#F2F7F4]/68 dark:bg-[#09120F]/82 backdrop-blur-[2px] transition-colors" />
-      </div>
+      <div className="relative min-h-screen flex flex-col overflow-x-clip rounded-none bg-[var(--bg-page)] text-[var(--text-primary)] transition-colors">
+      {/* Full-Bleed Clinic Background Photo + Subtle Readability Veil (non-home pages) */}
+      {!(!isAdminRoute && activePage === 'home') && (
+        <div
+          className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[var(--bg-page)]"
+          aria-hidden="true"
+        >
+          <img
+            src={CLINIC_BACKDROP_IMAGE}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover object-center scale-[1.01]"
+          />
+          <div className="absolute inset-0 bg-[#F6F8F7]/78 dark:bg-[#090C10]/84 backdrop-blur-[2px] transition-colors" />
+        </div>
+      )}
 
       <div
         className={`relative z-10 min-h-screen flex flex-col ${
@@ -2140,6 +2146,7 @@ export default function App() {
               isInstalled={isInstalled}
               currentUser={currentUser}
               unreadNotificationCount={unreadNotificationCount}
+              transparentOverHero={activePage === 'home'}
               onToggleDark={() => setIsDark((prev) => !prev)}
               onSelectPage={handleSelectPage}
               onOpenBooking={() =>
@@ -2160,9 +2167,9 @@ export default function App() {
               onSignOut={handleSignOut}
             />
 
-            <main className="flex-1">
+            <main className={`flex-1 ${activePage === 'home' ? '' : 'pt-14 sm:pt-16'}`}>
               {featuredPromo &&
-                (activePage === 'home' || activePage === 'schedule') &&
+                activePage === 'schedule' &&
                 dismissedBannerPromoId !== featuredPromo.id && (
                   <PromoBanner
                     promotion={featuredPromo}
@@ -2185,6 +2192,18 @@ export default function App() {
                     todayDateStr={todayDateStr}
                     appointments={appointments}
                     timeSlots={timeSlots}
+                    promoBannerSlot={
+                      featuredPromo &&
+                      dismissedBannerPromoId !== featuredPromo.id ? (
+                        <PromoBanner
+                          promotion={featuredPromo}
+                          onUsePromotion={handleUsePromotion}
+                          onDismiss={() =>
+                            setDismissedBannerPromoId(featuredPromo.id)
+                          }
+                        />
+                      ) : undefined
+                    }
                     onStartBooking={() =>
                       handleOpenBooking({
                         date: selectedScheduleDate,

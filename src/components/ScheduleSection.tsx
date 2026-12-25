@@ -340,17 +340,12 @@ export function ScheduleSection({
                 isDayClosed={selectedDayClosed}
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-slate-500 dark:text-slate-400 tabular-nums">
-                  {selectedTimes.length > 0 ? (
-                    `Сонгосон (${selectedTimes.length}): ${selectedTimes.join(', ')}`
-                  ) : (
-                    <span className="hidden sm:inline">
-                      Олон сул цагийг зэрэг сонгох боломжтой
-                    </span>
-                  )}
-                </span>
-                {selectedTimes.length > 0 && (
+              {selectedTimes.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-slate-500 dark:text-slate-400 tabular-nums">
+                    Сонгосон ({selectedTimes.length}):{' '}
+                    {selectedTimes.join(', ')}
+                  </span>
                   <button
                     type="button"
                     onClick={() => setSelectedTimes([])}
@@ -358,8 +353,8 @@ export function ScheduleSection({
                   >
                     Цэвэрлэх
                   </button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
 

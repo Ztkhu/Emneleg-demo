@@ -342,7 +342,10 @@ function mapSettingsRow(row: BusinessSettingsRow): ClinicBusinessSettings {
     openingTime: row.opening_time || DEFAULT_BUSINESS_SETTINGS.openingTime,
     closingTime: row.closing_time || DEFAULT_BUSINESS_SETTINGS.closingTime,
     lunchStart: row.lunch_start ?? DEFAULT_BUSINESS_SETTINGS.lunchStart,
-    lunchEnd: row.lunch_end ?? DEFAULT_BUSINESS_SETTINGS.lunchEnd,
+    lunchEnd:
+      row.lunch_start === '12:00' && row.lunch_end === '13:30'
+        ? '14:00'
+        : (row.lunch_end ?? DEFAULT_BUSINESS_SETTINGS.lunchEnd),
     closedWeekdays: Array.isArray(row.closed_weekdays)
       ? row.closed_weekdays.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6)
       : [],

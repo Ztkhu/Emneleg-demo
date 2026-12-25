@@ -719,22 +719,21 @@ export function BookingModal({
                     isDayClosed={selectedDateClosed}
                   />
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
-                    <span className="text-slate-500 dark:text-slate-400 tabular-nums">
-                      {selectedTimes.length > 0
-                        ? `Сонгосон (${selectedTimes.length} цаг): ${selectedTimes.join(', ')}`
-                        : '1 болон түүнээс дээш сул цагийг зэрэг сонгох боломжтой'}
-                    </span>
-                    {selectedTimes.length > 0 && (
+                  {selectedTimes.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
+                      <span className="text-slate-500 dark:text-slate-400 tabular-nums">
+                        Сонгосон ({selectedTimes.length} цаг):{' '}
+                        {selectedTimes.join(', ')}
+                      </span>
                       <button
                         type="button"
                         onClick={() => setSelectedTimes([])}
-                        className="font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                        className="font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                       >
                         Цэвэрлэх
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </motion.div>

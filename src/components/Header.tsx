@@ -25,6 +25,7 @@ interface HeaderProps {
   isInstalled: boolean;
   currentUser: AuthUser | null;
   unreadNotificationCount: number;
+  transparentOverHero?: boolean;
   onToggleDark: () => void;
   onSelectPage: (page: PatientPage) => void;
   onOpenBooking: () => void;
@@ -40,6 +41,7 @@ export function Header({
   isInstalled,
   currentUser,
   unreadNotificationCount,
+  transparentOverHero = false,
   onToggleDark,
   onSelectPage,
   onOpenBooking,
@@ -50,7 +52,17 @@ export function Header({
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const userMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!userMenuOpen) return;
@@ -99,8 +111,20 @@ export function Header({
     onSelectPage(page);
   };
 
+  const isHeroOverlay = transparentOverHero && !mobileMenuOpen;
+  const headerPositionClass = transparentOverHero
+    ? 'fixed top-0 inset-x-0 z-30'
+    : 'fixed top-0 inset-x-0 z-40';
+  const headerSurfaceClass = isHeroOverlay
+    ? isScrolled
+      ? 'bg-[#F6F8F7]/84 dark:bg-[#090C10]/85 backdrop-blur-xl border-b border-slate-900/10 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.35)]'
+      : 'bg-gradient-to-b from-[#F6F8F7]/82 via-[#F6F8F7]/30 to-transparent dark:from-black/60 dark:via-black/20 dark:to-transparent border-b border-transparent'
+    : 'bg-[#F6F8F7]/88 dark:bg-[#090C10]/88 backdrop-blur-xl border-b border-slate-900/10 dark:border-white/10 shadow-[0_4px_18px_-12px_rgba(15,23,42,0.08)] dark:shadow-black/30';
+
   return (
-    <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#111C18]/92 backdrop-blur-md shadow-sm shadow-slate-900/5 dark:shadow-black/30 transition-colors">
+    <header
+      className={`${headerPositionClass} ${headerSurfaceClass} transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]`}
+    >
       <div className="max-w-[1200px] mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
@@ -109,10 +133,10 @@ export function Header({
             e.preventDefault();
             handleMobileNav('home');
           }}
-          className="inline-flex items-center gap-1.5 sm:gap-2.5 text-sm sm:text-lg font-bold tracking-tight text-[#1E293B] dark:text-slate-100 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D76] rounded-lg"
+          className="inline-flex items-center gap-1.5 sm:gap-2.5 text-sm sm:text-lg font-bold tracking-tight whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] dark:focus-visible:ring-emerald-400 rounded-lg text-[var(--text-primary)] transition-colors"
         >
           <span
-            className="w-7 h-7 rounded-lg bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0F9D76] dark:text-emerald-400 inline-flex items-center justify-center shrink-0 shadow-xs"
+            className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 transition-colors bg-[#0F766E]/10 dark:bg-emerald-400/18 border border-[#0F766E]/18 dark:border-emerald-300/30 text-[#0F766E] dark:text-emerald-300 backdrop-blur-md"
             aria-hidden="true"
           >
             <svg
@@ -134,7 +158,7 @@ export function Header({
         {/* Zone 2: Desktop Single-line Text Navigation Links */}
         <nav
           aria-label="Үндсэн цэс"
-          className="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium text-slate-600 dark:text-slate-300"
+          className="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium text-[var(--text-secondary)] transition-colors"
         >
           {navItems.map((item) => {
             const isActive = activePage === item.id;
@@ -146,8 +170,8 @@ export function Header({
                 onClick={() => onSelectPage(item.id)}
                 className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer py-1 ${
                   isActive
-                    ? 'text-[#0F9D76] dark:text-emerald-400 font-semibold underline underline-offset-8 decoration-2'
-                    : 'hover:text-[#0F9D76] dark:hover:text-emerald-400 hover:underline underline-offset-8'
+                    ? 'text-[#0F766E] dark:text-emerald-300 font-semibold underline underline-offset-8 decoration-2'
+                    : 'hover:text-[#0F172A] dark:hover:text-white hover:underline underline-offset-8'
                 }`}
               >
                 {item.label}
@@ -162,7 +186,7 @@ export function Header({
             <button
               type="button"
               onClick={onOpenInstallModal}
-              className="hidden sm:inline-flex lg:hidden xl:inline-flex items-center justify-center gap-1.5 h-10 px-3 text-xs font-semibold rounded-xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0B7D5D] dark:text-emerald-300 hover:bg-[#D2F2E5] dark:hover:bg-[#0F9D76]/30 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex lg:hidden xl:inline-flex items-center justify-center gap-1.5 h-10 px-3 text-xs font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer bg-white/85 dark:bg-white/10 hover:bg-[#0F766E]/10 dark:hover:bg-white/16 text-[#0F766E] dark:text-white ring-1 ring-slate-900/10 dark:ring-white/20 backdrop-blur-md"
             >
               <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Апп суулгах</span>
@@ -178,11 +202,11 @@ export function Header({
                 ? `Мэдэгдэл (${unreadNotificationCount} шинэ)`
                 : 'Мэдэгдэл ба урамшуулал'
             }
-            className="relative inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#1E293B] dark:text-slate-100 hover:bg-[#E6F7F1] dark:hover:bg-[#1E312B] hover:text-[#0B7D5D] dark:hover:text-emerald-300 shadow-sm shadow-slate-900/8 dark:shadow-black/30 ring-1 ring-slate-900/6 dark:ring-white/10 transition-all shrink-0 cursor-pointer"
+            className="relative inline-flex items-center justify-center w-10 h-10 rounded-xl transition-all shrink-0 cursor-pointer bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/16 text-[#0F172A] dark:text-white ring-1 ring-slate-900/10 dark:ring-white/20 backdrop-blur-md"
           >
             <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
             {unreadNotificationCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none inline-flex items-center justify-center shadow-sm ring-2 ring-white dark:ring-[#111C18] tabular-nums">
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none inline-flex items-center justify-center shadow-sm ring-2 ring-[#F6F8F7] dark:ring-[#090C10] tabular-nums">
                 {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
               </span>
             )}
@@ -279,7 +303,7 @@ export function Header({
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Цэс хаах' : 'Цэс нээх'}
-            className="lg:hidden inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-3 text-xs font-semibold rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#1E293B] dark:text-slate-100 shadow-sm shadow-slate-900/8 dark:shadow-black/30 ring-1 ring-slate-900/6 dark:ring-white/10 cursor-pointer shrink-0"
+            className="lg:hidden inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-3 text-xs font-semibold rounded-xl cursor-pointer shrink-0 transition-all bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/16 text-[#0F172A] dark:text-white ring-1 ring-slate-900/10 dark:ring-white/20 backdrop-blur-md"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />

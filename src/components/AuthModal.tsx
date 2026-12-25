@@ -4,7 +4,6 @@ import {
   CalendarCheck2,
   CheckCircle2,
   KeyRound,
-  Mail,
   Phone,
   ShieldCheck,
   UserPlus,
@@ -68,6 +67,40 @@ function GoogleLogoIcon() {
       <path
         d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
         fill="#EA4335"
+      />
+    </svg>
+  );
+}
+
+function GmailLogoIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        d="M3.5 19.25H6.5V11.2L2 7.82v9.93c0 .83.67 1.5 1.5 1.5z"
+        fill="#4285F4"
+      />
+      <path
+        d="M17.5 19.25h3c.83 0 1.5-.67 1.5-1.5V7.82l-4.5 3.38v8.05z"
+        fill="#34A853"
+      />
+      <path
+        d="M17.5 5.45v5.75L22 7.82V6.35c0-1.85-2.12-2.9-3.6-1.8l-.9.9z"
+        fill="#FBBC04"
+      />
+      <path
+        d="M6.5 11.2V5.45l5.5 4.13 5.5-4.13v5.75L12 15.32 6.5 11.2z"
+        fill="#EA4335"
+      />
+      <path
+        d="M2 6.35v1.47l4.5 3.38V5.45l-.9-.9C4.12 3.45 2 4.5 2 6.35z"
+        fill="#C5221F"
       />
     </svg>
   );
@@ -346,12 +379,12 @@ export function AuthModal({
               }}
               className={`min-h-[42px] sm:min-h-[46px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 method === 'gmail'
-                  ? 'border-[#0F9D76] bg-[#E6F7F1]/75 dark:bg-emerald-950/45 text-[#0B7D5D] dark:text-emerald-300 shadow-xs'
+                  ? 'border-[#0F9D76] bg-[#E6F7F1]/75 dark:bg-emerald-950/45 text-[#1E293B] dark:text-white shadow-xs'
                   : 'border-slate-200 dark:border-[#263B34] bg-white dark:bg-[#172520] text-slate-600 dark:text-slate-300 hover:border-[#0F9D76]/50'
               }`}
             >
-              <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Gmail (Google)</span>
+              <GmailLogoIcon />
+              <span>Gmail</span>
             </button>
           </div>
 
@@ -509,7 +542,7 @@ export function AuthModal({
                     className="w-full min-h-[44px] sm:min-h-[52px] px-4 py-2.5 sm:py-3 rounded-xl bg-white dark:bg-[#172520] hover:bg-slate-50 dark:hover:bg-[#1C2E28] border border-slate-200 dark:border-[#2A4038] shadow-sm flex items-center justify-center gap-2.5 sm:gap-3 text-xs sm:text-sm font-bold text-[#1E293B] dark:text-white transition-all cursor-pointer"
                   >
                     <GoogleLogoIcon />
-                    <span>Gmail-ээр нэвтрэх (Google)</span>
+                    <span>Google-ээр үргэлжлүүлэх</span>
                   </button>
 
                   <div className="space-y-2">

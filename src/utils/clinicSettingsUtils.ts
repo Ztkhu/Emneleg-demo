@@ -11,7 +11,7 @@ export const DEFAULT_BUSINESS_SETTINGS: ClinicBusinessSettings = {
   openingTime: '09:00',
   closingTime: '17:00',
   lunchStart: '12:00',
-  lunchEnd: '13:30',
+  lunchEnd: '14:00',
   closedWeekdays: [],
   slotIntervalMin: 30,
 };

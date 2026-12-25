@@ -7,24 +7,97 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  /* Swiss Luxury Clinic — Light Mode Tokens */
+  --bg-page: #F6F8F7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #EEF2F0;
+  --bg-header-scrolled: rgba(246, 248, 247, 0.84);
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-accent: rgba(15, 118, 110, 0.24);
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent: #0F766E;
+  --accent-strong: #059669;
+  --accent-soft: rgba(15, 118, 110, 0.09);
+  --shadow-card: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+  --shadow-menu: 0 6px 20px -8px rgba(15, 23, 42, 0.09);
+  --hero-top-scrim: linear-gradient(
+    to bottom,
+    rgba(246, 248, 247, 0.82) 0%,
+    rgba(246, 248, 247, 0.34) 55%,
+    transparent 100%
+  );
+  --hero-bottom-scrim: linear-gradient(
+    to top,
+    var(--bg-page) 0%,
+    rgba(246, 248, 247, 0.78) 40%,
+    transparent 100%
+  );
+}
+
+.dark {
+  /* Obsidian / Emerald Studio — Dark Mode Tokens */
+  --bg-page: #090C10;
+  --bg-surface: #11191D;
+  --bg-surface-muted: #162126;
+  --bg-header-scrolled: rgba(9, 12, 16, 0.85);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-accent: rgba(52, 211, 153, 0.26);
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --accent: #34D399;
+  --accent-strong: #10B981;
+  --accent-soft: rgba(52, 211, 153, 0.14);
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-menu: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --hero-top-scrim: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0.2) 58%,
+    transparent 100%
+  );
+  --hero-bottom-scrim: linear-gradient(
+    to top,
+    var(--bg-page) 0%,
+    rgba(9, 12, 16, 0.68) 40%,
+    transparent 100%
+  );
+}
+
 @layer base {
   html,
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
+    border-radius: 0;
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #F4F7F5;
-    color: #1E293B;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    color-scheme: light;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
   }
 
   html.dark {
-    background-color: #0B1310;
-    color: #F1F5F9;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
     color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -36,13 +109,107 @@
   font-variant-numeric: tabular-nums;
 }
 
-.no-scrollbar::-webkit-scrollbar {
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
   display: none;
 }
 
-.no-scrollbar {
+.no-scrollbar,
+.scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@keyframes hero-sheen-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  55% {
+    opacity: 0.36;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-card-float {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(-1.4deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(0.4deg);
+  }
+}
+
+@keyframes hero-bokeh-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.38;
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.1);
+    opacity: 0.65;
+  }
+}
+
+@keyframes hero-wave-shift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-4%, 6px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-ecg-pulse {
+  0% {
+    stroke-dashoffset: 1200;
+    opacity: 0.25;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.8;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.2;
+  }
+}
+
+.animate-hero-sheen {
+  animation: hero-sheen-sweep 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-hero-card-float {
+  animation: hero-card-float 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-hero-bokeh {
+  animation: hero-bokeh-drift 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-hero-wave {
+  animation: hero-wave-shift 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-hero-ecg {
+  stroke-dasharray: 1200;
+  animation: hero-ecg-pulse 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: stroke-dashoffset, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
