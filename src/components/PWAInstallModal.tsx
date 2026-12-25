@@ -80,7 +80,7 @@ export function PWAInstallModal({
               </p>
               <h2
                 id="pwa-install-title"
-                className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-slate-100 truncate"
+                className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-slate-100 leading-snug break-words"
               >
                 Утсанд апп болгож суулгах
               </h2>

@@ -663,7 +663,7 @@ export function ClinicSettingsTab({
                           {srv.name}
                         </p>
                         {srv.description && (
-                          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 break-words">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed break-words">
                             {srv.description}
                           </p>
                         )}
@@ -775,7 +775,7 @@ export function ClinicSettingsTab({
                           {srv.name}
                         </p>
                         {srv.description && (
-                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug break-words mt-0.5">
                             {srv.description}
                           </p>
                         )}

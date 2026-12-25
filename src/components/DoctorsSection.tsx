@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { CalendarPlus, Search, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { DOCTORS, TIME_SLOTS } from '../data/clinicData';
 import { Appointment, Doctor } from '../types';
@@ -24,6 +25,36 @@ export function DoctorsSection({
   onBookWithDoctor,
 }: DoctorsSectionProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [selectedSpecialty, setSelectedSpecialty] = useState<string>('Бүгд');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const specialties = useMemo(() => {
+    const unique = Array.from(new Set(DOCTORS.map((d) => d.specialty)));
+    return ['Бүгд', ...unique];
+  }, []);
+
+  const countBySpecialty = useMemo(() => {
+    const map: Record<string, number> = { Бүгд: DOCTORS.length };
+    for (const d of DOCTORS) {
+      map[d.specialty] = (map[d.specialty] ?? 0) + 1;
+    }
+    return map;
+  }, []);
+
+  const filteredDoctors = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return DOCTORS.filter((doc) => {
+      const matchSpec =
+        selectedSpecialty === 'Бүгд' || doc.specialty === selectedSpecialty;
+      if (!matchSpec) return false;
+      if (!q) return true;
+      return (
+        doc.name.toLowerCase().includes(q) ||
+        doc.specialty.toLowerCase().includes(q) ||
+        doc.title.toLowerCase().includes(q)
+      );
+    });
+  }, [selectedSpecialty, searchQuery]);
 
   const getOpenSlotsCountToday = (doctorId: string): number => {
     const bookedTimes = new Set(
@@ -40,71 +71,151 @@ export function DoctorsSection({
   };
 
   return (
-    <section id="doctors" className="py-4 sm:py-12">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-4 sm:space-y-8">
+    <section id="doctors" className="py-5 sm:py-10">
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-6 space-y-4 sm:space-y-6">
+        {/* Airy Header */}
         <GlideIn
           trigger="mount"
-          duration={1.1}
-          yOffset={32}
-          scaleFrom={0.97}
-          className="bg-white/88 dark:bg-[#131F1B]/90 backdrop-blur-md rounded-2xl p-4 sm:p-8 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4"
+          duration={1.0}
+          yOffset={22}
+          scaleFrom={0.98}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4"
         >
           <div>
-            <p className="text-xs sm:text-sm font-bold text-[#0B7D5D] dark:text-emerald-400 mb-1 sm:mb-1.5">
+            <p className="text-xs font-medium text-[#0B7D5D] dark:text-emerald-400 mb-1">
               Мэргэшсэн эмч нарын баг
             </p>
             <h1
-              className="font-display font-bold text-[#1E293B] dark:text-white tracking-tight text-xl sm:text-4xl"
+              className="font-display font-semibold text-[#1E293B] dark:text-white tracking-tight text-[22px] sm:text-[26px] leading-snug"
               style={{ textWrap: 'balance' }}
             >
-              Танд анхаарал хандуулах манай эмч нар
+              Манай эмч нар
             </h1>
           </div>
-          <p className="hidden sm:block text-base text-slate-600 dark:text-slate-300 max-w-md">
-            Эмч бүр өөрийн чиглэлээр олон жилийн туршлагатай бөгөөд үйлчлүүлэгч
-            бүрд хангалттай цаг гаргаж зөвлөгөө өгдөг.
+          <p className="hidden sm:block text-[13px] text-slate-500 dark:text-slate-400 max-w-md leading-relaxed">
+            Туршлагатай эмч нараас сонгон өнөөдрийн болон дараагийн сул цагийг шууд захиалаарай.
           </p>
         </GlideIn>
 
-        <StaggerWave
-          trigger="mount"
-          staggerMs={180}
-          delayChildren={0.16}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6"
-        >
-          {DOCTORS.map((doctor, idx) => {
-            const openToday = getOpenSlotsCountToday(doctor.id);
-            const imgFailed = failedImages[doctor.id];
-
-            return (
-              <StaggerWaveItem
-                key={doctor.id}
-                duration={1.15}
-                yOffset={34}
-                scaleFrom={0.94}
-                className="flex"
+        {/* Pill Search Bar */}
+        <GlideIn trigger="mount" delay={0.08} duration={0.95} yOffset={16}>
+          <div className="relative max-w-xl">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Эмчийн нэр эсвэл чиглэл хайх"
+              aria-label="Эмч хайх"
+              className="w-full h-11 sm:h-12 pl-5 pr-12 rounded-full bg-white/95 dark:bg-[#131F1B]/95 text-[13px] sm:text-sm text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-[0_4px_18px_rgba(15,23,42,0.05)] dark:shadow-black/30 ring-1 ring-slate-900/6 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]/60 transition-shadow"
+            />
+            {searchQuery ? (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Хайлт цэвэрлэх"
+                className="w-8 h-8 rounded-full inline-flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
               >
-                <motion.article
-                  whileHover={{
-                    y: -4,
-                    transition: { duration: 0.45, ease: GRACEFUL_EASE },
-                  }}
-                  className="w-full bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg shadow-slate-900/8 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 hover:shadow-xl hover:shadow-slate-900/12 transition-colors"
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            ) : (
+              <Search
+                className="w-[18px] h-[18px] text-slate-400 dark:text-slate-500 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+            )}
+          </div>
+        </GlideIn>
+
+        {/* Pill Specialty Filter Tabs */}
+        <GlideIn trigger="mount" delay={0.14} duration={0.95} yOffset={14}>
+          <div
+            role="tablist"
+            aria-label="Эмчийн чиглэл"
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5"
+          >
+            {specialties.map((spec) => {
+              const active = selectedSpecialty === spec;
+              const count = countBySpecialty[spec] ?? 0;
+              return (
+                <button
+                  key={spec}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedSpecialty(spec)}
+                  className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-white dark:bg-[#1A2B25] text-[#1E293B] dark:text-white font-semibold shadow-[0_4px_14px_rgba(15,23,42,0.08)] dark:shadow-black/40 ring-1 ring-[#0F9D76]/30'
+                      : 'bg-white/55 dark:bg-[#131F1B]/60 text-slate-600 dark:text-slate-300 ring-1 ring-slate-900/10 dark:ring-white/10 hover:bg-white dark:hover:bg-[#172520]'
+                  }`}
                 >
-                  <div>
-                    <div className="aspect-[16/10] sm:aspect-square bg-[#E6F7F1] dark:bg-[#1A2B25] overflow-hidden">
+                  <span>{spec}</span>
+                  {active && (
+                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </GlideIn>
+
+        {/* Horizontal Doctor Cards */}
+        {filteredDoctors.length === 0 ? (
+          <div className="bg-white/92 dark:bg-[#131F1B]/92 rounded-2xl p-8 text-center shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10">
+            <p className="text-sm font-medium text-[#1E293B] dark:text-slate-100">
+              Тохирох эмч олдсонгүй
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Хайлтын үг эсвэл чиглэлээ өөрчлөн дахин үзнэ үү.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedSpecialty('Бүгд');
+              }}
+              className="mt-4 min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-[#0F9D76]/15 hover:bg-[#D2F2E5] transition-colors cursor-pointer"
+            >
+              Шүүлтүүр цэвэрлэх
+            </button>
+          </div>
+        ) : (
+          <StaggerWave
+            key={`${selectedSpecialty}-${searchQuery}`}
+            trigger="mount"
+            staggerMs={95}
+            delayChildren={0.08}
+            className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"
+          >
+            {filteredDoctors.map((doctor) => {
+              const openToday = getOpenSlotsCountToday(doctor.id);
+              const imgFailed = failedImages[doctor.id];
+
+              return (
+                <StaggerWaveItem
+                  key={doctor.id}
+                  duration={0.95}
+                  yOffset={22}
+                  scaleFrom={0.97}
+                  className="flex"
+                >
+                  <motion.article
+                    whileHover={{
+                      y: -3,
+                      transition: { duration: 0.35, ease: GRACEFUL_EASE },
+                    }}
+                    onClick={() => onBookWithDoctor(doctor)}
+                    className="w-full bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 shadow-[0_6px_22px_rgba(15,23,42,0.05)] dark:shadow-black/35 ring-1 ring-slate-900/5 dark:ring-white/10 hover:ring-[#0F9D76]/35 hover:shadow-[0_10px_28px_rgba(15,157,118,0.1)] transition-all cursor-pointer group"
+                  >
+                    {/* Square Rounded Portrait */}
+                    <div className="w-[76px] h-[76px] sm:w-[90px] sm:h-[90px] rounded-2xl bg-[#E6F7F1] dark:bg-[#1A2B25] overflow-hidden shrink-0">
                       {!imgFailed ? (
-                        <motion.img
+                        <img
                           src={doctor.imageUrl}
                           alt={doctor.name}
                           referrerPolicy="no-referrer"
-                          initial={{ scale: 1.07, opacity: 0.7 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          transition={{
-                            duration: 1.3,
-                            delay: 0.2 + idx * 0.16,
-                            ease: GRACEFUL_EASE,
-                          }}
                           onError={() =>
                             setFailedImages((prev) => ({
                               ...prev,
@@ -114,71 +225,80 @@ export function DoctorsSection({
                           className="w-full h-full object-cover object-top"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-[#0B7D5D] dark:text-emerald-400 font-display font-bold text-2xl">
+                        <div className="w-full h-full flex items-center justify-center text-[#0B7D5D] dark:text-emerald-400 font-display font-semibold text-base">
                           {doctor.name.slice(0, 6)}
                         </div>
                       )}
                     </div>
 
-                    <div className="p-3.5 sm:p-5">
-                      <p className="text-[11px] sm:text-xs font-bold text-[#0B7D5D] dark:text-emerald-400 mb-0.5 sm:mb-1">
-                        {doctor.specialty} ·{' '}
-                        <AnimatedNumber
-                          value={doctor.experienceYears}
-                          durationMs={1400}
-                        />{' '}
-                        жил
-                      </p>
-                      <h2 className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-slate-100">
+                    {/* Doctor Info */}
+                    <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
+                      <h2 className="font-display font-semibold text-[15px] sm:text-base text-[#1E293B] dark:text-slate-100 leading-snug break-words">
                         {doctor.name}
                       </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-2 sm:mb-3">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug break-words">
+                        {doctor.specialty}
+                      </p>
+                      <p className="hidden sm:block text-xs text-slate-400 dark:text-slate-500 leading-snug break-words">
                         {doctor.title}
                       </p>
-                      <p className="hidden sm:block text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-                        {doctor.bio}
+                      <p className="pt-0.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                        <span>
+                          <AnimatedNumber
+                            value={doctor.experienceYears}
+                            durationMs={1200}
+                          />{' '}
+                          жил
+                        </span>
+                        <span className="mx-1.5 text-slate-300 dark:text-slate-600">
+                          ·
+                        </span>
+                        <span
+                          className={
+                            openToday > 0
+                              ? 'font-medium text-[#0B7D5D] dark:text-emerald-400'
+                              : 'text-slate-400 dark:text-slate-500'
+                          }
+                        >
+                          {openToday > 0 ? (
+                            <>
+                              Өнөөдөр{' '}
+                              <AnimatedNumber
+                                value={openToday}
+                                durationMs={1200}
+                              />{' '}
+                              сул
+                            </>
+                          ) : (
+                            'Өнөөдөр дүүрсэн'
+                          )}
+                        </span>
                       </p>
                     </div>
-                  </div>
 
-                  <div className="px-3.5 sm:px-5 pb-3.5 sm:pb-5 pt-2.5 sm:pt-3 border-t border-slate-100 dark:border-[#22342E]">
-                    <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 mb-2.5 sm:mb-3.5 tabular-nums">
-                      <span>{doctor.workingDaysLabel}</span>
-                      <span className="font-bold text-[#0B7D5D] dark:text-emerald-400">
-                        {openToday > 0 ? (
-                          <>
-                            Өнөөдөр{' '}
-                            <AnimatedNumber
-                              value={openToday}
-                              durationMs={1450}
-                            />{' '}
-                            сул цаг
-                          </>
-                        ) : (
-                          'Өнөөдөр дүүрсэн'
-                        )}
-                      </span>
-                    </div>
-                    <motion.button
+                    {/* Circular Emerald Calendar Button */}
+                    <button
                       type="button"
-                      onClick={() => onBookWithDoctor(doctor)}
-                      whileHover={{
-                        y: -2,
-                        transition: { duration: 0.35, ease: GRACEFUL_EASE },
+                      aria-label={`${doctor.name} - цаг захиалах`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onBookWithDoctor(doctor);
                       }}
-                      whileTap={{ scale: 0.98 }}
-                      className="w-full min-h-[42px] sm:min-h-[48px] py-2 sm:py-2.5 px-4 text-xs sm:text-sm font-bold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-[#0F9D76]/15 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white dark:hover:text-white shadow-sm shadow-[#0F9D76]/15 hover:shadow-[0_3px_12px_rgba(15,157,118,0.38)] rounded-xl transition-all whitespace-nowrap cursor-pointer"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-full shrink-0 inline-flex items-center justify-center text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] group-hover:from-[#17C997] group-hover:to-[#0D8E6A] shadow-[0_3px_12px_rgba(15,157,118,0.32)] transition-all cursor-pointer"
                     >
-                      Цаг захиалах
-                    </motion.button>
-                  </div>
-                </motion.article>
-              </StaggerWaveItem>
-            );
-          })}
-        </StaggerWave>
+                      <CalendarPlus
+                        className="w-[18px] h-[18px]"
+                        strokeWidth={1.9}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </motion.article>
+                </StaggerWaveItem>
+              );
+            })}
+          </StaggerWave>
+        )}
       </div>
     </section>
   );
 }
-

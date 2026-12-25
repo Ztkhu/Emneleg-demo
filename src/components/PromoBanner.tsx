@@ -59,7 +59,7 @@ export function PromoBanner({
             <p className="font-display font-bold text-sm sm:text-base text-[#1E293B] dark:text-white mt-0.5 break-words">
               {promotion.title}
             </p>
-            <p className="hidden sm:block text-sm text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2">
+            <p className="hidden sm:block text-sm text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed break-words">
               {promotion.message}
             </p>
           </div>

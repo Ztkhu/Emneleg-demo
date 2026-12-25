@@ -361,7 +361,7 @@ export function ReceptionDashboard({
       >
         <span className="flex items-center gap-2.5 min-w-0">
           <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span className="truncate">{item.label}</span>
+          <span className="leading-snug text-left">{item.label}</span>
         </span>
         {item.badge !== undefined && (
           <span
@@ -440,10 +440,10 @@ export function ReceptionDashboard({
                   </button>
 
                   <div className="min-w-0">
-                    <h1 className="font-display font-bold text-base sm:text-xl text-[#1E293B] dark:text-slate-100 truncate">
+                    <h1 className="font-display font-bold text-base sm:text-xl text-[#1E293B] dark:text-slate-100 leading-snug break-words">
                       {activeItem.label}
                     </h1>
-                    <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 leading-snug mt-0.5 break-words">
                       {activeItem.description}
                     </p>
                   </div>
@@ -562,7 +562,7 @@ export function ReceptionDashboard({
                           <Wallet className="w-4 h-4" aria-hidden="true" />
                         </span>
                       </div>
-                      <p className="mt-2.5 text-xl sm:text-3xl font-display font-bold text-[#0B7D5D] dark:text-emerald-400 tabular-nums truncate">
+                      <p className="mt-2.5 text-lg sm:text-2xl xl:text-3xl font-display font-bold text-[#0B7D5D] dark:text-emerald-400 tabular-nums break-words">
                         <AnimatedNumber
                           value={kpiStats.monthlyRevenue}
                           durationMs={1150}
@@ -590,7 +590,7 @@ export function ReceptionDashboard({
                       </div>
                       <p
                         title={kpiStats.topServiceName}
-                        className="mt-2.5 text-sm sm:text-base font-display font-bold text-[#1E293B] dark:text-white leading-snug line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem]"
+                        className="mt-2.5 text-sm sm:text-base font-display font-bold text-[#1E293B] dark:text-white leading-snug break-words min-h-[2.5rem] sm:min-h-[2.75rem]"
                       >
                         {kpiStats.topServiceName}
                       </p>
@@ -613,7 +613,7 @@ export function ReceptionDashboard({
                             className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0"
                             aria-hidden="true"
                           />
-                          <h2 className="font-display font-bold text-sm sm:text-base text-amber-900 dark:text-amber-200 truncate">
+                          <h2 className="font-display font-bold text-sm sm:text-base text-amber-900 dark:text-amber-200 leading-snug break-words">
                             Баталгаажуулалт хүлээж буй ({kpiStats.pendingList.length})
                           </h2>
                         </div>
@@ -638,13 +638,13 @@ export function ReceptionDashboard({
                                 onClick={() => onInspectAppointment(apt)}
                                 className="text-left min-w-0 cursor-pointer"
                               >
-                                <p className="text-sm font-semibold text-[#1E293B] dark:text-slate-100 truncate">
+                                <p className="text-sm font-semibold text-[#1E293B] dark:text-slate-100 leading-snug break-words">
                                   {apt.patientName}{' '}
-                                  <span className="text-xs font-normal text-slate-500 dark:text-slate-400 tabular-nums">
+                                  <span className="text-xs font-normal text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
                                     · {formatPhoneDisplay(apt.patientPhone)}
                                   </span>
                                 </p>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5 tabular-nums">
+                                <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug break-words mt-0.5 tabular-nums">
                                   {apt.date} {apt.time} · {srv?.name ?? apt.serviceId}
                                 </p>
                               </button>
@@ -722,10 +722,10 @@ export function ReceptionDashboard({
                               <Icon className="w-5 h-5" aria-hidden="true" />
                             </span>
                             <div className="min-w-0">
-                              <p className="font-display font-bold text-sm sm:text-base text-[#1E293B] dark:text-slate-100 truncate">
+                              <p className="font-display font-bold text-sm sm:text-base text-[#1E293B] dark:text-slate-100 leading-snug break-words">
                                 {card.title}
                               </p>
-                              <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5 tabular-nums">
+                              <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug break-words mt-0.5 tabular-nums">
                                 {card.meta}
                               </p>
                             </div>
@@ -923,7 +923,7 @@ export function ReceptionDashboard({
                                     </span>
                                   </p>
                                   {apt.notes?.trim() && (
-                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100/80 dark:bg-[#0E1714] rounded-lg px-2 py-1 line-clamp-2 break-words">
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100/80 dark:bg-[#0E1714] rounded-lg px-2 py-1 leading-relaxed break-words">
                                       Тэмдэглэл: {apt.notes}
                                     </p>
                                   )}

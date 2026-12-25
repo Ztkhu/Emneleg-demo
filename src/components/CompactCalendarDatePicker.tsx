@@ -130,7 +130,7 @@ export function CompactCalendarDatePicker({
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
 
-          <span className="px-1 sm:px-2 font-display font-bold text-xs sm:text-sm text-[#1E293B] dark:text-white truncate tabular-nums">
+          <span className="px-1 sm:px-2 font-display font-bold text-xs sm:text-sm text-[#1E293B] dark:text-white whitespace-nowrap tabular-nums">
             {getMonthTitleMn(viewYear, viewMonth)}
           </span>
 

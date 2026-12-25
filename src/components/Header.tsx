@@ -191,18 +191,8 @@ export function Header({
           {/* Custom Rounded Sliding Theme Switch (Emerald Healthcare Palette) */}
           <ThemeSwitch isDark={isDark} onToggleDark={onToggleDark} />
 
-          {/* Auth Trigger / User Profile Menu */}
-          {!currentUser ? (
-            <button
-              type="button"
-              onClick={onOpenAuthModal}
-              aria-label="Нэвтрэх"
-              className="inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-3.5 text-xs sm:text-sm font-semibold rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#0B7D5D] dark:text-emerald-300 hover:bg-[#E6F7F1] dark:hover:bg-[#1E312B] shadow-sm shadow-slate-900/8 dark:shadow-black/30 ring-1 ring-[#0F9D76]/30 dark:ring-emerald-400/25 transition-all whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <LogIn className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">Нэвтрэх</span>
-            </button>
-          ) : (
+          {/* User Profile Menu (when signed in) */}
+          {currentUser && (
             <div ref={userMenuRef} className="relative shrink-0">
               <button
                 type="button"
@@ -227,14 +217,14 @@ export function Header({
                 <div className="absolute right-0 mt-2 w-60 sm:w-64 rounded-2xl bg-white dark:bg-[#131F1B] shadow-xl shadow-slate-950/15 dark:shadow-black/60 ring-1 ring-slate-900/8 dark:ring-white/10 p-2 z-50">
                   <div className="px-3 py-2 border-b border-slate-100 dark:border-[#22342E]">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-bold text-[#1E293B] dark:text-white truncate">
+                      <p className="text-sm font-bold text-[#1E293B] dark:text-white break-words leading-snug">
                         {currentUser.name}
                       </p>
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E6F7F1] dark:bg-emerald-950/70 text-[#0B7D5D] dark:text-emerald-300 shrink-0">
                         {currentUser.provider === 'gmail' ? 'Gmail' : 'Утас'}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5 tabular-nums">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 break-all mt-0.5 tabular-nums leading-snug">
                       {currentUser.email ??
                         (currentUser.phone
                           ? `+976 ${formatPhoneDisplay(currentUser.phone)}`
@@ -313,10 +303,10 @@ export function Header({
                     {currentUser.name.charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-[#1E293B] dark:text-white truncate">
+                    <p className="text-sm font-bold text-[#1E293B] dark:text-white break-words leading-snug">
                       {currentUser.name}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate tabular-nums">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 break-all tabular-nums leading-snug">
                       {currentUser.email ??
                         (currentUser.phone
                           ? `+976 ${formatPhoneDisplay(currentUser.phone)}`

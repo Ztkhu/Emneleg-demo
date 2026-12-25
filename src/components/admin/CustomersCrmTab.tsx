@@ -228,7 +228,7 @@ export function CustomersCrmTab({
                     <div key={c.phoneKey} className="p-3.5 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="font-display font-bold text-sm text-[#1E293B] dark:text-slate-100 truncate">
+                          <p className="font-display font-bold text-sm text-[#1E293B] dark:text-slate-100 leading-snug break-words">
                             {c.name}
                           </p>
                           <a

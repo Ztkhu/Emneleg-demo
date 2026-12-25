@@ -336,9 +336,9 @@ export function ReportsTab({
                           <p className="font-display font-bold text-sm text-[#1E293B] dark:text-slate-100 tabular-nums">
                             {apt.date} · {apt.time}
                           </p>
-                          <p className="text-xs font-medium text-slate-700 dark:text-slate-200 mt-0.5 truncate">
+                          <p className="text-xs font-medium text-slate-700 dark:text-slate-200 mt-0.5 break-words leading-snug">
                             {apt.patientName} ·{' '}
-                            <span className="text-slate-500 dark:text-slate-400 tabular-nums">
+                            <span className="text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
                               {formatPhoneDisplay(apt.patientPhone)}
                             </span>
                           </p>
@@ -347,10 +347,10 @@ export function ReportsTab({
                       </div>
                       <div className="flex items-end justify-between gap-2 pt-0.5">
                         <div className="min-w-0">
-                          <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                          <p className="text-xs text-slate-600 dark:text-slate-300 break-words leading-snug">
                             {srv?.name ?? apt.serviceId}
                           </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 break-words leading-snug">
                             {doc?.name ?? apt.doctorId}
                           </p>
                         </div>
@@ -359,7 +359,7 @@ export function ReportsTab({
                         </p>
                       </div>
                       {apt.notes?.trim() && (
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 bg-[#F4F7F5] dark:bg-[#0E1714] rounded-lg px-2.5 py-1.5 line-clamp-2 break-words">
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 bg-[#F4F7F5] dark:bg-[#0E1714] rounded-lg px-2.5 py-1.5 leading-relaxed break-words">
                           {apt.notes}
                         </p>
                       )}

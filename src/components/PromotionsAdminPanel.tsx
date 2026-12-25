@@ -184,7 +184,7 @@ export function PromotionsAdminPanel({
                       key={item}
                       type="button"
                       onClick={() => setType(item)}
-                      className={`min-h-[40px] px-2 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all cursor-pointer truncate ${
+                      className={`min-h-[40px] px-1.5 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all cursor-pointer leading-tight break-words ${
                         active
                           ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_8px_rgba(15,157,118,0.35)]'
                           : 'text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'

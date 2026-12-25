@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { CalendarPlus, Search, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { MEDICAL_SERVICES, SERVICE_CATEGORIES } from '../data/clinicData';
 import { MedicalService, ServiceCategory } from '../types';
@@ -24,173 +24,218 @@ export function ServicesSection({
   const [selectedCategory, setSelectedCategory] = useState<
     'Бүгд' | ServiceCategory
   >('Бүгд');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const filteredServices =
-    selectedCategory === 'Бүгд'
-      ? services
-      : services.filter((s) => s.category === selectedCategory);
+  const filteredServices = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return services.filter((service) => {
+      const matchCategory =
+        selectedCategory === 'Бүгд' || service.category === selectedCategory;
+      if (!matchCategory) return false;
+      if (!q) return true;
+      return (
+        service.name.toLowerCase().includes(q) ||
+        service.description.toLowerCase().includes(q) ||
+        service.category.toLowerCase().includes(q)
+      );
+    });
+  }, [services, selectedCategory, searchQuery]);
+
+  const countByCategory = useMemo(() => {
+    const map: Record<string, number> = { Бүгд: services.length };
+    for (const s of services) {
+      map[s.category] = (map[s.category] ?? 0) + 1;
+    }
+    return map;
+  }, [services]);
 
   return (
-    <section id="services" className="py-4 sm:py-12">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-4 sm:space-y-8">
+    <section id="services" className="py-5 sm:py-10">
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-6 space-y-4 sm:space-y-6">
+        {/* Airy Header */}
         <GlideIn
           trigger="mount"
-          duration={1.1}
-          yOffset={32}
-          scaleFrom={0.97}
-          className="bg-white/88 dark:bg-[#131F1B]/90 backdrop-blur-md rounded-2xl p-4 sm:p-8 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4"
+          duration={1.0}
+          yOffset={22}
+          scaleFrom={0.98}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4"
         >
           <div>
-            <p className="text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-400 mb-1 sm:mb-2">
+            <p className="text-xs font-medium text-[#0B7D5D] dark:text-emerald-400 mb-1">
               Эмчилгээ, оношилгооны чиглэл
             </p>
             <h1
-              className="font-display font-bold text-[#1E293B] dark:text-slate-100 tracking-tight text-xl sm:text-4xl"
+              className="font-display font-semibold text-[#1E293B] dark:text-slate-100 tracking-tight text-[22px] sm:text-[26px] leading-snug"
               style={{ textWrap: 'balance' }}
             >
-              Үйлчилгээний жагсаалт ба үнэ
+              Үйлчилгээ ба үнэ
             </h1>
           </div>
-          <p className="hidden sm:block text-base text-slate-600 dark:text-slate-300 max-w-md">
-            Та өөрт хэрэгтэй үйлчилгээгээ сонгон шууд тухайн чиглэлийн эмч болон
-            боломжит цагийг харж захиалаарай.
+          <p className="hidden sm:block text-[13px] text-slate-500 dark:text-slate-400 max-w-md leading-relaxed">
+            Хэрэгцээтэй үйлчилгээгээ хайж, эмчийн боломжит цагийг шууд захиалаарай.
           </p>
         </GlideIn>
 
-        {/* Category Filter Tabs (Horizontal Scroll on Mobile) */}
-        <GlideIn
-          trigger="mount"
-          delay={0.14}
-          duration={1.0}
-          yOffset={24}
-          className="bg-white/88 dark:bg-[#131F1B]/90 backdrop-blur-md shadow-md shadow-slate-900/6 dark:shadow-black/35 ring-1 ring-slate-900/5 dark:ring-white/10 rounded-2xl p-1.5 sm:p-2"
-        >
-          <StaggerWave
-            trigger="mount"
-            staggerMs={140}
-            delayChildren={0.12}
-            className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:flex-wrap"
-          >
-            <StaggerWaveItem duration={0.95} yOffset={18} scaleFrom={0.96} className="shrink-0">
+        {/* Pill Search Bar */}
+        <GlideIn trigger="mount" delay={0.08} duration={0.95} yOffset={16}>
+          <div className="relative max-w-xl">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Үйлчилгээ хайх (ж.нь: шүд, шинжилгээ...)"
+              aria-label="Үйлчилгээ хайх"
+              className="w-full h-11 sm:h-12 pl-5 pr-12 rounded-full bg-white/95 dark:bg-[#131F1B]/95 text-[13px] sm:text-sm text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-[0_4px_18px_rgba(15,23,42,0.05)] dark:shadow-black/30 ring-1 ring-slate-900/6 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]/60 transition-shadow"
+            />
+            {searchQuery ? (
               <button
                 type="button"
-                role="tab"
-                aria-selected={selectedCategory === 'Бүгд'}
-                onClick={() => setSelectedCategory('Бүгд')}
-                className={`min-h-[40px] sm:min-h-[48px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  selectedCategory === 'Бүгд'
-                    ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.38)]'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white hover:bg-white dark:hover:bg-[#1C2D27] hover:shadow-sm'
-                }`}
+                onClick={() => setSearchQuery('')}
+                aria-label="Хайлт цэвэрлэх"
+                className="w-8 h-8 rounded-full inline-flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
               >
-                Бүгд ({services.length})
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
-            </StaggerWaveItem>
-            {SERVICE_CATEGORIES.map((category) => {
-              const active = selectedCategory === category;
-              return (
-                <StaggerWaveItem
-                  key={category}
-                  duration={0.95}
-                  yOffset={18}
-                  scaleFrom={0.96}
-                  className="shrink-0"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSelectedCategory(category)}
-                    className={`min-h-[40px] sm:min-h-[48px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.38)]'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white hover:bg-white dark:hover:bg-[#1C2D27] hover:shadow-sm'
-                    }`}
-                  >
-                    {category}
-                  </button>
-                </StaggerWaveItem>
-              );
-            })}
-          </StaggerWave>
+            ) : (
+              <Search
+                className="w-[18px] h-[18px] text-slate-400 dark:text-slate-500 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+            )}
+          </div>
         </GlideIn>
 
-        {/* Services Grid */}
-        <StaggerWave
-          key={selectedCategory}
-          trigger="mount"
-          staggerMs={160}
-          delayChildren={0.18}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6"
-        >
-          {filteredServices.map((service) => (
-            <StaggerWaveItem
-              key={service.id}
-              duration={1.1}
-              yOffset={32}
-              scaleFrom={0.95}
-              className="flex"
-            >
-              <motion.article
-                whileHover={{
-                  y: -4,
-                  transition: { duration: 0.45, ease: GRACEFUL_EASE },
-                }}
-                className="w-full bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl p-4 sm:p-7 flex flex-col justify-between shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 hover:shadow-xl hover:shadow-[#0F9D76]/12 hover:ring-[#0F9D76]/40 transition-colors"
-              >
-                <div>
-                  <p className="text-[11px] sm:text-xs font-bold text-[#0B7D5D] dark:text-emerald-400 mb-1 sm:mb-2">
-                    {service.category}
-                  </p>
-                  <h2 className="font-display font-bold text-base sm:text-xl text-[#1E293B] dark:text-slate-100 leading-snug mb-1.5 sm:mb-2.5">
-                    {service.name}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2 sm:line-clamp-none mb-3.5 sm:mb-6">
-                    {service.description}
-                  </p>
-                </div>
+        {/* Pill Category Filter Tabs */}
+        <GlideIn trigger="mount" delay={0.14} duration={0.95} yOffset={14}>
+          <div
+            role="tablist"
+            aria-label="Үйлчилгээний ангилал"
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5"
+          >
+            {(['Бүгд', ...SERVICE_CATEGORIES] as const).map((category) => {
+              const active = selectedCategory === category;
+              const count = countByCategory[category] ?? 0;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-white dark:bg-[#1A2B25] text-[#1E293B] dark:text-white font-semibold shadow-[0_4px_14px_rgba(15,23,42,0.08)] dark:shadow-black/40 ring-1 ring-[#0F9D76]/30'
+                      : 'bg-white/55 dark:bg-[#131F1B]/60 text-slate-600 dark:text-slate-300 ring-1 ring-slate-900/10 dark:ring-white/10 hover:bg-white dark:hover:bg-[#172520]'
+                  }`}
+                >
+                  <span>{category}</span>
+                  {active && (
+                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </GlideIn>
 
-                <div className="pt-3 sm:pt-5 border-t border-slate-100 dark:border-[#22342E] space-y-3 sm:space-y-4">
-                  <div className="flex items-baseline justify-between gap-4 tabular-nums">
-                    <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
-                      <AnimatedNumber
-                        value={service.durationMin}
-                        durationMs={1350}
-                      />{' '}
-                      мин
-                    </span>
-                    <span className="text-base sm:text-lg font-display font-bold text-[#1E293B] dark:text-white">
-                      <AnimatedNumber
-                        value={service.priceMnt}
-                        durationMs={1500}
-                        format={formatMnt}
-                      />
-                    </span>
+        {/* Horizontal Service Cards */}
+        {filteredServices.length === 0 ? (
+          <div className="bg-white/92 dark:bg-[#131F1B]/92 rounded-2xl p-8 text-center shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10">
+            <p className="text-sm font-medium text-[#1E293B] dark:text-slate-100">
+              Тохирох үйлчилгээ олдсонгүй
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Хайлтын үг эсвэл ангиллаа өөрчлөн дахин үзнэ үү.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('Бүгд');
+              }}
+              className="mt-4 min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-[#0F9D76]/15 hover:bg-[#D2F2E5] transition-colors cursor-pointer"
+            >
+              Шүүлтүүр цэвэрлэх
+            </button>
+          </div>
+        ) : (
+          <StaggerWave
+            key={`${selectedCategory}-${searchQuery}`}
+            trigger="mount"
+            staggerMs={90}
+            delayChildren={0.08}
+            className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"
+          >
+            {filteredServices.map((service) => (
+              <StaggerWaveItem
+                key={service.id}
+                duration={0.9}
+                yOffset={20}
+                scaleFrom={0.97}
+                className="flex"
+              >
+                <motion.article
+                  whileHover={{
+                    y: -3,
+                    transition: { duration: 0.35, ease: GRACEFUL_EASE },
+                  }}
+                  onClick={() => onSelectServiceForBooking(service)}
+                  className="w-full bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 shadow-[0_6px_22px_rgba(15,23,42,0.05)] dark:shadow-black/35 ring-1 ring-slate-900/5 dark:ring-white/10 hover:ring-[#0F9D76]/35 hover:shadow-[0_10px_28px_rgba(15,157,118,0.1)] transition-all cursor-pointer group"
+                >
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <p className="text-[11px] font-medium text-[#0B7D5D] dark:text-emerald-400">
+                      {service.category}
+                    </p>
+                    <h2 className="font-display font-semibold text-[15px] sm:text-base text-[#1E293B] dark:text-slate-100 leading-snug">
+                      {service.name}
+                    </h2>
+                    <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed break-words">
+                      {service.description}
+                    </p>
+                    <p className="pt-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                      <span className="font-semibold text-[#1E293B] dark:text-white">
+                        <AnimatedNumber
+                          value={service.priceMnt}
+                          durationMs={1200}
+                          format={formatMnt}
+                        />
+                      </span>
+                      <span className="mx-1.5 text-slate-300 dark:text-slate-600">
+                        ·
+                      </span>
+                      <span>
+                        <AnimatedNumber
+                          value={service.durationMin}
+                          durationMs={1100}
+                        />{' '}
+                        мин
+                      </span>
+                    </p>
                   </div>
 
-                  <motion.button
+                  <button
                     type="button"
-                    onClick={() => onSelectServiceForBooking(service)}
-                    whileHover={{
-                      y: -2,
-                      transition: { duration: 0.35, ease: GRACEFUL_EASE },
+                    aria-label={`${service.name} - цаг авах`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectServiceForBooking(service);
                     }}
-                    whileTap={{ scale: 0.98 }}
-                    className="w-full min-h-[42px] sm:min-h-[48px] px-4 py-2 sm:py-2.5 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-[#0F9D76]/15 hover:bg-gradient-to-br hover:from-[#14B88A] hover:to-[#0B7D5D] hover:text-white dark:hover:text-white shadow-sm shadow-[#0F9D76]/15 hover:shadow-[0_3px_12px_rgba(15,157,118,0.38)] rounded-xl transition-all text-center cursor-pointer"
+                    className="w-10 h-10 sm:w-11 sm:h-11 rounded-full shrink-0 inline-flex items-center justify-center text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] group-hover:from-[#17C997] group-hover:to-[#0D8E6A] shadow-[0_3px_12px_rgba(15,157,118,0.32)] transition-all cursor-pointer"
                   >
-                    <span className="sm:hidden">Цаг авах</span>
-                    <span className="hidden sm:inline">
-                      Энэ үйлчилгээгээр цаг авах
-                    </span>
-                    <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  </motion.button>
-                </div>
-              </motion.article>
-            </StaggerWaveItem>
-          ))}
-        </StaggerWave>
+                    <CalendarPlus
+                      className="w-[18px] h-[18px]"
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </motion.article>
+              </StaggerWaveItem>
+            ))}
+          </StaggerWave>
+        )}
       </div>
     </section>
   );
 }
-

@@ -457,7 +457,7 @@ export function BookingModal({
             </p>
             <h2
               id="booking-modal-title"
-              className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-slate-100 truncate"
+              className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-slate-100 leading-snug break-words"
             >
               {prefill?.source === 'Утас / Хүлээн авах'
                 ? 'Шууд цаг бүртгэх (Хүлээн авах)'
@@ -490,7 +490,7 @@ export function BookingModal({
                     }`}
                   />
                   <span
-                    className={`text-[11px] sm:text-xs font-medium truncate ${
+                    className={`text-[10px] sm:text-xs font-medium leading-tight break-words ${
                       isCurrent
                         ? 'text-[#0B7D5D] dark:text-emerald-400'
                         : isDone
@@ -600,7 +600,7 @@ export function BookingModal({
                         <p className="font-bold text-sm sm:text-base text-[#1E293B] dark:text-white mt-0.5">
                           {srv.name}
                         </p>
-                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 line-clamp-2 sm:line-clamp-none">
+                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 leading-relaxed break-words">
                           {srv.description}
                         </p>
                       </div>
@@ -669,10 +669,10 @@ export function BookingModal({
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover object-top shrink-0 bg-[#E6F7F1] dark:bg-[#1C2D27]"
                         />
                         <div className="min-w-0">
-                          <p className="font-semibold text-sm text-[#1E293B] dark:text-slate-100 truncate">
+                          <p className="font-semibold text-sm text-[#1E293B] dark:text-slate-100 leading-snug break-words">
                             {doc.name}
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug break-words">
                             {doc.specialty} · {doc.room}
                           </p>
                         </div>

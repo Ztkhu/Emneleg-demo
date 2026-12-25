@@ -225,7 +225,7 @@ export function AuthModal({
             </p>
             <h2
               id="auth-modal-title"
-              className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-white truncate"
+              className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-white leading-snug break-words"
             >
               Нэвтрэх / Бүртгүүлэх
             </h2>
@@ -271,7 +271,7 @@ export function AuthModal({
                   </span>
                 </p>
                 {pendingService && (
-                  <p className="text-slate-600 dark:text-slate-400 truncate">
+                  <p className="text-slate-600 dark:text-slate-400 break-words leading-snug">
                     {pendingService.name}
                   </p>
                 )}
@@ -529,10 +529,10 @@ export function AuthModal({
                               {acc.name.charAt(0)}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-[#1E293B] dark:text-white truncate">
+                              <p className="text-sm font-semibold text-[#1E293B] dark:text-white leading-snug break-words">
                                 {acc.name}
                               </p>
-                              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                              <p className="text-xs text-slate-500 dark:text-slate-400 break-all leading-snug">
                                 {acc.email}
                               </p>
                             </div>

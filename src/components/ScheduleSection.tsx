@@ -18,8 +18,6 @@ import {
   AnimatedNumber,
   GlideIn,
   GRACEFUL_EASE,
-  StaggerWave,
-  StaggerWaveItem,
 } from './MotionPrimitives';
 import { TimeSlotChipGrid } from './TimeSlotChipGrid';
 
@@ -179,112 +177,107 @@ export function ScheduleSection({
   };
 
   return (
-    <section id="schedule" className="py-4 sm:py-10">
-      <div className="max-w-[1200px] mx-auto px-3.5 sm:px-6">
-        {/* Unified Single-Window Calendar & Time Slot Card */}
+    <section id="schedule" className="py-5 sm:py-10">
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-6 space-y-4 sm:space-y-5">
+        {/* Airy Page Heading */}
         <GlideIn
           trigger="mount"
-          duration={1.15}
-          yOffset={34}
-          scaleFrom={0.96}
-          className="max-w-md mx-auto lg:max-w-5xl bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/8 dark:shadow-black/45 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden"
+          duration={0.95}
+          yOffset={20}
+          scaleFrom={0.98}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 sm:gap-4"
         >
-          {/* Card Header + Doctor Selector */}
-          <div className="p-3.5 sm:px-6 sm:py-5 border-b border-slate-200/80 dark:border-[#22342E] space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
-              <div>
-                <p className="hidden sm:block text-xs font-bold text-[#0B7D5D] dark:text-emerald-400">
-                  Бодит цагийн хуваарь
-                </p>
-                <h1 className="font-display font-bold text-lg sm:text-2xl text-[#1E293B] dark:text-white tracking-tight">
-                  Эмнэлгийн цагийн хуваарь
-                </h1>
-              </div>
-
-              <div className="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm font-semibold tabular-nums">
-                <span className="text-[#0B7D5D] dark:text-emerald-400">
-                  Сул <AnimatedNumber value={openSlotCount} durationMs={1450} />
-                </span>
-                <span
-                  className="text-slate-300 dark:text-slate-600"
-                  aria-hidden="true"
-                >
-                  ·
-                </span>
-                <span className="text-slate-600 dark:text-slate-300">
-                  Захиалагдсан{' '}
-                  <AnimatedNumber value={bookedSlotCount} durationMs={1450} />
-                </span>
-              </div>
-            </div>
-
-            {/* Horizontal Scrollable Doctor Filter Rail on Mobile */}
-            <StaggerWave
-              trigger="mount"
-              staggerMs={145}
-              delayChildren={0.14}
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0"
-            >
-              <StaggerWaveItem duration={0.95} yOffset={16} scaleFrom={0.96} className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onSelectDoctorFilter('all')}
-                  className={`min-h-[40px] sm:h-9 px-3 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    selectedDoctorFilter === 'all'
-                      ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.35)]'
-                      : 'bg-[#F4F7F5] dark:bg-[#182621] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
-                  }`}
-                >
-                  Бүх эмч
-                </button>
-              </StaggerWaveItem>
-              {DOCTORS.map((doc) => {
-                const active = selectedDoctorFilter === doc.id;
-                return (
-                  <StaggerWaveItem
-                    key={doc.id}
-                    duration={0.95}
-                    yOffset={16}
-                    scaleFrom={0.96}
-                    className="shrink-0"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onSelectDoctorFilter(doc.id)}
-                      className={`min-h-[40px] sm:h-9 px-3 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        active
-                          ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.35)]'
-                          : 'bg-[#F4F7F5] dark:bg-[#182621] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
-                      }`}
-                    >
-                      {doc.name}
-                    </button>
-                  </StaggerWaveItem>
-                );
-              })}
-            </StaggerWave>
-
-            {highlightedAppointment && (
-              <div className="px-3.5 py-2.5 rounded-xl bg-[#E6F7F1]/80 dark:bg-emerald-950/45 ring-1 ring-[#0F9D76]/25 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[#0B7D5D] dark:text-emerald-300 tabular-nums">
-                  Захиалга {highlightedAppointment.code} ·{' '}
-                  {highlightedAppointment.date} · {highlightedAppointment.time}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onInspectAppointment(highlightedAppointment)}
-                  className="font-bold text-[#0F9D76] dark:text-emerald-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Дэлгэрэнгүй
-                </button>
-              </div>
-            )}
+          <div>
+            <p className="text-xs font-medium text-[#0B7D5D] dark:text-emerald-400 mb-1">
+              Бодит цагийн хуваарь
+            </p>
+            <h1 className="font-display font-semibold text-[22px] sm:text-[26px] text-[#1E293B] dark:text-white tracking-tight leading-snug">
+              Цагийн хуваарь
+            </h1>
           </div>
 
-          {/* Unified Split Body: Compact Calendar (Left) + Time Slot Grid (Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-[#22342E]">
+          <div className="flex items-center gap-2 text-xs sm:text-[13px] font-medium tabular-nums">
+            <span className="text-[#0B7D5D] dark:text-emerald-400">
+              Сул <AnimatedNumber value={openSlotCount} durationMs={1200} />
+            </span>
+            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+              ·
+            </span>
+            <span className="text-slate-500 dark:text-slate-400">
+              Захиалагдсан{' '}
+              <AnimatedNumber value={bookedSlotCount} durationMs={1200} />
+            </span>
+          </div>
+        </GlideIn>
+
+        {/* Pill Doctor Filter Rail */}
+        <GlideIn trigger="mount" delay={0.08} duration={0.9} yOffset={14}>
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5">
+            <button
+              type="button"
+              onClick={() => onSelectDoctorFilter('all')}
+              className={`min-h-[38px] px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                selectedDoctorFilter === 'all'
+                  ? 'bg-white dark:bg-[#1A2B25] text-[#1E293B] dark:text-white font-semibold shadow-[0_4px_14px_rgba(15,23,42,0.08)] dark:shadow-black/40 ring-1 ring-[#0F9D76]/30'
+                  : 'bg-white/55 dark:bg-[#131F1B]/60 text-slate-600 dark:text-slate-300 ring-1 ring-slate-900/10 dark:ring-white/10 hover:bg-white dark:hover:bg-[#172520]'
+              }`}
+            >
+              <span>Бүх эмч</span>
+              {selectedDoctorFilter === 'all' && (
+                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">
+                  {DOCTORS.length}
+                </span>
+              )}
+            </button>
+            {DOCTORS.map((doc) => {
+              const active = selectedDoctorFilter === doc.id;
+              return (
+                <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => onSelectDoctorFilter(doc.id)}
+                  className={`min-h-[38px] px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white font-semibold shadow-[0_3px_12px_rgba(15,157,118,0.3)]'
+                      : 'bg-white/55 dark:bg-[#131F1B]/60 text-slate-600 dark:text-slate-300 ring-1 ring-slate-900/10 dark:ring-white/10 hover:bg-white dark:hover:bg-[#172520]'
+                  }`}
+                >
+                  {doc.name}
+                </button>
+              );
+            })}
+          </div>
+        </GlideIn>
+
+        {highlightedAppointment && (
+          <div className="px-4 py-2.5 rounded-2xl bg-[#E6F7F1]/85 dark:bg-emerald-950/45 ring-1 ring-[#0F9D76]/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-medium text-[#0B7D5D] dark:text-emerald-300 tabular-nums">
+              Захиалга {highlightedAppointment.code} ·{' '}
+              {highlightedAppointment.date} · {highlightedAppointment.time}
+            </span>
+            <button
+              type="button"
+              onClick={() => onInspectAppointment(highlightedAppointment)}
+              className="font-semibold text-[#0F9D76] dark:text-emerald-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Дэлгэрэнгүй
+            </button>
+          </div>
+        )}
+
+        {/* Unified Airy Calendar & Time Slot Card */}
+        <GlideIn
+          trigger="mount"
+          delay={0.14}
+          duration={1.0}
+          yOffset={22}
+          scaleFrom={0.98}
+          className="bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md rounded-3xl shadow-[0_8px_28px_rgba(15,23,42,0.06)] dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 overflow-hidden"
+        >
+          {/* Split Body: Calendar (Left) + Time Slot Grid (Right) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/70 dark:divide-[#22342E]">
             {/* Left Side: Date Picker */}
-            <div className="lg:col-span-5 p-3.5 sm:p-6 space-y-3 min-w-0">
+            <div className="lg:col-span-5 p-4 sm:p-6 space-y-3 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                 <span className="font-semibold text-[#1E293B] dark:text-slate-200">
                   {activeDoctor
@@ -308,28 +301,28 @@ export function ScheduleSection({
               />
             </div>
 
-            {/* Right Side: Compact Time Slots */}
-            <div className="lg:col-span-7 p-3.5 sm:p-6 space-y-3 min-w-0">
+            {/* Right Side: Time Slots */}
+            <div className="lg:col-span-7 p-4 sm:p-6 space-y-3.5 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs sm:text-sm font-bold text-[#1E293B] dark:text-slate-100">
+                <span className="text-xs sm:text-[13px] font-semibold text-[#1E293B] dark:text-slate-100">
                   {formatMongolianDate(selectedDate)}
                 </span>
-                <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  <span className="inline-flex items-center gap-1">
+                <div className="flex items-center gap-3 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5">
                     <span
                       className="w-2 h-2 rounded-xs border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#172520]"
                       aria-hidden="true"
                     />
                     Сул
                   </span>
-                  <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1.5">
                     <span
                       className="w-2 h-2 rounded-xs bg-gradient-to-br from-[#14B88A] to-[#0B7D5D]"
                       aria-hidden="true"
                     />
                     Сонгосон
                   </span>
-                  <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1.5">
                     <span
                       className="w-2 h-2 rounded-xs bg-slate-200 dark:bg-slate-700"
                       aria-hidden="true"
@@ -353,7 +346,7 @@ export function ScheduleSection({
                     `Сонгосон (${selectedTimes.length}): ${selectedTimes.join(', ')}`
                   ) : (
                     <span className="hidden sm:inline">
-                      1 болон түүнээс дээш сул цагийг зэрэг сонгох боломжтой
+                      Олон сул цагийг зэрэг сонгох боломжтой
                     </span>
                   )}
                 </span>
@@ -361,7 +354,7 @@ export function ScheduleSection({
                   <button
                     type="button"
                     onClick={() => setSelectedTimes([])}
-                    className="font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                    className="font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                   >
                     Цэвэрлэх
                   </button>
@@ -370,14 +363,14 @@ export function ScheduleSection({
             </div>
           </div>
 
-          {/* Instant Action Footer Inside the Same Window */}
-          <div className="px-3.5 sm:px-6 py-3 sm:py-4 border-t border-slate-200/80 dark:border-[#22342E] bg-[#F8FAFC]/90 dark:bg-[#0E1714]/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center shrink-0">
+          {/* Action Footer */}
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-200/70 dark:border-[#22342E] bg-[#F8FAFC]/85 dark:bg-[#0E1714]/85 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-full bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <CalendarCheck2 className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-bold text-[#1E293B] dark:text-white break-words tabular-nums">
+                <p className="text-xs sm:text-[13px] font-semibold text-[#1E293B] dark:text-white break-words tabular-nums">
                   {formatCompactSelectedDate(selectedDate)}
                   {selectedTimes.length > 0
                     ? ` · ${selectedTimes.join(', ')}`
@@ -388,7 +381,7 @@ export function ScheduleSection({
                     {selectionHint}
                   </p>
                 ) : (
-                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug break-words">
                     {selectedTimes.length > 0
                       ? activeDoctor
                         ? `${activeDoctor.name} (${activeDoctor.room}) · ${selectedTimes.length} цаг`
@@ -404,15 +397,15 @@ export function ScheduleSection({
               onClick={handleConfirmSlot}
               whileHover={{
                 y: -2,
-                transition: { duration: 0.35, ease: GRACEFUL_EASE },
+                transition: { duration: 0.3, ease: GRACEFUL_EASE },
               }}
               whileTap={{ scale: 0.98 }}
-              className="w-full sm:w-auto min-h-[42px] sm:min-h-[48px] px-4 sm:px-5 py-2 sm:py-2.5 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_4px_14px_rgba(15,157,118,0.38)] hover:shadow-[0_6px_18px_rgba(15,157,118,0.48)] rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="w-full sm:w-auto min-h-[42px] sm:min-h-[44px] px-5 py-2 inline-flex items-center justify-center gap-2 text-xs sm:text-[13px] font-semibold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_4px_14px_rgba(15,157,118,0.34)] rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>
                 {selectedTimes.length > 1
-                  ? `Захиалга баталгаажуулах (${selectedTimes.length} цаг)`
+                  ? `Баталгаажуулах (${selectedTimes.length} цаг)`
                   : 'Захиалга баталгаажуулах'}
               </span>
             </motion.button>

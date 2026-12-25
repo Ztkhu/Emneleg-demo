@@ -188,18 +188,18 @@ export function NotificationPrompt({
 
                 {canShowIOSInstallGuide ? (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] text-[11px] sm:text-xs font-semibold text-[#1E293B] dark:text-slate-200">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 p-2.5 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] text-[11px] sm:text-xs font-semibold text-[#1E293B] dark:text-slate-200">
                       <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-[#172520] ring-1 ring-slate-900/8 dark:ring-white/10 text-[#0B7D5D] dark:text-emerald-400 shrink-0">
                         <Share className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Share (↑)</span>
                       </span>
                       <span className="text-slate-400">→</span>
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-[#172520] ring-1 ring-slate-900/8 dark:ring-white/10 truncate">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-[#172520] ring-1 ring-slate-900/8 dark:ring-white/10">
                         <PlusSquare
                           className="w-3.5 h-3.5 text-[#0F9D76] dark:text-emerald-400 shrink-0"
                           aria-hidden="true"
                         />
-                        <span className="truncate">Add to Home Screen</span>
+                        <span>Add to Home Screen</span>
                       </span>
                     </div>
 

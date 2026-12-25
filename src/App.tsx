@@ -2182,6 +2182,9 @@ export default function App() {
                     todayOpenCount={todayOpenCount}
                     todayBookedCount={todayBookedCount}
                     isInstalled={isInstalled}
+                    todayDateStr={todayDateStr}
+                    appointments={appointments}
+                    timeSlots={timeSlots}
                     onStartBooking={() =>
                       handleOpenBooking({
                         date: selectedScheduleDate,
@@ -2193,6 +2196,7 @@ export default function App() {
                     onNavigateDoctors={() => handleSelectPage('doctors')}
                     onNavigateBookings={() => handleSelectPage('bookings')}
                     onOpenInstallModal={() => setIsInstallModalOpen(true)}
+                    onBookWithDoctor={handleBookWithDoctor}
                   />
                 )}
 
