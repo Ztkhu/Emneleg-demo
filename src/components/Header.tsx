@@ -117,9 +117,9 @@ export function Header({
     : 'fixed top-0 inset-x-0 z-40';
   const headerSurfaceClass = isHeroOverlay
     ? isScrolled
-      ? 'bg-[#F6F8F7]/84 dark:bg-[#090C10]/85 backdrop-blur-xl border-b border-slate-900/10 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.35)]'
-      : 'bg-gradient-to-b from-[#F6F8F7]/82 via-[#F6F8F7]/30 to-transparent dark:from-black/60 dark:via-black/20 dark:to-transparent border-b border-transparent'
-    : 'bg-[#F6F8F7]/88 dark:bg-[#090C10]/88 backdrop-blur-xl border-b border-slate-900/10 dark:border-white/10 shadow-[0_4px_18px_-12px_rgba(15,23,42,0.08)] dark:shadow-black/30';
+      ? 'bg-[#F6F8F7]/84 dark:bg-[#090C10]/85 backdrop-blur-xl'
+      : 'bg-gradient-to-b from-[#F6F8F7]/80 via-[#F6F8F7]/28 to-transparent dark:from-black/50 dark:via-black/18 dark:to-transparent'
+    : 'bg-[#F6F8F7]/88 dark:bg-[#090C10]/88 backdrop-blur-xl';
 
   return (
     <header

@@ -2063,7 +2063,7 @@ export default function App() {
           ) : (
             <>
               {/* Dedicated Staff Header Bar */}
-              <header className="fixed top-0 inset-x-0 z-40 bg-white/92 dark:bg-[#111C18]/94 backdrop-blur-md shadow-sm shadow-slate-900/5 dark:shadow-black/30 transition-colors">
+              <header className="fixed top-0 inset-x-0 z-40 bg-white/92 dark:bg-[#111C18]/94 backdrop-blur-xl transition-colors">
                 <div className="max-w-[1260px] mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span

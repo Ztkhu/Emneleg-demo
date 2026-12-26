@@ -59,7 +59,7 @@ export function AdminLockScreen({
   return (
     <div className="min-h-screen flex flex-col">
       {/* Minimal Staff Gate Header */}
-      <header className="fixed top-0 inset-x-0 z-40 bg-white/90 dark:bg-[#111C18]/92 backdrop-blur-md shadow-sm shadow-slate-900/5 dark:shadow-black/30">
+      <header className="fixed top-0 inset-x-0 z-40 bg-white/90 dark:bg-[#111C18]/92 backdrop-blur-xl">
         <div className="max-w-[1200px] mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
           <button
             type="button"
