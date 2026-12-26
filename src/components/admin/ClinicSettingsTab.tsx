@@ -232,8 +232,8 @@ export function ClinicSettingsTab({
       onSubmit={(e) => void handleServiceSubmit(e)}
       className={`${
         isInlineEdit
-          ? 'p-3.5 sm:p-5 bg-[#F4F7F5]/90 dark:bg-[#0E1714]/92 border-y border-[#0F9D76]/30 dark:border-emerald-400/25'
-          : 'p-4 sm:p-6 bg-[#F4F7F5]/80 dark:bg-[#0E1714]/85 border-b border-slate-200/80 dark:border-[#243630]'
+          ? 'p-3.5 sm:p-5 bg-[#E8F4EF]/75 dark:bg-[#172226] rounded-xl'
+          : 'p-4 sm:p-6 bg-[#F4F7F6]/85 dark:bg-[#171F23]/85'
       } space-y-3.5`}
     >
       <div className="flex items-center justify-between gap-2">
@@ -262,7 +262,7 @@ export function ClinicSettingsTab({
               setFormState((prev) => ({ ...prev, name: e.target.value }))
             }
             placeholder="Жишээ: Хүүхдийн ерөнхий үзлэг"
-            className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+            className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           />
         </label>
 
@@ -278,7 +278,7 @@ export function ClinicSettingsTab({
                 category: e.target.value as ServiceCategory,
               }))
             }
-            className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+            className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
             {SERVICE_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
@@ -301,7 +301,7 @@ export function ClinicSettingsTab({
               onChange={(e) =>
                 setFormState((prev) => ({ ...prev, priceMnt: e.target.value }))
               }
-              className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
+              className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 tabular-nums"
             />
           </label>
           <label className="block space-y-1">
@@ -320,7 +320,7 @@ export function ClinicSettingsTab({
                   durationMin: e.target.value,
                 }))
               }
-              className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
+              className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 tabular-nums"
             />
           </label>
         </div>
@@ -337,7 +337,7 @@ export function ClinicSettingsTab({
             setFormState((prev) => ({ ...prev, description: e.target.value }))
           }
           placeholder="Үйлчилгээний товч танилцуулга..."
-          className="w-full px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+          className="w-full px-3 py-2 text-sm bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
         />
       </label>
 
@@ -354,10 +354,10 @@ export function ClinicSettingsTab({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => toggleDoctorInForm(doc.id)}
-                className={`min-h-[36px] px-3 py-1 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+                className={`min-h-[36px] px-3 py-1 text-xs font-semibold rounded-xl transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                   selected
-                    ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-xs'
-                    : 'bg-white dark:bg-[#172520] text-slate-600 dark:text-slate-300 ring-1 ring-slate-900/10 dark:ring-white/10'
+                    ? 'bg-emerald-600 text-white shadow-[0_4px_16px_rgba(5,150,105,0.3)]'
+                    : 'bg-white dark:bg-[#12181B] text-slate-600 dark:text-slate-300 shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)]'
                 }`}
               >
                 {doc.name}
@@ -391,7 +391,7 @@ export function ClinicSettingsTab({
         <button
           type="button"
           onClick={closeServiceForm}
-          className="min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-[#182621] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl cursor-pointer"
+          className="min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] rounded-xl cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
         >
           Болих
         </button>
@@ -404,7 +404,7 @@ export function ClinicSettingsTab({
       {((showServices && servicesTableMissing) ||
         (showHours && settingsTableMissing)) && (
         <GlideIn trigger="mount" duration={0.85} yOffset={16}>
-          <div className="bg-amber-50/92 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-700/40 rounded-2xl p-3.5 sm:p-4 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+          <div className="bg-amber-50/92 dark:bg-amber-950/40 rounded-2xl p-3.5 sm:p-4 shadow-[0_2px_12px_rgba(245,158,11,0.12)] flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
             <Database
               className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
               aria-hidden="true"
@@ -429,7 +429,7 @@ export function ClinicSettingsTab({
       {/* 1. Working Hours & Schedule Settings */}
       {showHours && (
       <GlideIn trigger="mount" duration={0.95} yOffset={24}>
-        <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 p-4 sm:p-6 space-y-4 sm:space-y-5">
+        <div className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] p-4 sm:p-6 space-y-4 sm:space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0B7D5D] dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -476,7 +476,7 @@ export function ClinicSettingsTab({
                 onChange={(e) =>
                   setHoursDraft((prev) => ({ ...prev, openingTime: e.target.value }))
                 }
-                className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#0E1714] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
+                className="w-full min-h-[42px] px-3 py-2 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 tabular-nums"
               />
             </label>
 
@@ -490,7 +490,7 @@ export function ClinicSettingsTab({
                 onChange={(e) =>
                   setHoursDraft((prev) => ({ ...prev, closingTime: e.target.value }))
                 }
-                className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#0E1714] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
+                className="w-full min-h-[42px] px-3 py-2 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 tabular-nums"
               />
             </label>
 
@@ -507,7 +507,7 @@ export function ClinicSettingsTab({
                     lunchStart: e.target.value || undefined,
                   }))
                 }
-                className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#0E1714] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
+                className="w-full min-h-[42px] px-3 py-2 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 tabular-nums"
               />
             </label>
 
@@ -524,7 +524,7 @@ export function ClinicSettingsTab({
                     lunchEnd: e.target.value || undefined,
                   }))
                 }
-                className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#0E1714] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
+                className="w-full min-h-[42px] px-3 py-2 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 tabular-nums"
               />
             </label>
 
@@ -540,7 +540,7 @@ export function ClinicSettingsTab({
                     slotIntervalMin: Number(e.target.value) || 30,
                   }))
                 }
-                className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#0E1714] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+                className="w-full min-h-[42px] px-3 py-2 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 {SLOT_INTERVAL_OPTIONS.map((min) => (
                   <option key={min} value={min}>
@@ -585,7 +585,7 @@ export function ClinicSettingsTab({
           )}
 
           {/* Live Slot Preview */}
-          <div className="pt-3 border-t border-slate-100 dark:border-[#22342E] space-y-2">
+          <div className="pt-2 space-y-2">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Урьдчилан харах — Үйлчлүүлэгчид харагдах цагийн сонголтууд (
               {previewSlots.length})
@@ -594,7 +594,7 @@ export function ClinicSettingsTab({
               {previewSlots.map((slot) => (
                 <span
                   key={slot}
-                  className="px-2.5 py-1 rounded-lg bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/70 dark:border-[#243630] font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200 tabular-nums"
+                  className="px-2.5 py-1 rounded-lg bg-[#F4F7F6] dark:bg-[#171F23] font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200 tabular-nums"
                 >
                   {slot}
                 </span>
@@ -608,8 +608,8 @@ export function ClinicSettingsTab({
       {/* 2. Services & Prices Management */}
       {showServices && (
       <GlideIn trigger="mount" delay={showHours ? 0.08 : 0} duration={0.95} yOffset={24}>
-        <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden">
-          <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-[#22342E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] overflow-hidden">
+          <div className="p-4 sm:p-6 bg-[#F4F7F6]/65 dark:bg-[#171F23]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0B7D5D] dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <Settings className="w-4 h-4" aria-hidden="true" />
@@ -638,7 +638,7 @@ export function ClinicSettingsTab({
           {formOpen && !formState.id && renderServiceForm(false)}
 
           {/* Mobile Vertical Cards (No horizontal scroll) */}
-          <div className="md:hidden divide-y divide-slate-100 dark:divide-[#22342E]">
+          <div className="md:hidden p-2.5 space-y-2.5">
             {services.length === 0 ? (
               <div className="p-8 text-center">
                 <p className="text-sm font-semibold text-[#1E293B] dark:text-slate-100">
@@ -659,10 +659,10 @@ export function ClinicSettingsTab({
                 return (
                   <div
                     key={srv.id}
-                    className={`p-3.5 space-y-3 transition-colors ${
+                    className={`p-3.5 rounded-xl space-y-3 transition-colors ${
                       isActive
-                        ? ''
-                        : 'bg-slate-50/70 dark:bg-[#0E1714]/55 opacity-80'
+                        ? 'bg-[#F4F7F6]/75 dark:bg-[#171F23]/85'
+                        : 'bg-[#F4F7F6]/45 dark:bg-[#171F23]/45 opacity-80'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2.5">
@@ -771,7 +771,7 @@ export function ClinicSettingsTab({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[680px] text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-[#243630] bg-[#F8FAFC] dark:bg-[#0E1714] text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <tr className="bg-[#F4F7F6] dark:bg-[#171F23] text-xs font-semibold text-slate-500 dark:text-slate-400">
                   <th className="py-3.5 px-4">Үйлчилгээ</th>
                   <th className="py-3.5 px-4">Төрөл</th>
                   <th className="py-3.5 px-4 text-center">Хугацаа</th>
@@ -780,7 +780,7 @@ export function ClinicSettingsTab({
                   <th className="py-3.5 px-4 text-right">Үйлдэл</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#22342E] text-sm">
+              <tbody className="text-sm [&>tr:nth-child(even)]:bg-[#F4F7F6]/45 dark:[&>tr:nth-child(even)]:bg-[#171F23]/45">
                 {services.map((srv) => {
                   const isActive = srv.isActive !== false;
                   const confirmingDelete = confirmDeleteId === srv.id;

@@ -55,9 +55,9 @@ export function BookingDetailModal({
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ duration: 1.15, ease: GRACEFUL_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#131F1B] w-full max-w-lg max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden"
+            className="bg-white/95 dark:bg-[#12181B]/95 backdrop-blur-xl w-full max-w-lg max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-[0_18px_48px_rgba(15,23,42,0.22)] dark:shadow-[0_18px_52px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden"
           >
-        <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3">
+        <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="font-mono text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400">
               {appointment.code}
@@ -73,7 +73,7 @@ export function BookingDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Хаах"
-            className="w-10 h-10 rounded-xl border border-slate-200 dark:border-[#283B35] text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#1A2A24] inline-flex items-center justify-center cursor-pointer shrink-0"
+            className="w-10 h-10 rounded-xl bg-[#F4F7F6] dark:bg-[#1A2226] text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white hover:bg-[#E6F7F1] dark:hover:bg-[#222C31] inline-flex items-center justify-center cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
             <X className="w-4 h-4" />
           </button>
@@ -87,7 +87,7 @@ export function BookingDetailModal({
             <StatusLabel status={appointment.status} />
           </div>
 
-          <dl className="bg-[#F4F7F5] dark:bg-[#0E1714] rounded-2xl border border-slate-200/70 dark:border-[#243630] p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 text-xs sm:text-sm">
+          <dl className="bg-[#F4F7F6] dark:bg-[#171F23] rounded-2xl p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 text-xs sm:text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-slate-500 dark:text-slate-400 shrink-0">Үйлчилгээ</dt>
               <dd className="font-semibold text-[#1E293B] dark:text-slate-100 text-right min-w-0 break-words">
@@ -117,7 +117,7 @@ export function BookingDetailModal({
                 {service ? formatMnt(service.priceMnt) : ''}
               </dd>
             </div>
-            <div className="pt-2 border-t border-slate-200/80 dark:border-[#22342E] flex justify-between gap-4">
+            <div className="pt-2 flex justify-between gap-4">
               <dt className="text-slate-500 dark:text-slate-400 shrink-0">Үйлчлүүлэгч</dt>
               <dd className="font-semibold text-[#1E293B] dark:text-slate-100 text-right min-w-0 break-words">
                 {appointment.patientName}
@@ -149,12 +149,12 @@ export function BookingDetailModal({
                 </dd>
               </div>
             )}
-            <div className="pt-2 border-t border-slate-200/80 dark:border-[#22342E]">
+            <div className="pt-2">
               <dt className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
                 Шинж тэмдэг / Тэмдэглэл
               </dt>
               {appointment.notes?.trim() ? (
-                <dd className="text-[#1E293B] dark:text-slate-100 bg-white/80 dark:bg-[#14221D] border border-slate-200/80 dark:border-[#243630] rounded-xl p-2.5 sm:p-3 leading-relaxed break-words">
+                <dd className="text-[#1E293B] dark:text-slate-100 bg-white/90 dark:bg-[#12181B]/80 rounded-xl p-2.5 sm:p-3 leading-relaxed break-words shadow-[0_1px_6px_rgba(15,23,42,0.04)]">
                   {appointment.notes}
                 </dd>
               ) : (
@@ -166,7 +166,7 @@ export function BookingDetailModal({
           </dl>
         </div>
 
-        <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-200/80 dark:border-[#22342E] bg-white dark:bg-[#131F1B] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+        <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-[#F4F7F6]/80 dark:bg-[#171F23]/85 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
           {allowAdminActions && onUpdateStatus ? (
             appointment.status !== 'Цуцлагдсан' ? (
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
@@ -191,7 +191,7 @@ export function BookingDetailModal({
                     onUpdateStatus(appointment.id, 'Цуцлагдсан');
                     onClose();
                   }}
-                  className="w-full sm:w-auto min-h-[42px] sm:min-h-[48px] px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800/70 rounded-xl transition-colors cursor-pointer"
+                  className="w-full sm:w-auto min-h-[42px] sm:min-h-[48px] px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 rounded-xl transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/60"
                 >
                   <span className="sm:hidden">Захиалга цуцлах</span>
                   <span className="hidden sm:inline">

@@ -14,10 +14,10 @@ export function ThemeSwitch({ isDark, onToggleDark }: ThemeSwitchProps) {
         isDark ? 'Өдрийн горим руу шилжих' : 'Шөнийн горим руу шилжих'
       }
       title={isDark ? 'Өдрийн горим руу шилжих' : 'Шөнийн горим руу шилжих'}
-      className={`relative inline-flex items-center w-[72px] h-10 p-[3px] rounded-full border transition-colors duration-300 shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D76] ${
+      className={`relative inline-flex items-center w-[72px] h-10 p-[3px] rounded-full transition-colors duration-300 shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D76] ${
         isDark
-          ? 'bg-[#0D1714] border-[#263C34] shadow-inner shadow-black/60'
-          : 'bg-[#E6F7F1] border-[#BBE5D4] shadow-inner shadow-emerald-950/10'
+          ? 'bg-[#12181B]/90 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.4)]'
+          : 'bg-white/90 backdrop-blur-md shadow-[0_2px_12px_rgba(15,23,42,0.08)]'
       }`}
     >
       {/* Circular Sliding Thumb */}

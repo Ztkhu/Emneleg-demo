@@ -35,7 +35,7 @@ export function MobileBottomBar({
   return (
     <nav
       aria-label="Гар утасны шуурхай цэс"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/96 dark:bg-[#111C18]/96 backdrop-blur-lg border-t border-slate-900/6 dark:border-white/8 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.4)] pb-[max(0.35rem,env(safe-area-inset-bottom))]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/92 dark:bg-[#12181B]/90 backdrop-blur-xl shadow-[0_-4px_20px_rgba(15,23,42,0.06)] dark:shadow-[0_-6px_24px_rgba(0,0,0,0.4)] pb-[max(0.35rem,env(safe-area-inset-bottom))]"
     >
       <div className="grid grid-cols-5 px-1.5 pt-1">
         <button

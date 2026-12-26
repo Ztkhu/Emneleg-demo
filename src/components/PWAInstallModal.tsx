@@ -55,7 +55,7 @@ export function PWAInstallModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ duration: 1.15, ease: GRACEFUL_EASE }}
-            className="bg-white dark:bg-[#131F1B] w-full sm:max-w-lg max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden"
+            className="bg-white/95 dark:bg-[#12181B]/95 backdrop-blur-xl w-full sm:max-w-lg max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-[0_18px_48px_rgba(15,23,42,0.22)] dark:shadow-[0_18px_52px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
         {/* Mobile grab handle */}
@@ -64,7 +64,7 @@ export function PWAInstallModal({
         </div>
 
         {/* Sticky Modal Header */}
-        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <motion.img
               initial={{ scale: 0.85, opacity: 0 }}
@@ -90,7 +90,7 @@ export function PWAInstallModal({
             type="button"
             onClick={onClose}
             aria-label="Хаах"
-            className="w-10 h-10 rounded-xl border border-slate-200 dark:border-[#283B35] text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#1A2A24] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            className="w-10 h-10 rounded-xl bg-[#F4F7F6] dark:bg-[#1A2226] text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white hover:bg-[#E6F7F1] dark:hover:bg-[#222C31] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
             <X className="w-4 h-4" />
           </button>
@@ -99,7 +99,7 @@ export function PWAInstallModal({
         {/* Scrollable Content */}
         <div className="p-3.5 sm:p-6 overflow-y-auto flex-1 space-y-3 sm:space-y-4">
           {/* App Value Banner */}
-          <div className="p-3 sm:p-4 rounded-2xl bg-[#E6F7F1]/75 dark:bg-emerald-950/35 ring-1 ring-[#0F9D76]/20 flex items-start gap-2.5 sm:gap-3">
+          <div className="p-3 sm:p-4 rounded-2xl bg-[#E6F7F1]/85 dark:bg-emerald-950/45 flex items-start gap-2.5 sm:gap-3">
             <Smartphone
               className="w-5 h-5 text-[#0F9D76] dark:text-emerald-400 mt-0.5 shrink-0"
               aria-hidden="true"
@@ -117,7 +117,7 @@ export function PWAInstallModal({
           </div>
 
           {isInstalled && (
-            <div className="p-3 sm:p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300">
+            <div className="p-3 sm:p-4 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/55 flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300">
               <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
               <span>Таны төхөөрөмж дээр апп хэлбэрээр суусан байна.</span>
             </div>
@@ -140,10 +140,10 @@ export function PWAInstallModal({
           <div className="space-y-2.5 sm:space-y-3">
             {/* Android Card */}
             <div
-              className={`p-3.5 sm:p-5 rounded-2xl ring-1 transition-colors ${
+              className={`p-3.5 sm:p-5 rounded-2xl transition-colors ${
                 isAndroid
-                  ? 'bg-[#E6F7F1]/55 dark:bg-emerald-950/30 ring-[#0F9D76]/45'
-                  : 'bg-[#F4F7F5] dark:bg-[#0E1714] ring-slate-200/80 dark:ring-[#243630]'
+                  ? 'bg-[#E6F7F1]/80 dark:bg-emerald-950/45 shadow-[0_2px_12px_rgba(5,150,105,0.12)]'
+                  : 'bg-[#F4F7F6] dark:bg-[#171F23]'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-2">
@@ -163,7 +163,7 @@ export function PWAInstallModal({
                   </span>
                   <span>
                     Хөтчийн баруун дээд буланд байрлах{' '}
-                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white dark:bg-[#172520] font-bold text-[#1E293B] dark:text-white ring-1 ring-slate-900/10 dark:ring-white/10">
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white/90 dark:bg-[#1F292E] shadow-[0_1px_5px_rgba(15,23,42,0.06)] font-bold text-[#1E293B] dark:text-white">
                       <MoreVertical className="w-3.5 h-3.5" aria-hidden="true" />
                       цэс
                     </span>{' '}
@@ -187,10 +187,10 @@ export function PWAInstallModal({
 
             {/* iOS Safari Card */}
             <div
-              className={`p-3.5 sm:p-5 rounded-2xl ring-1 transition-colors ${
+              className={`p-3.5 sm:p-5 rounded-2xl transition-colors ${
                 isIOS
-                  ? 'bg-[#E6F7F1]/55 dark:bg-emerald-950/30 ring-[#0F9D76]/45'
-                  : 'bg-[#F4F7F5] dark:bg-[#0E1714] ring-slate-200/80 dark:ring-[#243630]'
+                  ? 'bg-[#E6F7F1]/80 dark:bg-emerald-950/45 shadow-[0_2px_12px_rgba(5,150,105,0.12)]'
+                  : 'bg-[#F4F7F6] dark:bg-[#171F23]'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-2">
@@ -210,7 +210,7 @@ export function PWAInstallModal({
                   </span>
                   <span>
                     Safari хөтчийн доод хэсгийн{' '}
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white dark:bg-[#172520] font-bold text-[#1E293B] dark:text-white ring-1 ring-slate-900/10 dark:ring-white/10">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/90 dark:bg-[#1F292E] shadow-[0_1px_5px_rgba(15,23,42,0.06)] font-bold text-[#1E293B] dark:text-white">
                       <Share className="w-3.5 h-3.5" aria-hidden="true" />
                       Share (↑)
                     </span>{' '}
@@ -235,7 +235,7 @@ export function PWAInstallModal({
         </div>
 
         {/* Sticky Modal Footer */}
-        <div className="px-4 sm:px-6 py-3 sm:py-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-200/80 dark:border-[#22342E] bg-white dark:bg-[#131F1B] shrink-0">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-[#F4F7F6]/80 dark:bg-[#171F23]/85 shrink-0">
           <button
             type="button"
             onClick={onClose}

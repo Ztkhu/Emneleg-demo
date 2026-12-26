@@ -79,7 +79,7 @@ export function AdminLockScreen({
           initial={{ opacity: 0, y: 32, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 1.05, ease: GRACEFUL_EASE }}
-          className="w-full max-w-md bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md rounded-3xl p-5 sm:p-8 shadow-2xl shadow-slate-900/12 dark:shadow-black/55 ring-1 ring-slate-900/8 dark:ring-white/10 space-y-4 sm:space-y-6"
+          className="w-full max-w-md bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-3xl p-5 sm:p-8 shadow-[0_12px_36px_rgba(15,23,42,0.1)] dark:shadow-[0_14px_40px_rgba(0,0,0,0.45)] space-y-4 sm:space-y-6"
         >
           <div className="flex flex-col items-center text-center">
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(15,157,118,0.42)] mb-3 sm:mb-4">
@@ -125,13 +125,13 @@ export function AdminLockScreen({
                 setError('');
               }}
               placeholder="••••"
-              className="w-full min-h-[48px] sm:min-h-[54px] px-4 py-2.5 sm:py-3 text-center font-mono text-2xl font-bold tracking-[0.55em] bg-[#F8FAFC] dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-2xl text-[#1E293B] dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600 focus:outline-none focus:border-[#0F9D76] focus:ring-2 focus:ring-[#0F9D76]/25"
+              className="w-full min-h-[48px] sm:min-h-[54px] px-4 py-2.5 sm:py-3 text-center font-mono text-2xl font-bold tracking-[0.55em] bg-[#F4F7F6] dark:bg-[#171F23] rounded-2xl text-[#1E293B] dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             />
 
             {error && (
               <div
                 role="alert"
-                className="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300 text-center"
+                className="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300 text-center"
               >
                 {error}
               </div>
@@ -144,7 +144,7 @@ export function AdminLockScreen({
                   key={digit}
                   type="button"
                   onClick={() => handleDigitTap(digit)}
-                  className="h-11 sm:h-12 rounded-xl bg-[#F4F7F5] dark:bg-[#172520] hover:bg-[#E6F7F1] dark:hover:bg-[#1E312B] text-base font-display font-bold text-[#1E293B] dark:text-slate-100 ring-1 ring-slate-900/5 dark:ring-white/10 transition-colors cursor-pointer tabular-nums"
+                  className="h-11 sm:h-12 rounded-xl bg-[#F4F7F6] dark:bg-[#171F23] hover:bg-[#E6F7F1] dark:hover:bg-[#1D282C] text-base font-display font-bold text-[#1E293B] dark:text-slate-100 shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] transition-colors cursor-pointer tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                 >
                   {digit}
                 </button>
@@ -155,21 +155,21 @@ export function AdminLockScreen({
                   setPin('');
                   setError('');
                 }}
-                className="h-11 sm:h-12 rounded-xl bg-[#F4F7F5] dark:bg-[#172520] hover:bg-slate-200/70 dark:hover:bg-[#1E312B] text-xs font-semibold text-slate-600 dark:text-slate-300 ring-1 ring-slate-900/5 dark:ring-white/10 transition-colors cursor-pointer"
+                className="h-11 sm:h-12 rounded-xl bg-[#F4F7F6] dark:bg-[#171F23] hover:bg-slate-200/70 dark:hover:bg-[#1D282C] text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 Цэвэрлэх
               </button>
               <button
                 type="button"
                 onClick={() => handleDigitTap('0')}
-                className="h-11 sm:h-12 rounded-xl bg-[#F4F7F5] dark:bg-[#172520] hover:bg-[#E6F7F1] dark:hover:bg-[#1E312B] text-base font-display font-bold text-[#1E293B] dark:text-slate-100 ring-1 ring-slate-900/5 dark:ring-white/10 transition-colors cursor-pointer tabular-nums"
+                className="h-11 sm:h-12 rounded-xl bg-[#F4F7F6] dark:bg-[#171F23] hover:bg-[#E6F7F1] dark:hover:bg-[#1D282C] text-base font-display font-bold text-[#1E293B] dark:text-slate-100 shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] transition-colors cursor-pointer tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 0
               </button>
               <button
                 type="button"
                 onClick={handleBackspace}
-                className="h-11 sm:h-12 rounded-xl bg-[#F4F7F5] dark:bg-[#172520] hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300 ring-1 ring-slate-900/5 dark:ring-white/10 transition-colors cursor-pointer"
+                className="h-11 sm:h-12 rounded-xl bg-[#F4F7F6] dark:bg-[#171F23] hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300 shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 Устгах
               </button>
@@ -177,13 +177,13 @@ export function AdminLockScreen({
 
             <button
               type="submit"
-              className="w-full min-h-[44px] sm:min-h-[50px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_3px_12px_rgba(15,157,118,0.4)] hover:shadow-[0_5px_16px_rgba(15,157,118,0.5)] rounded-xl transition-all cursor-pointer"
+              className="w-full min-h-[44px] sm:min-h-[50px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] hover:shadow-[0_6px_20px_rgba(5,150,105,0.4)] rounded-xl transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               Түгжээ тайлах
             </button>
           </form>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-[#22342E] flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="pt-3 mt-1 rounded-xl bg-[#F4F7F6]/80 dark:bg-[#171F23]/75 px-3 py-2 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck
                 className="w-4 h-4 text-[#0F9D76] dark:text-emerald-400 shrink-0"

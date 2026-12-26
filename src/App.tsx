@@ -2001,7 +2001,7 @@ export default function App() {
         }`}
       >
         {isMapsQuotaExceeded && (
-          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+          <div className="bg-amber-50 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-[0_2px_10px_rgba(245,158,11,0.14)]">
             <span>
               Google Maps Platform quota reached. If you are the app owner,
               visit{' '}
@@ -2042,7 +2042,7 @@ export default function App() {
               transition={{ duration: 0.95, ease: GRACEFUL_EASE }}
               role="status"
               aria-live="polite"
-              className="fixed bottom-20 md:bottom-5 right-3.5 sm:right-5 left-3.5 sm:left-auto z-50 sm:max-w-sm bg-[#1E293B] dark:bg-[#192823] text-white text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl shadow-lg border border-slate-700 dark:border-[#2A4038]"
+              className="fixed bottom-20 md:bottom-5 right-3.5 sm:right-5 left-3.5 sm:left-auto z-50 sm:max-w-sm bg-[#1E293B] dark:bg-[#171F23] text-white text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl shadow-[0_8px_28px_rgba(0,0,0,0.28)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
             >
               {toastMessage}
             </motion.div>
@@ -2102,7 +2102,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleExitAdmin}
-                      className="inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#1E293B] dark:text-slate-100 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-300 shadow-sm shadow-slate-900/8 dark:shadow-black/30 ring-1 ring-slate-900/8 dark:ring-white/10 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold rounded-xl bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md text-[#1E293B] dark:text-slate-100 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-300 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] transition-all whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                     >
                       <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span className="hidden sm:inline">

@@ -123,7 +123,7 @@ export function NotificationDrawer({
             exit={{ opacity: 0, y: 24, scale: 0.97 }}
             transition={{ duration: 1.05, ease: GRACEFUL_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-md max-h-[86dvh] bg-white dark:bg-[#131F1B] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden"
+            className="w-full sm:max-w-md max-h-[86dvh] bg-white/95 dark:bg-[#12181B]/95 backdrop-blur-xl rounded-t-3xl sm:rounded-2xl shadow-[0_18px_48px_rgba(15,23,42,0.22)] dark:shadow-[0_18px_52px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden"
           >
             {/* Mobile Drag Handle */}
             <div className="sm:hidden pt-3 pb-1 flex justify-center shrink-0">
@@ -131,7 +131,7 @@ export function NotificationDrawer({
             </div>
 
             {/* Header */}
-            <div className="shrink-0 px-4 sm:px-5 py-3 sm:py-3.5 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3">
+            <div className="shrink-0 px-4 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <h2
@@ -167,7 +167,7 @@ export function NotificationDrawer({
                   type="button"
                   onClick={onClose}
                   aria-label="Мэдэгдлийн цонх хаах"
-                  className="w-10 h-10 rounded-xl border border-slate-200 dark:border-[#283B35] text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#1A2A24] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  className="w-10 h-10 rounded-xl bg-[#F4F7F6] dark:bg-[#1A2226] text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white hover:bg-[#E6F7F1] dark:hover:bg-[#222C31] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -177,7 +177,7 @@ export function NotificationDrawer({
             {/* Body */}
             <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-5 space-y-3 sm:space-y-4">
               {/* PWA Browser Push Permission Opt-In Card */}
-              <div className="p-3 sm:p-3.5 rounded-2xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] space-y-2.5">
+              <div className="p-3 sm:p-3.5 rounded-2xl bg-[#F4F7F6] dark:bg-[#171F23] space-y-2.5">
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="flex items-start gap-2.5 min-w-0">
                     <span className="w-9 h-9 rounded-xl bg-[#E6F7F1] dark:bg-emerald-950/70 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -223,7 +223,7 @@ export function NotificationDrawer({
                 </div>
 
                 {showIOSGuide && (
-                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-[#172520] border border-slate-200/80 dark:border-[#243630] text-xs font-semibold text-[#1E293B] dark:text-slate-200">
+                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white/90 dark:bg-[#12181B]/90 text-xs font-semibold text-[#1E293B] dark:text-slate-200 shadow-[0_2px_8px_rgba(15,23,42,0.05)]">
                     <Share
                       className="w-4 h-4 text-[#0B7D5D] dark:text-emerald-400 shrink-0"
                       aria-hidden="true"
@@ -252,7 +252,7 @@ export function NotificationDrawer({
                     <button
                       type="button"
                       onClick={onSendTestNotification}
-                      className="min-h-[38px] px-3 py-1.5 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-white dark:bg-[#172520] hover:bg-[#E6F7F1] dark:hover:bg-[#1E312B] border border-[#0F9D76]/30 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                      className="min-h-[38px] px-3 py-1.5 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-white/90 dark:bg-[#12181B]/90 hover:bg-[#E6F7F1] dark:hover:bg-[#1E282D] shadow-[0_2px_8px_rgba(15,23,42,0.06)] rounded-xl transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                     >
                       Туршилтын мэдэгдэл илгээх
                     </button>
@@ -272,14 +272,14 @@ export function NotificationDrawer({
                     return (
                       <article
                         key={notif.id}
-                        className={`p-3.5 sm:p-4 rounded-2xl border transition-colors space-y-2 ${
+                        className={`p-3.5 sm:p-4 rounded-2xl transition-colors space-y-2 shadow-[0_2px_12px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.3)] ${
                           isCancelled
                             ? isUnread
-                              ? 'bg-rose-50/80 dark:bg-rose-950/35 border-rose-300/70 dark:border-rose-700/50'
-                              : 'bg-white dark:bg-[#172520] border-slate-200/80 dark:border-[#243630]'
+                              ? 'bg-rose-50/90 dark:bg-rose-950/45'
+                              : 'bg-[#F4F7F6] dark:bg-[#171F23]'
                             : isUnread
-                              ? 'bg-[#E6F7F1]/70 dark:bg-emerald-950/35 border-[#0F9D76]/45 dark:border-emerald-500/40'
-                              : 'bg-white dark:bg-[#172520] border-slate-200/80 dark:border-[#243630]'
+                              ? 'bg-[#E6F7F1]/85 dark:bg-emerald-950/45'
+                              : 'bg-[#F4F7F6] dark:bg-[#171F23]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 text-xs">
@@ -350,10 +350,10 @@ export function NotificationDrawer({
                     return (
                       <article
                         key={promo.id}
-                        className={`p-3.5 sm:p-4 rounded-2xl border transition-colors space-y-2 sm:space-y-2.5 ${
+                        className={`p-3.5 sm:p-4 rounded-2xl transition-colors space-y-2 sm:space-y-2.5 shadow-[0_2px_12px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.3)] ${
                           isUnread
-                            ? 'bg-[#E6F7F1]/55 dark:bg-emerald-950/30 border-[#0F9D76]/35 dark:border-emerald-500/35'
-                            : 'bg-white dark:bg-[#172520] border-slate-200/80 dark:border-[#243630]'
+                            ? 'bg-[#E6F7F1]/80 dark:bg-emerald-950/40'
+                            : 'bg-[#F4F7F6] dark:bg-[#171F23]'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

@@ -106,7 +106,7 @@ export function DoctorsSection({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Эмчийн нэр эсвэл чиглэл хайх"
               aria-label="Эмч хайх"
-              className="w-full h-11 sm:h-12 pl-5 pr-12 rounded-full bg-white/95 dark:bg-[#131F1B]/95 text-[13px] sm:text-sm text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-[0_4px_18px_rgba(15,23,42,0.05)] dark:shadow-black/30 ring-1 ring-slate-900/6 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]/60 transition-shadow"
+              className="w-full h-11 sm:h-12 pl-5 pr-12 rounded-full bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md text-[13px] sm:text-sm text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 transition-shadow"
             />
             {searchQuery ? (
               <button
@@ -143,15 +143,15 @@ export function DoctorsSection({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedSpecialty(spec)}
-                  className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                     active
-                      ? 'bg-white dark:bg-[#1A2B25] text-[#1E293B] dark:text-white font-semibold shadow-[0_4px_14px_rgba(15,23,42,0.08)] dark:shadow-black/40 ring-1 ring-[#0F9D76]/30'
-                      : 'bg-white/55 dark:bg-[#131F1B]/60 text-slate-600 dark:text-slate-300 ring-1 ring-slate-900/10 dark:ring-white/10 hover:bg-white dark:hover:bg-[#172520]'
+                      ? 'bg-emerald-600 text-white font-semibold shadow-[0_4px_16px_rgba(5,150,105,0.3)]'
+                      : 'bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md text-slate-600 dark:text-slate-300 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] hover:bg-white dark:hover:bg-[#1A2226]'
                   }`}
                 >
                   <span>{spec}</span>
                   {active && (
-                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">
+                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-white/20 text-white text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">
                       {count}
                     </span>
                   )}
@@ -163,7 +163,7 @@ export function DoctorsSection({
 
         {/* Horizontal Doctor Cards */}
         {filteredDoctors.length === 0 ? (
-          <div className="bg-white/92 dark:bg-[#131F1B]/92 rounded-2xl p-8 text-center shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10">
+          <div className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl p-8 text-center shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)]">
             <p className="text-sm font-medium text-[#1E293B] dark:text-slate-100">
               Тохирох эмч олдсонгүй
             </p>
@@ -207,7 +207,7 @@ export function DoctorsSection({
                       transition: { duration: 0.35, ease: GRACEFUL_EASE },
                     }}
                     onClick={() => onBookWithDoctor(doctor)}
-                    className="w-full bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 shadow-[0_6px_22px_rgba(15,23,42,0.05)] dark:shadow-black/35 ring-1 ring-slate-900/5 dark:ring-white/10 hover:ring-[#0F9D76]/35 hover:shadow-[0_10px_28px_rgba(15,157,118,0.1)] transition-all cursor-pointer group"
+                    className="w-full bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] dark:hover:bg-[#171F23] transition-all cursor-pointer group"
                   >
                     {/* Square Rounded Portrait */}
                     <div className="w-[76px] h-[76px] sm:w-[90px] sm:h-[90px] rounded-2xl bg-[#E6F7F1] dark:bg-[#1A2B25] overflow-hidden shrink-0">
@@ -267,7 +267,7 @@ export function DoctorsSection({
                                 value={openToday}
                                 durationMs={1200}
                               />{' '}
-                              сул
+                              цаг байна
                             </>
                           ) : (
                             'Өнөөдөр дүүрсэн'
@@ -284,7 +284,7 @@ export function DoctorsSection({
                         e.stopPropagation();
                         onBookWithDoctor(doctor);
                       }}
-                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-full shrink-0 inline-flex items-center justify-center text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] group-hover:from-[#17C997] group-hover:to-[#0D8E6A] shadow-[0_3px_12px_rgba(15,157,118,0.32)] transition-all cursor-pointer"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-full shrink-0 inline-flex items-center justify-center text-white bg-emerald-600 group-hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                     >
                       <CalendarPlus
                         className="w-[18px] h-[18px]"

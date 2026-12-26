@@ -118,10 +118,9 @@ export function HeroSection({
                     transition: { duration: 0.25, ease: GRACEFUL_EASE },
                   }}
                   whileTap={{ scale: 0.96 }}
-                  style={{ boxShadow: 'var(--shadow-menu)' }}
-                  className="w-full min-h-[76px] sm:min-h-[92px] py-3 sm:py-4 px-1.5 sm:px-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full min-h-[76px] sm:min-h-[92px] py-3 sm:py-4 px-1.5 sm:px-4 rounded-2xl bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex flex-col items-center justify-center gap-2 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
-                  <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-[#0F766E]/8 dark:bg-emerald-400/14 border border-[#0F766E]/12 dark:border-emerald-300/20 text-[#0F766E] dark:text-emerald-300 inline-flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-[#0F766E]/10 dark:bg-emerald-400/14 text-[#0F766E] dark:text-emerald-300 inline-flex items-center justify-center shrink-0">
                     <Icon
                       className="w-[18px] h-[18px] sm:w-5 sm:h-5"
                       strokeWidth={1.75}
@@ -149,7 +148,7 @@ export function HeroSection({
           delay={0.08}
           duration={0.85}
           yOffset={18}
-          className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+          className="rounded-3xl bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
         >
           <div className="rounded-2xl bg-gradient-to-r from-[#0F766E] via-[#0D8374] to-[#059669] dark:from-[#0B5A45] dark:via-[#0E7458] dark:to-[#0B7D5D] px-4 py-3.5 text-white shadow-[0_8px_22px_-10px_rgba(15,118,110,0.45)] space-y-1 flex-1 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs sm:text-[13px] font-medium tabular-nums">
@@ -179,7 +178,7 @@ export function HeroSection({
               type="button"
               onClick={onStartBooking}
               whileTap={{ scale: 0.98 }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 text-[13px] sm:text-sm font-semibold text-white bg-gradient-to-br from-[#0F766E] to-[#059669] dark:from-[#14B88A] dark:to-[#0B7D5D] hover:opacity-95 shadow-[0_6px_16px_-6px_rgba(15,118,110,0.45)] rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F766E]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 text-[13px] sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <span>Цаг захиалах</span>
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -189,7 +188,7 @@ export function HeroSection({
               type="button"
               onClick={onScrollToSchedule}
               whileTap={{ scale: 0.98 }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 text-[13px] sm:text-sm font-medium text-[var(--text-primary)] bg-[var(--bg-surface-muted)] hover:bg-[#0F766E]/10 dark:hover:bg-emerald-400/12 border border-[var(--border-subtle)] rounded-full transition-colors whitespace-nowrap cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 text-[13px] sm:text-sm font-medium text-[var(--text-primary)] bg-[#EEF2F0] dark:bg-[#1A2328] hover:bg-[#E4ECE8] dark:hover:bg-[#222D33] rounded-full transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <CalendarDays
                 className="w-4 h-4 text-[#0F766E] dark:text-emerald-400 shrink-0"
@@ -231,8 +230,7 @@ export function HeroSection({
                     y: -2,
                     transition: { duration: 0.25, ease: GRACEFUL_EASE },
                   }}
-                  style={{ boxShadow: 'var(--shadow-card)' }}
-                  className="bg-[var(--bg-surface)] rounded-2xl p-3 sm:p-3.5 border border-[var(--border-subtle)] hover:border-[var(--border-accent)] flex items-center gap-3.5 transition-colors"
+                  className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl p-3 sm:p-3.5 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center gap-3.5 transition-all"
                 >
                   <div className="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl overflow-hidden bg-[#E7F2EE] dark:bg-[#1A2B25] shrink-0">
                     {!imgFailed ? (
@@ -277,7 +275,7 @@ export function HeroSection({
                       onBookWithDoctor ? onBookWithDoctor(doctor) : onStartBooking()
                     }
                     aria-label={`${doctor.name} эмчид цаг захиалах`}
-                    className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#0F766E] to-[#059669] dark:from-[#14B88A] dark:to-[#0B7D5D] hover:opacity-95 text-white shadow-[0_4px_12px_-4px_rgba(15,118,110,0.42)] inline-flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer"
+                    className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_4px_16px_rgba(5,150,105,0.3)] inline-flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <CalendarPlus
                       className="w-[18px] h-[18px]"
@@ -298,7 +296,7 @@ export function HeroSection({
               trigger="scroll"
               duration={0.85}
               yOffset={18}
-              className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-accent)] shadow-[var(--shadow-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="p-4 sm:p-5 rounded-2xl bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <img
@@ -320,7 +318,7 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={onOpenInstallModal}
-                className="w-full sm:w-auto min-h-[40px] px-4 py-2 inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-semibold text-white bg-gradient-to-br from-[#0F766E] to-[#059669] dark:from-[#14B88A] dark:to-[#0B7D5D] hover:opacity-95 shadow-[0_4px_12px_-4px_rgba(15,118,110,0.4)] rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="w-full sm:w-auto min-h-[40px] px-4 py-2 inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Апп суулгах</span>

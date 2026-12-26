@@ -86,6 +86,7 @@ export function Header({
   }, [userMenuOpen]);
 
   const navItems: Array<{ id: PatientPage; label: string }> = [
+    { id: 'home', label: 'Нүүр' },
     { id: 'services', label: 'Үйлчилгээ' },
     { id: 'doctors', label: 'Эмч нар' },
     { id: 'schedule', label: 'Цагийн хуваарь' },
@@ -136,7 +137,7 @@ export function Header({
           className="inline-flex items-center gap-1.5 sm:gap-2.5 text-sm sm:text-lg font-bold tracking-tight whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] dark:focus-visible:ring-emerald-400 rounded-lg text-[var(--text-primary)] transition-colors"
         >
           <span
-            className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 transition-colors bg-[#0F766E]/10 dark:bg-emerald-400/18 border border-[#0F766E]/18 dark:border-emerald-300/30 text-[#0F766E] dark:text-emerald-300 backdrop-blur-md"
+            className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 transition-colors bg-[#0F766E]/12 dark:bg-emerald-400/18 text-[#0F766E] dark:text-emerald-300 backdrop-blur-md"
             aria-hidden="true"
           >
             <svg
@@ -191,11 +192,11 @@ export function Header({
                 ? `Мэдэгдэл (${unreadNotificationCount} шинэ)`
                 : 'Мэдэгдэл ба урамшуулал'
             }
-            className="relative inline-flex items-center justify-center w-10 h-10 rounded-xl transition-all shrink-0 cursor-pointer bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/16 text-[#0F172A] dark:text-white ring-1 ring-slate-900/10 dark:ring-white/20 backdrop-blur-md"
+            className="relative inline-flex items-center justify-center w-10 h-10 rounded-xl transition-all shrink-0 cursor-pointer bg-white/90 dark:bg-[#12181B]/85 hover:bg-white dark:hover:bg-[#1A2226] text-[#0F172A] dark:text-white shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] backdrop-blur-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
             <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
             {unreadNotificationCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none inline-flex items-center justify-center shadow-sm ring-2 ring-[#F6F8F7] dark:ring-[#090C10] tabular-nums">
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none inline-flex items-center justify-center shadow-sm tabular-nums">
                 {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
               </span>
             )}
@@ -212,9 +213,9 @@ export function Header({
                 onClick={() => setUserMenuOpen((prev) => !prev)}
                 aria-expanded={userMenuOpen}
                 aria-label="Хэрэглэгчийн цэс"
-                className="inline-flex items-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl bg-white/95 dark:bg-[#172520]/95 text-[#1E293B] dark:text-slate-100 shadow-sm shadow-slate-900/8 dark:shadow-black/30 ring-1 ring-[#0F9D76]/35 dark:ring-emerald-400/25 hover:bg-[#E6F7F1]/50 dark:hover:bg-[#1E312B] transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md text-[#0F172A] dark:text-slate-100 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] hover:bg-white dark:hover:bg-[#1A2226] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
-                <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white text-xs font-bold inline-flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(15,157,118,0.38)]">
+                <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold inline-flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(5,150,105,0.3)]">
                   {currentUser.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="hidden sm:inline text-xs font-semibold max-w-[96px] truncate">
@@ -227,8 +228,8 @@ export function Header({
               </button>
 
               {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-60 sm:w-64 rounded-2xl bg-white dark:bg-[#131F1B] shadow-xl shadow-slate-950/15 dark:shadow-black/60 ring-1 ring-slate-900/8 dark:ring-white/10 p-2 z-50">
-                  <div className="px-3 py-2 border-b border-slate-100 dark:border-[#22342E]">
+                <div className="absolute right-0 mt-2 w-60 sm:w-64 rounded-2xl bg-white/95 dark:bg-[#12181B]/95 backdrop-blur-xl shadow-[0_12px_36px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.55)] p-2 z-50">
+                  <div className="px-3 py-2">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-bold text-[#1E293B] dark:text-white break-words leading-snug">
                         {currentUser.name}
@@ -281,7 +282,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenBooking}
-            className="hidden sm:inline-flex items-center justify-center h-10 px-4 text-sm font-semibold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.4)] hover:shadow-[0_4px_16px_rgba(15,157,118,0.5)] rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111C18] focus-visible:ring-[#14B88A]"
+            className="hidden sm:inline-flex items-center justify-center h-10 px-4 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             Цаг захиалах
           </button>
@@ -292,7 +293,7 @@ export function Header({
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Цэс хаах' : 'Цэс нээх'}
-            className="lg:hidden inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-3 text-xs font-semibold rounded-xl cursor-pointer shrink-0 transition-all bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/16 text-[#0F172A] dark:text-white ring-1 ring-slate-900/10 dark:ring-white/20 backdrop-blur-md"
+            className="lg:hidden inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:w-auto sm:px-3 text-xs font-semibold rounded-xl cursor-pointer shrink-0 transition-all bg-white/90 dark:bg-[#12181B]/85 hover:bg-white dark:hover:bg-[#1A2226] text-[#0F172A] dark:text-white shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] backdrop-blur-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -306,11 +307,11 @@ export function Header({
 
       {/* Mobile / Tablet Slide-Down Navigation Sheet */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200/80 dark:border-[#22342E] bg-white/98 dark:bg-[#111C18]/98 backdrop-blur-lg shadow-xl">
+        <div className="lg:hidden bg-white/95 dark:bg-[#12181B]/95 backdrop-blur-xl shadow-[0_12px_32px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
           <div className="max-w-[1200px] mx-auto px-4 py-3.5 space-y-3">
             {/* User Account Card inside Mobile Menu */}
             {currentUser ? (
-              <div className="p-3 rounded-2xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/70 dark:border-[#243630] flex items-center justify-between gap-2.5">
+              <div className="p-3 rounded-2xl bg-[#F2F6F4] dark:bg-[#182125] flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white text-sm font-bold inline-flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(15,157,118,0.38)]">
                     {currentUser.name.charAt(0).toUpperCase()}

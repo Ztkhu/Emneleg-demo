@@ -135,7 +135,7 @@ export function NotificationPrompt({
           aria-label="Мэдэгдлийн сануулга"
           className="fixed bottom-[76px] md:bottom-5 left-3.5 sm:left-5 right-3.5 sm:right-auto sm:w-[390px] z-40"
         >
-          <div className="bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 shadow-xl shadow-slate-900/15 dark:shadow-black/55 ring-1 ring-slate-900/10 dark:ring-white/10">
+          <div className="bg-white/95 dark:bg-[#12181B]/95 backdrop-blur-xl rounded-2xl p-3.5 sm:p-4 shadow-[0_10px_32px_rgba(15,23,42,0.14)] dark:shadow-[0_10px_36px_rgba(0,0,0,0.5)]">
             {justGranted ? (
               <div className="flex items-center gap-3">
                 <span className="w-9 h-9 rounded-xl bg-[#E6F7F1] dark:bg-emerald-950/70 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -188,13 +188,13 @@ export function NotificationPrompt({
 
                 {canShowIOSInstallGuide ? (
                   <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 p-2.5 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] text-[11px] sm:text-xs font-semibold text-[#1E293B] dark:text-slate-200">
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-[#172520] ring-1 ring-slate-900/8 dark:ring-white/10 text-[#0B7D5D] dark:text-emerald-400 shrink-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 p-2.5 rounded-xl bg-[#F4F7F6] dark:bg-[#171F23] text-[11px] sm:text-xs font-semibold text-[#1E293B] dark:text-slate-200">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/90 dark:bg-[#1F292E] shadow-[0_1px_6px_rgba(15,23,42,0.06)] text-[#0B7D5D] dark:text-emerald-400 shrink-0">
                         <Share className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Share (↑)</span>
                       </span>
                       <span className="text-slate-400">→</span>
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-[#172520] ring-1 ring-slate-900/8 dark:ring-white/10">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/90 dark:bg-[#1F292E] shadow-[0_1px_6px_rgba(15,23,42,0.06)]">
                         <PlusSquare
                           className="w-3.5 h-3.5 text-[#0F9D76] dark:text-emerald-400 shrink-0"
                           aria-hidden="true"

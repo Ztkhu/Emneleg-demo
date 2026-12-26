@@ -121,10 +121,10 @@ export function CompactCalendarDatePicker({
             onClick={handlePrev}
             disabled={!canGoPrev}
             aria-label="Өмнөх хугацаа"
-            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg inline-flex items-center justify-center border border-slate-200/90 dark:border-[#2A3F38] shrink-0 transition-colors ${
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg inline-flex items-center justify-center shrink-0 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
               canGoPrev
-                ? 'bg-white dark:bg-[#172520] text-[#1E293B] dark:text-slate-100 hover:border-[#0F9D76] cursor-pointer'
-                : 'bg-slate-50 dark:bg-[#111A17] text-slate-300 dark:text-slate-600 cursor-not-allowed opacity-60'
+                ? 'bg-[#F1F5F4] dark:bg-[#1A2226] text-[#1E293B] dark:text-slate-100 shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)] hover:bg-[#E6F7F1] dark:hover:bg-[#222C31] cursor-pointer'
+                : 'bg-slate-100/70 dark:bg-[#151C20] text-slate-300 dark:text-slate-600 cursor-not-allowed opacity-60'
             }`}
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function CompactCalendarDatePicker({
             type="button"
             onClick={handleNext}
             aria-label="Дараах хугацаа"
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg inline-flex items-center justify-center border border-slate-200/90 dark:border-[#2A3F38] bg-white dark:bg-[#172520] text-[#1E293B] dark:text-slate-100 hover:border-[#0F9D76] shrink-0 transition-colors cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg inline-flex items-center justify-center bg-[#F1F5F4] dark:bg-[#1A2226] text-[#1E293B] dark:text-slate-100 shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)] hover:bg-[#E6F7F1] dark:hover:bg-[#222C31] shrink-0 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -158,7 +158,7 @@ export function CompactCalendarDatePicker({
             type="button"
             onClick={() => setIsMonthExpanded((prev) => !prev)}
             aria-expanded={isMonthExpanded}
-            className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg border border-slate-200/90 dark:border-[#2A3F38] bg-white dark:bg-[#172520] hover:border-[#0F9D76] text-[11px] sm:text-xs font-semibold text-[#1E293B] dark:text-slate-200 inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-[#F1F5F4] dark:bg-[#1A2226] hover:bg-[#E6F7F1] dark:hover:bg-[#222C31] shadow-[0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)] text-[11px] sm:text-xs font-semibold text-[#1E293B] dark:text-slate-200 inline-flex items-center gap-1 transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
             <CalendarDays
               className="w-3.5 h-3.5 text-[#0F9D76] dark:text-emerald-400 shrink-0"
@@ -196,14 +196,14 @@ export function CompactCalendarDatePicker({
                 aria-selected={isSelected}
                 disabled={isPast}
                 onClick={() => onSelectDate(cell.dateStr)}
-                className={`h-[52px] sm:h-12 px-1 rounded-xl flex flex-col items-center justify-center transition-all tabular-nums ${
+                className={`h-[52px] sm:h-12 px-1 rounded-xl flex flex-col items-center justify-center transition-all tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                   isPast
-                    ? 'bg-slate-50/70 dark:bg-[#111B17] text-slate-300 dark:text-slate-600 cursor-not-allowed opacity-45'
+                    ? 'bg-slate-100/60 dark:bg-[#151C20]/60 text-slate-300 dark:text-slate-600 cursor-not-allowed opacity-45'
                     : isSelected
-                      ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.38)] cursor-pointer'
+                      ? 'bg-emerald-600 text-white shadow-[0_4px_16px_rgba(5,150,105,0.3)] cursor-pointer'
                       : isToday
-                        ? 'bg-[#E6F7F1]/75 dark:bg-emerald-950/40 text-[#0B7D5D] dark:text-emerald-300 ring-1 ring-[#0F9D76]/45 hover:bg-[#E6F7F1] dark:hover:bg-emerald-950/60 cursor-pointer'
-                        : 'bg-white dark:bg-[#172520] text-[#1E293B] dark:text-slate-100 ring-1 ring-slate-200/80 dark:ring-[#283C35] hover:ring-[#0F9D76]/60 cursor-pointer'
+                        ? 'bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0B7D5D] dark:text-emerald-300 shadow-[0_2px_10px_rgba(5,150,105,0.12)] hover:bg-[#D5F2E7] dark:hover:bg-emerald-900/60 cursor-pointer'
+                        : 'bg-[#F4F7F6] dark:bg-[#1A2226] text-[#1E293B] dark:text-slate-100 hover:bg-[#E8F3EE] dark:hover:bg-[#222C31] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] cursor-pointer'
                 }`}
               >
                 <span
@@ -269,16 +269,16 @@ export function CompactCalendarDatePicker({
                   disabled={isDisabled}
                   aria-selected={isSelected}
                   onClick={() => onSelectDate(cell.dateStr)}
-                  className={`h-10 sm:h-11 rounded-xl flex flex-col items-center justify-center transition-all tabular-nums ${
+                  className={`h-10 sm:h-11 rounded-xl flex flex-col items-center justify-center transition-all tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                     !cell.isCurrentMonth
                       ? 'text-slate-300 dark:text-slate-700 opacity-30 cursor-not-allowed'
                       : isPast
                         ? 'text-slate-400 dark:text-slate-600 opacity-40 cursor-not-allowed'
                         : isSelected
-                          ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_10px_rgba(15,157,118,0.38)] font-bold cursor-pointer'
+                          ? 'bg-emerald-600 text-white shadow-[0_4px_16px_rgba(5,150,105,0.3)] font-bold cursor-pointer'
                           : isToday
-                            ? 'bg-[#E6F7F1]/80 dark:bg-emerald-950/45 text-[#0B7D5D] dark:text-emerald-300 ring-1 ring-[#0F9D76]/45 font-bold hover:bg-[#E6F7F1] cursor-pointer'
-                            : 'bg-white dark:bg-[#172520] text-[#1E293B] dark:text-slate-100 ring-1 ring-slate-200/75 dark:ring-[#263A33] hover:ring-[#0F9D76]/60 cursor-pointer'
+                            ? 'bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0B7D5D] dark:text-emerald-300 shadow-[0_2px_10px_rgba(5,150,105,0.12)] font-bold hover:bg-[#D5F2E7] dark:hover:bg-emerald-900/60 cursor-pointer'
+                            : 'bg-[#F4F7F6] dark:bg-[#1A2226] text-[#1E293B] dark:text-slate-100 hover:bg-[#E8F3EE] dark:hover:bg-[#222C31] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] cursor-pointer'
                   }`}
                 >
                   <span className="text-xs sm:text-sm font-semibold leading-none">

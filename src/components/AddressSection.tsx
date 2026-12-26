@@ -61,7 +61,7 @@ export function AddressSection({ onStartBooking }: AddressSectionProps) {
             delay={0.08}
             duration={0.95}
             yOffset={26}
-            className="lg:col-span-5 p-4 sm:p-7 rounded-2xl bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md shadow-[var(--shadow-card)] ring-1 ring-slate-900/6 dark:ring-white/10 space-y-4 sm:space-y-5"
+            className="lg:col-span-5 p-4 sm:p-7 rounded-2xl bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] space-y-4 sm:space-y-5"
           >
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0F766E]/10 dark:bg-emerald-400/15 text-[#0F766E] dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -80,7 +80,7 @@ export function AddressSection({ onStartBooking }: AddressSectionProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 pt-3.5 sm:pt-4 border-t border-slate-200/80 dark:border-[#243630]">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 p-3.5 rounded-xl bg-[#F4F7F6] dark:bg-[#171F23]">
               <div className="flex items-start gap-2 min-w-0">
                 <Clock
                   className="w-4 h-4 text-[#0F766E] dark:text-emerald-400 mt-0.5 shrink-0"
@@ -119,7 +119,7 @@ export function AddressSection({ onStartBooking }: AddressSectionProps) {
               <button
                 type="button"
                 onClick={onStartBooking}
-                className="w-full min-h-[44px] sm:min-h-[48px] px-4 sm:px-5 py-2.5 sm:py-3 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-white bg-gradient-to-br from-[#0F766E] to-[#059669] dark:from-[#14B88A] dark:to-[#0B7D5D] hover:opacity-95 shadow-[0_6px_18px_-6px_rgba(15,118,110,0.45)] rounded-xl transition-all cursor-pointer"
+                className="w-full min-h-[44px] sm:min-h-[48px] px-4 sm:px-5 py-2.5 sm:py-3 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-xl transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 <CalendarPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Энэ салбарт цаг захиалах</span>
@@ -135,7 +135,7 @@ export function AddressSection({ onStartBooking }: AddressSectionProps) {
             yOffset={28}
             className="lg:col-span-7 space-y-3 sm:space-y-4"
           >
-            <div className="relative w-full h-[300px] sm:h-[420px] lg:h-[460px] rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#0E1814] shadow-[var(--shadow-card)] ring-1 ring-slate-900/10 dark:ring-white/10">
+            <div className="relative w-full h-[300px] sm:h-[420px] lg:h-[460px] rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#12181B] shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)]">
               <iframe
                 title="Таны эмнэлгийн байршил — Google Maps"
                 src={EMBED_MAP_URL}
@@ -151,7 +151,7 @@ export function AddressSection({ onStartBooking }: AddressSectionProps) {
                 href={DIRECTIONS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] sm:min-h-[46px] px-4 py-2.5 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-white bg-gradient-to-br from-[#0F766E] to-[#059669] dark:from-[#14B88A] dark:to-[#0B7D5D] hover:opacity-95 shadow-[0_6px_16px_-6px_rgba(15,118,110,0.42)] rounded-xl transition-all"
+                className="min-h-[44px] sm:min-h-[46px] px-4 py-2.5 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 <Navigation className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Зам заалгах</span>
@@ -161,7 +161,7 @@ export function AddressSection({ onStartBooking }: AddressSectionProps) {
                 href={OPEN_MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] sm:min-h-[46px] px-4 py-2.5 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-[var(--text-primary)] bg-white/95 dark:bg-[#131F1B]/95 hover:bg-slate-50 dark:hover:bg-[#1A2B25] ring-1 ring-slate-900/10 dark:ring-white/12 shadow-xs rounded-xl transition-all"
+                className="min-h-[44px] sm:min-h-[46px] px-4 py-2.5 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-[var(--text-primary)] bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md hover:bg-white dark:hover:bg-[#1A2226] shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] rounded-xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 <ExternalLink
                   className="w-4 h-4 text-[#0F766E] dark:text-emerald-400 shrink-0"

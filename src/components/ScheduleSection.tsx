@@ -216,15 +216,15 @@ export function ScheduleSection({
             <button
               type="button"
               onClick={() => onSelectDoctorFilter('all')}
-              className={`min-h-[38px] px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[38px] px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                 selectedDoctorFilter === 'all'
-                  ? 'bg-white dark:bg-[#1A2B25] text-[#1E293B] dark:text-white font-semibold shadow-[0_4px_14px_rgba(15,23,42,0.08)] dark:shadow-black/40 ring-1 ring-[#0F9D76]/30'
-                  : 'bg-white/55 dark:bg-[#131F1B]/60 text-slate-600 dark:text-slate-300 ring-1 ring-slate-900/10 dark:ring-white/10 hover:bg-white dark:hover:bg-[#172520]'
+                  ? 'bg-emerald-600 text-white font-semibold shadow-[0_4px_16px_rgba(5,150,105,0.3)]'
+                  : 'bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md text-slate-600 dark:text-slate-300 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] hover:bg-white dark:hover:bg-[#1A2226]'
               }`}
             >
               <span>Бүх эмч</span>
               {selectedDoctorFilter === 'all' && (
-                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">
+                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-white/20 text-white text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">
                   {DOCTORS.length}
                 </span>
               )}
@@ -236,10 +236,10 @@ export function ScheduleSection({
                   key={doc.id}
                   type="button"
                   onClick={() => onSelectDoctorFilter(doc.id)}
-                  className={`min-h-[38px] px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[38px] px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                     active
-                      ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white font-semibold shadow-[0_3px_12px_rgba(15,157,118,0.3)]'
-                      : 'bg-white/55 dark:bg-[#131F1B]/60 text-slate-600 dark:text-slate-300 ring-1 ring-slate-900/10 dark:ring-white/10 hover:bg-white dark:hover:bg-[#172520]'
+                      ? 'bg-emerald-600 text-white font-semibold shadow-[0_4px_16px_rgba(5,150,105,0.3)]'
+                      : 'bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md text-slate-600 dark:text-slate-300 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] hover:bg-white dark:hover:bg-[#1A2226]'
                   }`}
                 >
                   {doc.name}
@@ -250,7 +250,7 @@ export function ScheduleSection({
         </GlideIn>
 
         {highlightedAppointment && (
-          <div className="px-4 py-2.5 rounded-2xl bg-[#E6F7F1]/85 dark:bg-emerald-950/45 ring-1 ring-[#0F9D76]/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="px-4 py-2.5 rounded-2xl bg-[#E6F7F1]/90 dark:bg-emerald-950/45 shadow-[0_2px_12px_rgba(5,150,105,0.1)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-medium text-[#0B7D5D] dark:text-emerald-300 tabular-nums">
               Захиалга {highlightedAppointment.code} ·{' '}
               {highlightedAppointment.date} · {highlightedAppointment.time}
@@ -272,10 +272,10 @@ export function ScheduleSection({
           duration={1.0}
           yOffset={22}
           scaleFrom={0.98}
-          className="bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md rounded-3xl shadow-[0_8px_28px_rgba(15,23,42,0.06)] dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10 overflow-hidden"
+          className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-3xl shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] overflow-hidden"
         >
           {/* Split Body: Calendar (Left) + Time Slot Grid (Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/70 dark:divide-[#22342E]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 lg:gap-0">
             {/* Left Side: Date Picker */}
             <div className="lg:col-span-5 p-4 sm:p-6 space-y-3 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -310,7 +310,7 @@ export function ScheduleSection({
                 <div className="flex items-center gap-3 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
                     <span
-                      className="w-2 h-2 rounded-xs border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#172520]"
+                      className="w-2.5 h-2.5 rounded-xs bg-slate-100 dark:bg-[#1C262B] shadow-[inset_0_0_0_1px_rgba(148,163,184,0.2)]"
                       aria-hidden="true"
                     />
                     Сул
@@ -359,7 +359,7 @@ export function ScheduleSection({
           </div>
 
           {/* Action Footer */}
-          <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-200/70 dark:border-[#22342E] bg-[#F8FAFC]/85 dark:bg-[#0E1714]/85 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#F2F6F4]/80 dark:bg-[#171F23]/85 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-full bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0F9D76] dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <CalendarCheck2 className="w-4 h-4" aria-hidden="true" />
@@ -395,7 +395,7 @@ export function ScheduleSection({
                 transition: { duration: 0.3, ease: GRACEFUL_EASE },
               }}
               whileTap={{ scale: 0.98 }}
-              className="w-full sm:w-auto min-h-[42px] sm:min-h-[44px] px-5 py-2 inline-flex items-center justify-center gap-2 text-xs sm:text-[13px] font-semibold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_4px_14px_rgba(15,157,118,0.34)] rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="w-full sm:w-auto min-h-[42px] sm:min-h-[44px] px-5 py-2 inline-flex items-center justify-center gap-2 text-xs sm:text-[13px] font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>

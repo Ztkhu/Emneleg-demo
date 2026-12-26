@@ -127,7 +127,7 @@ export function MyBookingsSection({
             <button
               type="button"
               onClick={onOpenSchedule}
-              className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-[42px] px-4 py-2 inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#1E293B] dark:text-slate-100 bg-white/95 dark:bg-[#131F1B] shadow-[0_4px_14px_rgba(15,23,42,0.06)] dark:shadow-black/35 ring-1 ring-slate-900/6 dark:ring-white/10 hover:ring-[#0F9D76]/30 rounded-full transition-all whitespace-nowrap cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-[42px] px-4 py-2 inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#1E293B] dark:text-slate-100 bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               <CalendarDays
                 className="w-4 h-4 text-[#0F9D76] dark:text-emerald-400 shrink-0"
@@ -138,7 +138,7 @@ export function MyBookingsSection({
             <button
               type="button"
               onClick={onOpenBooking}
-              className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-[42px] px-4 sm:px-5 py-2 inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-semibold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_4px_14px_rgba(15,157,118,0.32)] rounded-full transition-all whitespace-nowrap cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-[42px] px-4 sm:px-5 py-2 inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Шинэ захиалга</span>
@@ -161,7 +161,7 @@ export function MyBookingsSection({
               onChange={(e) => setLookupQuery(e.target.value)}
               placeholder="Код (TK-...) эсвэл 8 оронтой утас"
               aria-label="Өөрийн захиалга шалгах"
-              className="w-full h-11 sm:h-12 pl-5 pr-12 rounded-full bg-white/95 dark:bg-[#131F1B]/95 text-[13px] sm:text-sm text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-[0_4px_18px_rgba(15,23,42,0.05)] dark:shadow-black/30 ring-1 ring-slate-900/6 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]/60 transition-shadow"
+              className="w-full h-11 sm:h-12 pl-5 pr-12 rounded-full bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md text-[13px] sm:text-sm text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 transition-shadow"
             />
             {lookupQuery ? (
               <button
@@ -181,7 +181,7 @@ export function MyBookingsSection({
           </div>
 
           {currentUser ? (
-            <div className="min-h-[40px] px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium inline-flex items-center justify-center gap-1.5 bg-[#E6F7F1] dark:bg-emerald-950/60 ring-1 ring-[#0F9D76]/25 text-[#0B7D5D] dark:text-emerald-300 shrink-0">
+            <div className="min-h-[40px] px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium inline-flex items-center justify-center gap-1.5 bg-[#E6F7F1] dark:bg-emerald-950/60 shadow-[0_2px_12px_rgba(5,150,105,0.1)] text-[#0B7D5D] dark:text-emerald-300 shrink-0">
               <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{currentUser.name}</span>
             </div>
@@ -198,7 +198,7 @@ export function MyBookingsSection({
         </GlideIn>
 
         {permissionState === 'denied' && (
-          <div className="px-4 py-2.5 rounded-2xl bg-amber-50/85 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-700/40 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+          <div className="px-4 py-2.5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 shadow-[0_2px_12px_rgba(217,119,6,0.08)] flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
             <BellOff
               className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
               aria-hidden="true"
@@ -217,7 +217,7 @@ export function MyBookingsSection({
           duration={1.0}
           yOffset={20}
           scaleFrom={0.98}
-          className="bg-white/95 dark:bg-[#131F1B]/95 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-[0_8px_28px_rgba(15,23,42,0.06)] dark:shadow-black/40 ring-1 ring-slate-900/5 dark:ring-white/10"
+          className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)]"
         >
           {filteredBookings.length === 0 ? (
             <div className="py-10 sm:py-14 text-center">
@@ -253,7 +253,7 @@ export function MyBookingsSection({
                 <button
                   type="button"
                   onClick={onOpenBooking}
-                  className="min-h-[40px] px-5 py-2 text-xs sm:text-[13px] font-semibold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] shadow-[0_3px_12px_rgba(15,157,118,0.32)] rounded-full transition-all cursor-pointer"
+                  className="min-h-[40px] px-5 py-2 text-xs sm:text-[13px] font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-full transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                 >
                   Цаг захиалах
                 </button>
@@ -280,10 +280,10 @@ export function MyBookingsSection({
                       scaleFrom={0.97}
                     >
                       <div
-                        className={`p-4 rounded-2xl ring-1 space-y-2.5 ${
+                        className={`p-4 rounded-2xl space-y-2.5 shadow-[0_2px_12px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] ${
                           isHighlighted
-                            ? 'bg-[#E6F7F1]/65 dark:bg-emerald-950/40 ring-[#0F9D76]/45'
-                            : 'bg-[#F8FAFC] dark:bg-[#0E1714] ring-slate-900/5 dark:ring-white/10'
+                            ? 'bg-[#E6F7F1]/80 dark:bg-emerald-950/50'
+                            : 'bg-[#F4F7F6] dark:bg-[#171F23]'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -332,7 +332,7 @@ export function MyBookingsSection({
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200/80 dark:border-[#243630] text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <tr className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       <th className="py-3 pr-4">Код</th>
                       <th className="py-3 px-4">Огноо, цаг</th>
                       <th className="py-3 px-4">Үйлчлүүлэгч</th>
@@ -342,7 +342,7 @@ export function MyBookingsSection({
                       <th className="py-3 pl-4 text-right">Үйлдэл</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-[#22342E] text-[13px]">
+                  <tbody className="text-[13px]">
                     {filteredBookings.map((apt) => {
                       const doc = DOCTORS.find((d) => d.id === apt.doctorId);
                       const srv = services.find((s) => s.id === apt.serviceId);
@@ -352,8 +352,8 @@ export function MyBookingsSection({
                           key={apt.id}
                           className={
                             isHighlighted
-                              ? 'bg-[#E6F7F1]/50 dark:bg-emerald-950/35'
-                              : 'hover:bg-slate-50/70 dark:hover:bg-[#192823] transition-colors'
+                              ? 'bg-[#E6F7F1]/65 dark:bg-emerald-950/40'
+                              : 'hover:bg-[#F4F7F6] dark:hover:bg-[#1A2226] transition-colors'
                           }
                         >
                           <td className="py-3.5 pr-4 font-mono text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400 whitespace-nowrap">

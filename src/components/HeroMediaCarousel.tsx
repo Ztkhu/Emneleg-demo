@@ -64,7 +64,7 @@ function CardMotionSlide({
       >
         <div className={active ? 'animate-hero-card-float' : ''}>
           <div
-            className="relative w-full aspect-[1.586/1] rounded-[20px] sm:rounded-[22px] p-5 sm:p-6 overflow-hidden border border-[#0F766E]/18 dark:border-white/18 bg-gradient-to-br from-white/96 via-[#EFF6F3]/95 to-[#DEEEE8]/92 dark:from-[#102E26]/96 dark:via-[#0A1916]/98 dark:to-[#0D5944]/88 backdrop-blur-xl shadow-[0_22px_48px_-18px_rgba(15,118,110,0.22),0_4px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.62),0_0_40px_rgba(20,184,138,0.18)] flex flex-col justify-between"
+            className="relative w-full aspect-[1.586/1] rounded-[20px] sm:rounded-[22px] p-5 sm:p-6 overflow-hidden bg-gradient-to-br from-white/96 via-[#EFF6F3]/95 to-[#DEEEE8]/92 dark:from-[#102E26]/96 dark:via-[#0A1916]/98 dark:to-[#0D5944]/88 backdrop-blur-xl shadow-[0_22px_48px_-18px_rgba(15,118,110,0.22),0_4px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.62),0_0_40px_rgba(20,184,138,0.18)] flex flex-col justify-between"
             style={{
               transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
               transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -108,7 +108,7 @@ function CardMotionSlide({
             {/* Card Top Row */}
             <div className="relative flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-[#0F766E]/10 dark:bg-emerald-400/20 border border-[#0F766E]/20 dark:border-emerald-300/35 inline-flex items-center justify-center text-[#0F766E] dark:text-emerald-200">
+                <span className="w-6 h-6 rounded-lg bg-[#0F766E]/10 dark:bg-emerald-400/20 inline-flex items-center justify-center text-[#0F766E] dark:text-emerald-200">
                   <svg
                     width="12"
                     height="12"
@@ -141,7 +141,7 @@ function CardMotionSlide({
             <div className="relative flex items-center justify-between">
               <div
                 aria-hidden="true"
-                className="w-9 h-7 sm:w-10 sm:h-7 rounded-md border border-amber-700/25 dark:border-amber-200/45 overflow-hidden relative shadow-inner"
+                className="w-9 h-7 sm:w-10 sm:h-7 rounded-md overflow-hidden relative shadow-inner"
                 style={{
                   background:
                     'linear-gradient(135deg, #F5E6BE 0%, #D9B76C 48%, #9A7938 100%)',

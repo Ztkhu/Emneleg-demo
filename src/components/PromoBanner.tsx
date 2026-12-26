@@ -29,7 +29,7 @@ export function PromoBanner({
         duration={1.0}
         yOffset={20}
         scaleFrom={0.98}
-        className="relative bg-white/92 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl p-3.5 sm:px-6 sm:py-4 shadow-md shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-[#0F9D76]/30 dark:ring-emerald-400/25 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3.5"
+        className="relative bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl p-3.5 sm:px-6 sm:py-4 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3.5"
       >
         <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 pr-7 md:pr-0">
           <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(15,157,118,0.34)]">

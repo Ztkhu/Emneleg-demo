@@ -447,10 +447,10 @@ export function BookingModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 28, scale: 0.96 }}
             transition={{ duration: 1.15, ease: GRACEFUL_EASE }}
-            className="bg-white dark:bg-[#131F1B] w-full max-w-2xl max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-black/60 ring-1 ring-slate-900/10 dark:ring-white/10 flex flex-col overflow-hidden"
+            className="bg-white/95 dark:bg-[#12181B]/95 backdrop-blur-xl w-full max-w-2xl max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-[0_18px_48px_rgba(15,23,42,0.22)] dark:shadow-[0_18px_52px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden"
           >
         {/* Modal Header */}
-        <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200/80 dark:border-[#22342E] flex items-center justify-between gap-3">
+        <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] sm:text-xs font-medium text-[#0B7D5D] dark:text-emerald-400">
               Таны эмнэлэг
@@ -468,14 +468,14 @@ export function BookingModal({
             type="button"
             onClick={onClose}
             aria-label="Хаах"
-            className="w-10 h-10 rounded-xl border border-slate-200 dark:border-[#283B35] text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white hover:bg-slate-50 dark:hover:bg-[#1A2A24] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-10 h-10 rounded-xl bg-[#F4F7F6] dark:bg-[#1A2226] text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white hover:bg-[#E6F7F1] dark:hover:bg-[#222C31] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* 4-Step Progress Bar */}
-        <div className="shrink-0 px-3.5 sm:px-6 py-2 sm:py-3 bg-[#F4F7F5] dark:bg-[#0E1714] border-b border-slate-200/70 dark:border-[#22342E]">
+        <div className="shrink-0 px-3.5 sm:px-6 py-2.5 sm:py-3 bg-[#F4F7F6] dark:bg-[#171F23]">
           <div className="grid grid-cols-4 gap-2">
             {stepsMeta.map((s) => {
               const isCurrent = step === s.num;
@@ -509,7 +509,7 @@ export function BookingModal({
         {/* Modal Body */}
         <div className="p-3.5 sm:p-7 overflow-y-auto flex-1 overscroll-contain">
           {(appliedPromoCode || appliedPromoTitle) && step < 4 && (
-            <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-[#E6F7F1]/80 dark:bg-emerald-950/50 border border-[#0F9D76]/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-[#E6F7F1]/90 dark:bg-emerald-950/50 shadow-[0_2px_10px_rgba(5,150,105,0.08)] flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B7D5D] dark:text-emerald-300">
                 <Tag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>
@@ -527,7 +527,7 @@ export function BookingModal({
           {formError && (
             <div
               role="alert"
-              className="mb-5 px-4 py-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 text-sm font-medium text-rose-700 dark:text-rose-300"
+              className="mb-5 px-4 py-3.5 rounded-xl bg-rose-50/95 dark:bg-rose-950/55 shadow-[0_2px_10px_rgba(225,29,72,0.08)] text-sm font-medium text-rose-700 dark:text-rose-300"
             >
               {formError}
             </div>
@@ -587,10 +587,10 @@ export function BookingModal({
                       key={srv.id}
                       type="button"
                       onClick={() => handleSelectService(srv.id)}
-                      className={`w-full text-left p-3.5 sm:p-5 rounded-xl border-2 transition-colors cursor-pointer flex items-start justify-between gap-3 sm:gap-4 ${
+                      className={`w-full text-left p-3.5 sm:p-5 rounded-xl transition-all cursor-pointer flex items-start justify-between gap-3 sm:gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                         selected
-                          ? 'border-[#0F9D76] bg-[#E6F7F1]/60 dark:bg-emerald-950/40'
-                          : 'border-slate-200 dark:border-[#243630] bg-white dark:bg-[#172520] hover:border-[#0F9D76]/60 dark:hover:border-emerald-500/50'
+                          ? 'bg-[#E6F7F1] dark:bg-emerald-950/55 shadow-[0_4px_16px_rgba(5,150,105,0.16)]'
+                          : 'bg-[#F4F7F6] dark:bg-[#171F23] shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28)] hover:bg-[#EAF3F0] dark:hover:bg-[#1E272C]'
                       }`}
                     >
                       <div className="min-w-0">
@@ -629,7 +629,7 @@ export function BookingModal({
               transition={{ duration: 0.75, ease: GRACEFUL_EASE }}
               className="space-y-4 sm:space-y-5"
             >
-              <div className="p-3 sm:p-3.5 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-xs sm:text-sm">
+              <div className="p-3 sm:p-3.5 rounded-xl bg-[#F4F7F6] dark:bg-[#171F23] flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-xs sm:text-sm">
                 <div className="min-w-0">
                   <span className="hidden sm:block text-xs text-slate-500 dark:text-slate-400">
                     Сонгосон үйлчилгээ
@@ -656,10 +656,10 @@ export function BookingModal({
                         key={doc.id}
                         type="button"
                         onClick={() => handleSelectDoctor(doc.id)}
-                        className={`p-2.5 sm:p-3 rounded-xl border text-left transition-colors cursor-pointer flex items-center gap-2.5 sm:gap-3 ${
+                        className={`p-2.5 sm:p-3 rounded-xl text-left transition-all cursor-pointer flex items-center gap-2.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                           active
-                            ? 'border-[#0F9D76] bg-[#E6F7F1]/55 dark:bg-emerald-950/40'
-                            : 'border-slate-200 dark:border-[#243630] bg-white dark:bg-[#172520] hover:border-[#0F9D76]/50'
+                            ? 'bg-[#E6F7F1] dark:bg-emerald-950/55 shadow-[0_4px_14px_rgba(5,150,105,0.16)]'
+                            : 'bg-[#F4F7F6] dark:bg-[#171F23] shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28)] hover:bg-[#EAF3F0] dark:hover:bg-[#1E272C]'
                         }`}
                       >
                         <img
@@ -682,7 +682,7 @@ export function BookingModal({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200/80 dark:border-[#243630] bg-[#F8FAFC]/70 dark:bg-[#0E1714]/70 p-3 sm:p-4 space-y-3.5 sm:space-y-4">
+              <div className="rounded-2xl bg-[#F8FAF9] dark:bg-[#161D21] shadow-[inset_0_1px_4px_rgba(15,23,42,0.03)] p-3 sm:p-4 space-y-3.5 sm:space-y-4">
                 <CompactCalendarDatePicker
                   selectedDate={date}
                   onSelectDate={(nextDate) => {
@@ -701,7 +701,7 @@ export function BookingModal({
                   }}
                 />
 
-                <div className="pt-3 border-t border-slate-200/80 dark:border-[#22342E] space-y-2.5">
+                <div className="pt-2 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label className="text-xs sm:text-sm font-bold text-[#1E293B] dark:text-slate-100">
                       Цаг сонгох
@@ -751,7 +751,7 @@ export function BookingModal({
               onSubmit={handleSubmitBooking}
               className="space-y-3.5 sm:space-y-4"
             >
-              <div className="p-3 sm:p-4 rounded-xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/80 dark:border-[#243630] text-xs sm:text-sm space-y-1">
+              <div className="p-3 sm:p-4 rounded-xl bg-[#F4F7F6] dark:bg-[#171F23] text-xs sm:text-sm space-y-1">
                 <p className="font-semibold text-[#1E293B] dark:text-slate-100">
                   {selectedService.name}
                 </p>
@@ -781,7 +781,7 @@ export function BookingModal({
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
                   placeholder="Жишээ нь: Б. Алтанцэцэг"
-                  className="w-full min-h-[44px] sm:min-h-[48px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                  className="w-full min-h-[44px] sm:min-h-[48px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                 />
               </div>
 
@@ -798,7 +798,7 @@ export function BookingModal({
                   value={patientPhone}
                   onChange={(e) => setPatientPhone(e.target.value)}
                   placeholder="Жишээ нь: 9911-2233"
-                  className="w-full min-h-[44px] sm:min-h-[48px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76] tabular-nums"
+                  className="w-full min-h-[44px] sm:min-h-[48px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 tabular-nums"
                 />
               </div>
 
@@ -815,7 +815,7 @@ export function BookingModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Жишээ нь: Сүүлийн 3 хоног хоолой хөндүүрлэж байгаа..."
-                  className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                  className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                 />
               </div>
             </motion.form>
@@ -867,8 +867,8 @@ export function BookingModal({
                 </p>
               </div>
 
-              <div className="bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200 dark:border-[#243630] rounded-2xl p-3.5 sm:p-6 space-y-3 sm:space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200/80 dark:border-[#22342E]">
+              <div className="bg-[#F4F7F6] dark:bg-[#171F23] rounded-2xl p-3.5 sm:p-6 space-y-3 sm:space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                       Захиалгын код
@@ -976,7 +976,7 @@ export function BookingModal({
                 justGrantedPush ||
                 showBookingIOSGuide ||
                 permissionState === 'denied') && (
-                <div className="mt-3.5 sm:mt-4 p-3.5 sm:p-4 rounded-2xl border border-[#0F9D76]/25 dark:border-emerald-500/25 bg-[#E6F7F1]/65 dark:bg-emerald-950/35">
+                <div className="mt-3.5 sm:mt-4 p-3.5 sm:p-4 rounded-2xl bg-[#E6F7F1]/80 dark:bg-emerald-950/40">
                   {justGrantedPush ? (
                     <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#0B7D5D] dark:text-emerald-300">
                       <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1038,7 +1038,7 @@ export function BookingModal({
         </div>
 
         {/* Modal Sticky Footer */}
-        <div className="shrink-0 px-3.5 sm:px-6 py-3 sm:py-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-200/80 dark:border-[#22342E] bg-white dark:bg-[#131F1B] flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="shrink-0 px-3.5 sm:px-6 py-3 sm:py-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-[#F4F7F6]/80 dark:bg-[#171F23]/85 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           {step === 1 && (
             <>
               <span className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 tabular-nums">

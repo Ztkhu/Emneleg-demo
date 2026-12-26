@@ -377,10 +377,10 @@ export function ReceptionDashboard({
         type="button"
         onClick={onClick}
         aria-current={active ? 'page' : undefined}
-        className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
+        className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-between gap-2.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
           active
-            ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_12px_rgba(15,157,118,0.36)]'
-            : 'text-slate-700 dark:text-slate-200 hover:bg-[#F4F7F5] dark:hover:bg-[#1A2B25]'
+            ? 'bg-emerald-600 text-white shadow-[0_4px_16px_rgba(5,150,105,0.3)]'
+            : 'text-slate-700 dark:text-slate-200 hover:bg-[#F4F7F6] dark:hover:bg-[#171F23]'
         }`}
       >
         <span className="flex items-center gap-2.5 min-w-0">
@@ -407,7 +407,7 @@ export function ReceptionDashboard({
           {/* Desktop Sticky Sidebar Menu */}
           <aside
             aria-label="Удирдлагын цэс"
-            className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-20 bg-white/92 dark:bg-[#131F1B]/92 backdrop-blur-md rounded-2xl p-3.5 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 space-y-5"
+            className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-20 bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl p-3.5 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] space-y-5"
           >
             <div className="space-y-1">
               <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
@@ -418,7 +418,7 @@ export function ReceptionDashboard({
               )}
             </div>
 
-            <div className="space-y-1 pt-3 border-t border-slate-100 dark:border-[#22342E]">
+            <div className="space-y-1 pt-2">
               <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
                 Тайлан ба тохиргоо
               </p>
@@ -427,11 +427,11 @@ export function ReceptionDashboard({
               )}
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-[#22342E] space-y-2">
+            <div className="pt-2 space-y-2">
               <button
                 type="button"
                 onClick={onAddWalkInBooking}
-                className="w-full min-h-[42px] px-3.5 py-2 text-xs font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.35)] rounded-xl transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full min-h-[42px] px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-xl transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Шууд цаг бүртгэх</span>
@@ -439,7 +439,7 @@ export function ReceptionDashboard({
               <button
                 type="button"
                 onClick={onResetDemoData}
-                className="w-full min-h-[38px] px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-[#F4F7F5] dark:bg-[#182621] hover:bg-slate-200/70 dark:hover:bg-[#1F322B] rounded-xl transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full min-h-[38px] px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-[#F4F7F6] dark:bg-[#171F23] hover:bg-slate-200/70 dark:hover:bg-[#1F2A2F] rounded-xl transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Жишээ өгөгдөл сэргээх</span>
@@ -451,13 +451,13 @@ export function ReceptionDashboard({
           <div className="flex-1 min-w-0 w-full space-y-4 sm:space-y-5">
             {/* Clean Active Section Header Bar */}
             <GlideIn trigger="mount" duration={0.85} yOffset={16}>
-              <div className="bg-white/90 dark:bg-[#131F1B]/92 backdrop-blur-md rounded-2xl px-3.5 sm:px-5 py-3 sm:py-4 shadow-md shadow-slate-900/5 dark:shadow-black/35 ring-1 ring-slate-900/6 dark:ring-white/10 flex items-center justify-between gap-3">
+              <div className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl px-3.5 sm:px-5 py-3 sm:py-4 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <button
                     type="button"
                     onClick={() => setMobileMenuOpen(true)}
                     aria-label="Удирдлагын цэс нээх"
-                    className="lg:hidden min-h-[42px] px-3 rounded-xl bg-[#F4F7F5] dark:bg-[#1A2A24] text-[#1E293B] dark:text-slate-100 ring-1 ring-slate-900/8 dark:ring-white/10 inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 cursor-pointer"
+                    className="lg:hidden min-h-[42px] px-3 rounded-xl bg-[#F4F7F6] dark:bg-[#171F23] text-[#1E293B] dark:text-slate-100 inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                   >
                     <Menu className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>Цэс</span>
@@ -478,7 +478,7 @@ export function ReceptionDashboard({
                     <button
                       type="button"
                       onClick={onAddWalkInBooking}
-                      className="min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_2px_10px_rgba(15,157,118,0.35)] rounded-xl transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                      className="min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-xl transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                     >
                       <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span className="hidden sm:inline">Шууд цаг бүртгэх</span>
@@ -502,7 +502,7 @@ export function ReceptionDashboard({
                         setStatusFilter('Бүгд');
                         navigateMenu('bookings');
                       }}
-                      className="text-left bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 hover:ring-[#0F9D76]/50 transition-all cursor-pointer"
+                      className="text-left bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] dark:hover:shadow-[0_6px_22px_rgba(0,0,0,0.45)] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -524,10 +524,10 @@ export function ReceptionDashboard({
                     <button
                       type="button"
                       onClick={handleJumpToPending}
-                      className={`text-left rounded-2xl p-4 sm:p-5 backdrop-blur-md shadow-lg transition-all cursor-pointer ${
+                      className={`text-left rounded-2xl p-4 sm:p-5 backdrop-blur-md transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                         kpiStats.totalPending > 0
-                          ? 'bg-amber-50/92 dark:bg-amber-950/35 ring-2 ring-amber-400/70 dark:ring-amber-500/50 shadow-amber-900/10 hover:ring-amber-500'
-                          : 'bg-white/94 dark:bg-[#131F1B]/94 ring-1 ring-slate-900/6 dark:ring-white/10 shadow-slate-900/6 dark:shadow-black/40'
+                          ? 'bg-amber-50/92 dark:bg-amber-950/35 shadow-[0_4px_18px_rgba(245,158,11,0.16)] dark:shadow-[0_4px_20px_rgba(245,158,11,0.14)] hover:shadow-[0_6px_22px_rgba(245,158,11,0.24)]'
+                          : 'bg-white/90 dark:bg-[#12181B]/85 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -576,7 +576,7 @@ export function ReceptionDashboard({
                     <button
                       type="button"
                       onClick={() => navigateMenu('reports')}
-                      className="text-left bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 hover:ring-[#0F9D76]/50 transition-all cursor-pointer"
+                      className="text-left bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] dark:hover:shadow-[0_6px_22px_rgba(0,0,0,0.45)] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -602,7 +602,7 @@ export function ReceptionDashboard({
                     <button
                       type="button"
                       onClick={() => navigateMenu('services')}
-                      className="text-left bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 hover:ring-[#0F9D76]/50 transition-all cursor-pointer"
+                      className="text-left bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] dark:hover:shadow-[0_6px_22px_rgba(0,0,0,0.45)] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -630,8 +630,8 @@ export function ReceptionDashboard({
                 {/* Pending Bookings Quick Action Queue (Only shown when pending bookings exist) */}
                 {kpiStats.pendingList.length > 0 && (
                   <GlideIn trigger="mount" delay={0.06} duration={0.9} yOffset={20}>
-                    <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/6 dark:shadow-black/40 ring-1 ring-amber-400/50 dark:ring-amber-500/40 overflow-hidden">
-                      <div className="px-4 sm:px-5 py-3.5 border-b border-amber-200/70 dark:border-amber-800/40 bg-amber-50/70 dark:bg-amber-950/25 flex items-center justify-between gap-2">
+                    <div className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl shadow-[0_4px_18px_rgba(245,158,11,0.12)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.38)] overflow-hidden">
+                      <div className="px-4 sm:px-5 py-3.5 bg-amber-50/75 dark:bg-amber-950/30 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <BellRing
                             className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0"
@@ -649,13 +649,13 @@ export function ReceptionDashboard({
                           Бүгдийг харах →
                         </button>
                       </div>
-                      <div className="divide-y divide-slate-100 dark:divide-[#22342E]">
+                      <div className="p-2 sm:p-2.5 space-y-2">
                         {kpiStats.pendingList.slice(0, 4).map((apt) => {
                           const srv = serviceMap.get(apt.serviceId);
                           return (
                             <div
                               key={apt.id}
-                              className="p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                              className="p-3 sm:px-4 rounded-xl bg-[#F4F7F6]/70 dark:bg-[#171F23]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                             >
                               <button
                                 type="button"
@@ -739,7 +739,7 @@ export function ReceptionDashboard({
                           key={card.id}
                           type="button"
                           onClick={() => navigateMenu(card.id)}
-                          className="group text-left bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-md shadow-slate-900/5 dark:shadow-black/35 ring-1 ring-slate-900/6 dark:ring-white/10 hover:ring-[#0F9D76]/50 transition-all flex items-center justify-between gap-3 cursor-pointer"
+                          className="group text-left bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] hover:shadow-[0_4px_18px_rgba(15,23,42,0.1)] dark:hover:shadow-[0_6px_22px_rgba(0,0,0,0.45)] transition-all flex items-center justify-between gap-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <span className="w-10 h-10 rounded-xl bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0B7D5D] dark:text-emerald-400 inline-flex items-center justify-center shrink-0">
@@ -772,11 +772,11 @@ export function ReceptionDashboard({
                 <GlideIn trigger="mount" duration={0.85} yOffset={18}>
                   <div
                     id="admin-bookings-toolbar"
-                    className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 p-3.5 sm:p-5 space-y-3 sm:space-y-4"
+                    className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] p-3.5 sm:p-5 space-y-3 sm:space-y-4"
                   >
                     <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-3">
                       {/* Date Filter */}
-                      <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 sm:gap-1.5 p-1 bg-[#F4F7F5] dark:bg-[#0E1714] shadow-inner rounded-xl w-full sm:w-fit">
+                      <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 sm:gap-1.5 p-1 bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl w-full sm:w-fit">
                         <button
                           type="button"
                           onClick={() => setDateFilter('today')}
@@ -818,7 +818,7 @@ export function ReceptionDashboard({
                           aria-label="Эмчээр шүүх"
                           value={doctorFilter}
                           onChange={(e) => setDoctorFilter(e.target.value)}
-                          className="min-h-[42px] px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-[#0E1714] shadow-sm shadow-slate-900/6 ring-1 ring-slate-900/8 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+                          className="min-h-[42px] px-3.5 py-2 text-xs sm:text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                         >
                           <option value="all">Бүх эмч нар</option>
                           {DOCTORS.map((d) => (
@@ -839,14 +839,14 @@ export function ReceptionDashboard({
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Код, нэр, утас..."
                             aria-label="Үйлчлүүлэгч хайх"
-                            className="w-full min-h-[42px] pl-9 pr-4 py-2 text-xs sm:text-sm bg-white dark:bg-[#0E1714] shadow-sm shadow-slate-900/6 ring-1 ring-slate-900/8 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+                            className="w-full min-h-[42px] pl-9 pr-4 py-2 text-xs sm:text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                           />
                         </div>
                       </div>
                     </div>
 
                     {/* Status Compact Filter Strip */}
-                    <div className="pt-2.5 border-t border-slate-100 dark:border-[#22342E]">
+                    <div className="pt-1">
                       <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none sm:flex-wrap pb-0.5">
                         {statusTabs.map((tab) => {
                           const active = statusFilter === tab;
@@ -857,10 +857,10 @@ export function ReceptionDashboard({
                               type="button"
                               aria-pressed={active}
                               onClick={() => setStatusFilter(tab)}
-                              className={`h-8 px-3 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium rounded-full border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                              className={`h-8 px-3 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                                 active
-                                  ? 'bg-[#0F766E] dark:bg-[#14B88A] text-white border-[#0F766E] dark:border-[#14B88A] shadow-xs'
-                                  : 'bg-transparent border-slate-200/90 dark:border-[#263A33] text-slate-600 dark:text-slate-300 hover:border-[#0F766E]/40 dark:hover:border-emerald-400/40 hover:text-[#0F172A] dark:hover:text-white'
+                                  ? 'bg-emerald-600 text-white shadow-[0_4px_16px_rgba(5,150,105,0.3)]'
+                                  : 'bg-[#F4F7F6] dark:bg-[#171F23] text-slate-600 dark:text-slate-300 hover:bg-[#E6F7F1] dark:hover:bg-[#1D282C] hover:text-[#0F172A] dark:hover:text-white'
                               }`}
                             >
                               <span>{tab}</span>
@@ -868,7 +868,7 @@ export function ReceptionDashboard({
                                 className={`tabular-nums text-[10px] font-semibold px-1.5 py-0.5 rounded-full leading-none ${
                                   active
                                     ? 'bg-white/22 text-white'
-                                    : 'bg-slate-100 dark:bg-[#1B2B25] text-slate-500 dark:text-slate-400'
+                                    : 'bg-white/80 dark:bg-[#222C31] text-slate-500 dark:text-slate-300'
                                 }`}
                               >
                                 {count}
@@ -882,7 +882,7 @@ export function ReceptionDashboard({
                 </GlideIn>
 
                 <GlideIn trigger="mount" delay={0.08} duration={0.9} yOffset={20}>
-                  <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden">
+                  <div className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] overflow-hidden">
                     {filteredAppointments.length === 0 ? (
                       <div className="p-8 sm:p-12 text-center">
                         <p className="text-base font-semibold text-[#1E293B] dark:text-slate-100">
@@ -917,12 +917,12 @@ export function ReceptionDashboard({
                     ) : (
                       <>
                         {/* Mobile Vertical Cards */}
-                        <div className="md:hidden divide-y divide-slate-100 dark:divide-[#22342E]">
+                        <div className="md:hidden p-2.5 space-y-2.5">
                           {filteredAppointments.map((apt) => {
                             const doc = DOCTORS.find((d) => d.id === apt.doctorId);
                             const srv = serviceMap.get(apt.serviceId);
                             return (
-                              <div key={apt.id} className="p-3.5 space-y-2.5">
+                              <div key={apt.id} className="p-3.5 rounded-xl bg-[#F4F7F6]/75 dark:bg-[#171F23]/85 space-y-2.5">
                                 <div className="flex items-start justify-between gap-2">
                                   <div>
                                     <button
@@ -1078,7 +1078,7 @@ export function ReceptionDashboard({
                         <div className="hidden md:block overflow-x-auto">
                           <table className="w-full min-w-[780px] text-left border-collapse">
                             <thead>
-                              <tr className="border-b border-slate-200 dark:border-[#243630] bg-[#F8FAFC] dark:bg-[#0E1714] text-xs font-semibold text-slate-500 dark:text-slate-400">
+                              <tr className="bg-[#F4F7F6] dark:bg-[#171F23] text-xs font-semibold text-slate-500 dark:text-slate-400">
                                 <th className="py-3.5 px-4">Код</th>
                                 <th className="py-3.5 px-4">Огноо, цаг</th>
                                 <th className="py-3.5 px-4">Үйлчлүүлэгч</th>
@@ -1091,7 +1091,7 @@ export function ReceptionDashboard({
                                 </th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-[#22342E] text-sm">
+                            <tbody className="text-sm [&>tr:nth-child(even)]:bg-[#F4F7F6]/45 dark:[&>tr:nth-child(even)]:bg-[#171F23]/45">
                               {filteredAppointments.map((apt) => {
                                 const doc = DOCTORS.find(
                                   (d) => d.id === apt.doctorId
@@ -1364,9 +1364,9 @@ export function ReceptionDashboard({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.28, ease: GRACEFUL_EASE }}
-              className="relative z-10 w-[82vw] max-w-[300px] h-full bg-white dark:bg-[#111C18] shadow-2xl border-r border-slate-200 dark:border-[#22342E] flex flex-col p-4 overflow-y-auto"
+              className="relative z-10 w-[82vw] max-w-[300px] h-full bg-white/95 dark:bg-[#12181B]/95 backdrop-blur-xl shadow-[8px_0_32px_rgba(15,23,42,0.12)] dark:shadow-[8px_0_36px_rgba(0,0,0,0.55)] flex flex-col p-4 overflow-y-auto"
             >
-              <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-[#22342E]">
+              <div className="flex items-center justify-between gap-2 pb-3 mb-3">
                 <div>
                   <p className="font-display font-bold text-base text-[#1E293B] dark:text-slate-100">
                     Удирдлагын цэс
@@ -1401,7 +1401,7 @@ export function ReceptionDashboard({
                 )}
               </div>
 
-              <div className="pt-4 mt-4 border-t border-slate-100 dark:border-[#22342E] space-y-2">
+              <div className="pt-4 mt-4 space-y-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -1433,7 +1433,7 @@ export function ReceptionDashboard({
       {/* Fixed Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Удирдлагын доод цэс"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#101B17]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-[#22342E] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/92 dark:bg-[#12181B]/90 backdrop-blur-xl shadow-[0_-4px_20px_rgba(15,23,42,0.07)] dark:shadow-[0_-4px_22px_rgba(0,0,0,0.45)] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
       >
         <div className="grid grid-cols-4 gap-1">
           {[

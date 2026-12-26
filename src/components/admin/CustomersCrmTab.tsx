@@ -158,7 +158,7 @@ export function CustomersCrmTab({
   return (
     <div className="space-y-4 sm:space-y-5">
       <GlideIn trigger="mount" duration={0.95} yOffset={24}>
-        <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 p-3.5 sm:p-5 space-y-3.5">
+        <div className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] p-3.5 sm:p-5 space-y-3.5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0B7D5D] dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -185,13 +185,13 @@ export function CustomersCrmTab({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Нэр, утас, тэмдэглэлээр хайх..."
                 aria-label="Үйлчлүүлэгч хайх"
-                className="w-full min-h-[42px] sm:min-h-[44px] pl-9 pr-4 py-2 text-xs sm:text-sm bg-white dark:bg-[#0E1714] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+                className="w-full min-h-[42px] sm:min-h-[44px] pl-9 pr-4 py-2 text-xs sm:text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               />
             </div>
           </div>
 
           {notesTableMissing && (
-            <div className="px-3.5 py-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-700/40 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+            <div className="px-3.5 py-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-950/35 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
               <Database
                 className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
                 aria-hidden="true"
@@ -207,7 +207,7 @@ export function CustomersCrmTab({
       </GlideIn>
 
       <GlideIn trigger="mount" delay={0.1} duration={0.95} yOffset={24}>
-        <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden">
+        <div className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] overflow-hidden">
           {filteredCustomers.length === 0 ? (
             <div className="p-8 sm:p-12 text-center">
               <p className="text-base font-semibold text-[#1E293B] dark:text-slate-100">
@@ -220,12 +220,12 @@ export function CustomersCrmTab({
           ) : (
             <>
               {/* Mobile Cards */}
-              <div className="md:hidden divide-y divide-slate-100 dark:divide-[#22342E]">
+              <div className="md:hidden p-2.5 space-y-2.5">
                 {filteredCustomers.map((c) => {
                   const isEditing = editingPhoneKey === c.phoneKey;
                   const cleanDigits = c.displayPhone.replace(/\D/g, '');
                   return (
-                    <div key={c.phoneKey} className="p-3.5 space-y-2.5">
+                    <div key={c.phoneKey} className="p-3.5 rounded-xl bg-[#F4F7F6]/75 dark:bg-[#171F23]/85 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="font-display font-bold text-sm text-[#1E293B] dark:text-slate-100 leading-snug break-words">
@@ -256,7 +256,7 @@ export function CustomersCrmTab({
                             value={draftNote}
                             onChange={(e) => setDraftNote(e.target.value)}
                             placeholder="Жишээ: Давтан үзлэгтэй, өглөөний цагаар ирдэг..."
-                            className="w-full px-3 py-2 text-xs bg-white dark:bg-[#0E1714] ring-1 ring-[#0F9D76]/60 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+                            className="w-full px-3 py-2 text-xs bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                           />
                           <div className="flex items-center gap-2">
                             <button
@@ -315,7 +315,7 @@ export function CustomersCrmTab({
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full min-w-[780px] text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-[#243630] bg-[#F8FAFC] dark:bg-[#0E1714] text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <tr className="bg-[#F4F7F6] dark:bg-[#171F23] text-xs font-semibold text-slate-500 dark:text-slate-400">
                       <th className="py-3.5 px-4">Үйлчлүүлэгч</th>
                       <th className="py-3.5 px-4">Утасны дугаар</th>
                       <th className="py-3.5 px-4 text-center">Нийт ирсэн</th>
@@ -324,7 +324,7 @@ export function CustomersCrmTab({
                       <th className="py-3.5 px-4">Дотоод тэмдэглэл</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-[#22342E] text-sm">
+                  <tbody className="text-sm [&>tr:nth-child(even)]:bg-[#F4F7F6]/45 dark:[&>tr:nth-child(even)]:bg-[#171F23]/45">
                     {filteredCustomers.map((c) => {
                       const isEditing = editingPhoneKey === c.phoneKey;
                       const cleanDigits = c.displayPhone.replace(/\D/g, '');
@@ -362,7 +362,7 @@ export function CustomersCrmTab({
                                   value={draftNote}
                                   onChange={(e) => setDraftNote(e.target.value)}
                                   placeholder="Жишээ: Давтан үзлэгтэй, өглөөний цагаар ирдэг..."
-                                  className="w-full px-3 py-2 text-xs bg-white dark:bg-[#0E1714] ring-1 ring-[#0F9D76]/60 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+                                  className="w-full px-3 py-2 text-xs bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                                 />
                                 <div className="flex items-center gap-1.5">
                                   <button

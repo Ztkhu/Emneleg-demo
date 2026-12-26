@@ -101,10 +101,10 @@ export function PromotionsAdminPanel({
     >
       <div
         id="admin-promotions-section"
-        className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden"
+        className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] overflow-hidden"
       >
         {/* Header */}
-        <div className="px-3.5 sm:px-6 py-3.5 sm:py-5 border-b border-slate-200/80 dark:border-[#22342E] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div className="px-3.5 sm:px-6 py-3.5 sm:py-5 bg-[#F4F7F6]/65 dark:bg-[#171F23]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(15,157,118,0.35)]">
               <Megaphone className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
@@ -137,7 +137,7 @@ export function PromotionsAdminPanel({
         </div>
 
         {/* Two-Column Split: Composer (Left) + Sent List (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-[#22342E]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
           {/* Composer Form */}
           <form
             onSubmit={handleSubmit}
@@ -146,7 +146,7 @@ export function PromotionsAdminPanel({
             {formError && (
               <div
                 role="alert"
-                className="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/70 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300"
+                className="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300"
               >
                 {formError}
               </div>
@@ -168,7 +168,7 @@ export function PromotionsAdminPanel({
                   setFormError('');
                 }}
                 placeholder="Жишээ нь: Амралтын өдрийн 20% хөнгөлөлт"
-                className="w-full min-h-[46px] px-3.5 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                className="w-full min-h-[46px] px-3.5 py-2.5 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               />
             </div>
 
@@ -176,7 +176,7 @@ export function PromotionsAdminPanel({
               <span className="block text-xs sm:text-sm font-semibold text-[#1E293B] dark:text-slate-200 mb-1.5">
                 Төрөл
               </span>
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F4F7F5] dark:bg-[#0E1714] rounded-xl">
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl">
                 {PROMO_TYPES.map((item) => {
                   const active = type === item;
                   return (
@@ -184,9 +184,9 @@ export function PromotionsAdminPanel({
                       key={item}
                       type="button"
                       onClick={() => setType(item)}
-                      className={`min-h-[40px] px-1.5 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all cursor-pointer leading-tight break-words ${
+                      className={`min-h-[40px] px-1.5 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all cursor-pointer leading-tight break-words focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                         active
-                          ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-[0_2px_8px_rgba(15,157,118,0.35)]'
+                          ? 'bg-emerald-600 text-white shadow-[0_4px_16px_rgba(5,150,105,0.3)]'
                           : 'text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white'
                       }`}
                     >
@@ -213,7 +213,7 @@ export function PromotionsAdminPanel({
                   setFormError('');
                 }}
                 placeholder="Үйлчлүүлэгчдэд хүргэх богино мэдээлэл..."
-                className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               />
             </div>
 
@@ -232,7 +232,7 @@ export function PromotionsAdminPanel({
                   value={promoCode}
                   onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
                   placeholder="VIP20"
-                  className="w-full min-h-[44px] px-3.5 py-2 text-sm font-mono uppercase bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0F9D76]"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-sm font-mono uppercase bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                 />
               </div>
 
@@ -248,7 +248,7 @@ export function PromotionsAdminPanel({
                   type="date"
                   value={expiresAt}
                   onChange={(e) => setExpiresAt(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-white dark:bg-[#0E1714] border border-slate-200 dark:border-[#283B35] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:border-[#0F9D76] tabular-nums"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 tabular-nums"
                 />
               </div>
             </div>
@@ -256,7 +256,7 @@ export function PromotionsAdminPanel({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full min-h-[42px] sm:min-h-[48px] px-4 sm:px-5 py-2 sm:py-2.5 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] disabled:opacity-60 shadow-[0_3px_12px_rgba(15,157,118,0.38)] hover:shadow-[0_5px_16px_rgba(15,157,118,0.48)] rounded-xl transition-all cursor-pointer"
+              className="w-full min-h-[42px] sm:min-h-[48px] px-4 sm:px-5 py-2 sm:py-2.5 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-xl transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>
@@ -277,7 +277,7 @@ export function PromotionsAdminPanel({
             </div>
 
             {promotions.length === 0 ? (
-              <div className="py-10 px-4 text-center rounded-2xl bg-[#F4F7F5] dark:bg-[#0E1714] border border-slate-200/70 dark:border-[#243630]">
+              <div className="py-10 px-4 text-center rounded-2xl bg-[#F4F7F6] dark:bg-[#171F23]">
                 <p className="text-sm font-semibold text-[#1E293B] dark:text-slate-100">
                   Одоогоор урамшуулал илгээгээгүй байна
                 </p>
@@ -298,10 +298,10 @@ export function PromotionsAdminPanel({
                   return (
                     <div
                       key={promo.id}
-                      className={`p-3.5 sm:p-4 rounded-xl border transition-colors space-y-2.5 ${
+                      className={`p-3.5 sm:p-4 rounded-xl transition-colors space-y-2.5 ${
                         promo.isActive
-                          ? 'bg-white dark:bg-[#172520] border-slate-200/90 dark:border-[#283B35]'
-                          : 'bg-slate-50/80 dark:bg-[#0E1714]/70 border-slate-200/60 dark:border-[#1E2D28] opacity-75'
+                          ? 'bg-[#F4F7F6]/90 dark:bg-[#171F23] shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28)]'
+                          : 'bg-[#F4F7F6]/50 dark:bg-[#171F23]/50 opacity-75'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -341,7 +341,7 @@ export function PromotionsAdminPanel({
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-[#22342E]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                           {promo.promoCode && (
                             <span>

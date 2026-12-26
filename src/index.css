@@ -8,21 +8,22 @@
 }
 
 :root {
-  /* Swiss Luxury Clinic — Light Mode Tokens */
+  /* Swiss Luxury Clinic — Light Mode Tokens (Borderless Tonal Elevation) */
   --bg-page: #F6F8F7;
-  --bg-surface: #FFFFFF;
+  --bg-surface: rgba(255, 255, 255, 0.9);
   --bg-surface-muted: #EEF2F0;
   --bg-header-scrolled: rgba(246, 248, 247, 0.84);
-  --border-subtle: rgba(15, 23, 42, 0.1);
-  --border-accent: rgba(15, 118, 110, 0.24);
+  --border-subtle: transparent;
+  --border-accent: transparent;
   --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748B;
   --accent: #0F766E;
   --accent-strong: #059669;
   --accent-soft: rgba(15, 118, 110, 0.09);
-  --shadow-card: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
-  --shadow-menu: 0 6px 20px -8px rgba(15, 23, 42, 0.09);
+  --shadow-card: 0 2px 14px rgba(15, 23, 42, 0.06);
+  --shadow-card-hover: 0 4px 18px rgba(15, 23, 42, 0.1);
+  --shadow-menu: 0 2px 14px rgba(15, 23, 42, 0.06);
   --hero-top-scrim: linear-gradient(
     to bottom,
     rgba(246, 248, 247, 0.82) 0%,
@@ -38,21 +39,22 @@
 }
 
 .dark {
-  /* Obsidian / Emerald Studio — Dark Mode Tokens */
+  /* Obsidian / Emerald Studio — Dark Mode Tokens (Borderless Tonal Elevation) */
   --bg-page: #090C10;
-  --bg-surface: #11191D;
-  --bg-surface-muted: #162126;
+  --bg-surface: rgba(18, 24, 27, 0.85);
+  --bg-surface-muted: #182125;
   --bg-header-scrolled: rgba(9, 12, 16, 0.85);
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --border-accent: rgba(52, 211, 153, 0.26);
+  --border-subtle: transparent;
+  --border-accent: transparent;
   --text-primary: #F8FAFC;
   --text-secondary: #CBD5E1;
   --text-muted: #94A3B8;
   --accent: #34D399;
   --accent-strong: #10B981;
   --accent-soft: rgba(52, 211, 153, 0.14);
-  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.42);
-  --shadow-menu: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-menu: 0 4px 18px rgba(0, 0, 0, 0.35);
   --hero-top-scrim: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0.6) 0%,

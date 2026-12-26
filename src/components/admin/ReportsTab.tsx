@@ -156,7 +156,7 @@ export function ReportsTab({
     <div className="space-y-4 sm:space-y-5">
       {/* Filter Controls Card */}
       <GlideIn trigger="mount" duration={0.95} yOffset={24}>
-        <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 p-3.5 sm:p-5 space-y-4">
+        <div className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] p-3.5 sm:p-5 space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-[#E6F7F1] dark:bg-emerald-950/60 text-[#0B7D5D] dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -183,9 +183,9 @@ export function ReportsTab({
           </div>
 
           {/* Date Range Presets */}
-          <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-[#22342E]">
+          <div className="space-y-2.5 pt-1">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap p-1 bg-[#F4F7F5] dark:bg-[#0E1714] rounded-xl w-full lg:w-fit">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap p-1 bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl w-full lg:w-fit">
                 {presetOptions.map((opt) => {
                   const active = rangePreset === opt.id;
                   return (
@@ -242,7 +242,7 @@ export function ReportsTab({
                     type="date"
                     value={customStart}
                     onChange={(e) => setCustomStart(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 text-xs sm:text-sm bg-white dark:bg-[#0E1714] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
+                    className="w-full min-h-[42px] px-3 py-2 text-xs sm:text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 tabular-nums"
                   />
                 </label>
                 <label className="block space-y-1">
@@ -254,7 +254,7 @@ export function ReportsTab({
                     type="date"
                     value={customEnd}
                     onChange={(e) => setCustomEnd(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 text-xs sm:text-sm bg-white dark:bg-[#0E1714] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
+                    className="w-full min-h-[42px] px-3 py-2 text-xs sm:text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 tabular-nums"
                   />
                 </label>
               </div>
@@ -265,8 +265,8 @@ export function ReportsTab({
 
       {/* Summary Strip */}
       <GlideIn trigger="mount" delay={0.08} duration={0.95} yOffset={24}>
-        <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-[#243630]">
-          <div className="p-3.5 sm:p-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="p-3.5 sm:p-5 rounded-2xl bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)]">
             <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
               Нийт захиалга
             </p>
@@ -274,7 +274,7 @@ export function ReportsTab({
               <AnimatedNumber value={summary.totalCount} durationMs={1100} />
             </p>
           </div>
-          <div className="p-3.5 sm:p-5">
+          <div className="p-3.5 sm:p-5 rounded-2xl bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)]">
             <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
               Баталгаажсан / Дууссан
             </p>
@@ -282,7 +282,7 @@ export function ReportsTab({
               <AnimatedNumber value={summary.confirmedOrDone} durationMs={1150} />
             </p>
           </div>
-          <div className="p-3.5 sm:p-5">
+          <div className="p-3.5 sm:p-5 rounded-2xl bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)]">
             <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
               Цуцалсан
             </p>
@@ -290,7 +290,7 @@ export function ReportsTab({
               <AnimatedNumber value={summary.cancelled} durationMs={1200} />
             </p>
           </div>
-          <div className="p-3.5 sm:p-5 bg-[#E6F7F1]/45 dark:bg-emerald-950/25">
+          <div className="p-3.5 sm:p-5 rounded-2xl bg-[#E6F7F1]/80 dark:bg-emerald-950/35 backdrop-blur-md shadow-[0_2px_14px_rgba(5,150,105,0.12)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)]">
             <p className="text-[11px] sm:text-xs font-medium text-[#0B7D5D] dark:text-emerald-300">
               Нийт орлого (Шүүсэн)
             </p>
@@ -307,7 +307,7 @@ export function ReportsTab({
 
       {/* Filtered Bookings Table */}
       <GlideIn trigger="mount" delay={0.14} duration={0.95} yOffset={24}>
-        <div className="bg-white/94 dark:bg-[#131F1B]/94 backdrop-blur-md rounded-2xl shadow-lg shadow-slate-900/7 dark:shadow-black/40 ring-1 ring-slate-900/6 dark:ring-white/10 overflow-hidden">
+        <div className="bg-white/90 dark:bg-[#12181B]/85 backdrop-blur-md rounded-2xl shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.35)] overflow-hidden">
           {filteredRows.length === 0 ? (
             <div className="p-8 sm:p-12 text-center">
               <p className="text-base font-semibold text-[#1E293B] dark:text-slate-100">
@@ -320,7 +320,7 @@ export function ReportsTab({
           ) : (
             <>
               {/* Mobile Vertical Cards (No horizontal scroll) */}
-              <div className="md:hidden divide-y divide-slate-100 dark:divide-[#22342E]">
+              <div className="md:hidden p-2.5 space-y-2.5">
                 {filteredRows.map((apt) => {
                   const srv = serviceMap.get(apt.serviceId);
                   const doc = doctorMap.get(apt.doctorId);
@@ -329,7 +329,7 @@ export function ReportsTab({
                       key={apt.id}
                       type="button"
                       onClick={() => onInspectAppointment(apt)}
-                      className="w-full text-left p-3.5 space-y-1.5 hover:bg-slate-50/70 dark:hover:bg-[#192823] transition-colors cursor-pointer"
+                      className="w-full text-left p-3.5 rounded-xl bg-[#F4F7F6]/75 dark:bg-[#171F23]/85 space-y-1.5 hover:bg-[#EBF1EF] dark:hover:bg-[#1D272C] transition-colors cursor-pointer"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -372,7 +372,7 @@ export function ReportsTab({
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full min-w-[780px] text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-[#243630] bg-[#F8FAFC] dark:bg-[#0E1714] text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <tr className="bg-[#F4F7F6] dark:bg-[#171F23] text-xs font-semibold text-slate-500 dark:text-slate-400">
                       <th className="py-3.5 px-4">Огноо</th>
                       <th className="py-3.5 px-4">Цаг</th>
                       <th className="py-3.5 px-4">Өвчтөний нэр</th>
@@ -383,7 +383,7 @@ export function ReportsTab({
                       <th className="py-3.5 px-4">Тэмдэглэл</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-[#22342E] text-xs sm:text-sm">
+                  <tbody className="text-xs sm:text-sm [&>tr:nth-child(even)]:bg-[#F4F7F6]/45 dark:[&>tr:nth-child(even)]:bg-[#171F23]/45">
                     {filteredRows.map((apt) => {
                       const srv = serviceMap.get(apt.serviceId);
                       const doc = doctorMap.get(apt.doctorId);
