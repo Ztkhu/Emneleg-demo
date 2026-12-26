@@ -125,7 +125,7 @@ export function AdminLockScreen({
                 setError('');
               }}
               placeholder="••••"
-              className="w-full min-h-[48px] sm:min-h-[54px] px-4 py-2.5 sm:py-3 text-center font-mono text-2xl font-bold tracking-[0.55em] bg-[#F4F7F6] dark:bg-[#171F23] rounded-2xl text-[#1E293B] dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              className="w-full min-h-[48px] sm:min-h-[54px] px-4 py-2.5 sm:py-3 text-center font-mono text-2xl font-bold tracking-[0.55em] bg-[#F4F7F6] dark:bg-[#171F23] rounded-2xl text-[#1E293B] dark:text-white placeholder:text-[13px] placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/80 dark:placeholder:text-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             />
 
             {error && (

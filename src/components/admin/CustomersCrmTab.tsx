@@ -183,9 +183,9 @@ export function CustomersCrmTab({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Нэр, утас, тэмдэглэлээр хайх..."
+                placeholder="Нэр, утас, тэмдэглэл..."
                 aria-label="Үйлчлүүлэгч хайх"
-                className="w-full min-h-[42px] sm:min-h-[44px] pl-9 pr-4 py-2 text-xs sm:text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                className="w-full min-h-[42px] sm:min-h-[44px] pl-9 pr-4 py-2 text-sm sm:text-[15px] bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-[13px] placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/80 dark:placeholder:text-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               />
             </div>
           </div>
@@ -255,8 +255,8 @@ export function CustomersCrmTab({
                             rows={2}
                             value={draftNote}
                             onChange={(e) => setDraftNote(e.target.value)}
-                            placeholder="Жишээ: Давтан үзлэгтэй, өглөөний цагаар ирдэг..."
-                            className="w-full px-3 py-2 text-xs bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                            placeholder="Дотоод тэмдэглэл..."
+                            className="w-full px-3 py-2 text-sm bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-[13px] placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/80 dark:placeholder:text-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 resize-none"
                           />
                           <div className="flex items-center gap-2">
                             <button
@@ -361,8 +361,8 @@ export function CustomersCrmTab({
                                   rows={2}
                                   value={draftNote}
                                   onChange={(e) => setDraftNote(e.target.value)}
-                                  placeholder="Жишээ: Давтан үзлэгтэй, өглөөний цагаар ирдэг..."
-                                  className="w-full px-3 py-2 text-xs bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                                  placeholder="Дотоод тэмдэглэл..."
+                                  className="w-full px-3 py-2 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-[13px] placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/80 dark:placeholder:text-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 resize-none"
                                 />
                                 <div className="flex items-center gap-1.5">
                                   <button

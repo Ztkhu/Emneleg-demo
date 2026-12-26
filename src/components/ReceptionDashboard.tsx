@@ -839,7 +839,7 @@ export function ReceptionDashboard({
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Код, нэр, утас..."
                             aria-label="Үйлчлүүлэгч хайх"
-                            className="w-full min-h-[42px] pl-9 pr-4 py-2 text-xs sm:text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                            className="w-full min-h-[42px] pl-9 pr-4 py-2 text-sm sm:text-[15px] bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-[13px] placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/80 dark:placeholder:text-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                           />
                         </div>
                       </div>

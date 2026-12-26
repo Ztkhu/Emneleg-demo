@@ -261,8 +261,8 @@ export function ClinicSettingsTab({
             onChange={(e) =>
               setFormState((prev) => ({ ...prev, name: e.target.value }))
             }
-            placeholder="Жишээ: Хүүхдийн ерөнхий үзлэг"
-            className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            placeholder="Хүүхдийн ерөнхий үзлэг"
+            className="w-full min-h-[42px] px-3 py-2 text-sm sm:text-[15px] bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-[13px] placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/80 dark:placeholder:text-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           />
         </label>
 
@@ -336,8 +336,8 @@ export function ClinicSettingsTab({
           onChange={(e) =>
             setFormState((prev) => ({ ...prev, description: e.target.value }))
           }
-          placeholder="Үйлчилгээний товч танилцуулга..."
-          className="w-full px-3 py-2 text-sm bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+          placeholder="Товч танилцуулга..."
+          className="w-full px-3 py-2 text-sm sm:text-[15px] bg-white dark:bg-[#12181B] shadow-[0_1px_6px_rgba(15,23,42,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-[13px] placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/80 dark:placeholder:text-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 resize-none"
         />
       </label>
 

@@ -167,8 +167,8 @@ export function PromotionsAdminPanel({
                   setTitle(e.target.value);
                   setFormError('');
                 }}
-                placeholder="Жишээ нь: Амралтын өдрийн 20% хөнгөлөлт"
-                className="w-full min-h-[46px] px-3.5 py-2.5 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                placeholder="Амралтын өдрийн 20% хөнгөлөлт"
+                className="w-full min-h-[46px] px-3.5 py-2.5 text-sm sm:text-[15px] bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-[13px] placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/80 dark:placeholder:text-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               />
             </div>
 
@@ -212,8 +212,8 @@ export function PromotionsAdminPanel({
                   setMessage(e.target.value);
                   setFormError('');
                 }}
-                placeholder="Үйлчлүүлэгчдэд хүргэх богино мэдээлэл..."
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                placeholder="Товч мэдээлэл..."
+                className="w-full px-3.5 py-2.5 text-sm sm:text-[15px] bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-[13px] placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/80 dark:placeholder:text-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 resize-none"
               />
             </div>
 
@@ -232,7 +232,7 @@ export function PromotionsAdminPanel({
                   value={promoCode}
                   onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
                   placeholder="VIP20"
-                  className="w-full min-h-[44px] px-3.5 py-2 text-sm font-mono uppercase bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-sm sm:text-[15px] font-mono uppercase bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl text-[#1E293B] dark:text-slate-100 placeholder:text-[13px] placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400/80 dark:placeholder:text-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                 />
               </div>
 
