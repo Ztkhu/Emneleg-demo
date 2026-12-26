@@ -291,40 +291,42 @@ export function HeroSection({
           </div>
         </GlideIn>
 
-        {/* Compact PWA Install Strip */}
+        {/* Compact PWA Install Strip (Mobile only) */}
         {!isInstalled && (
-          <GlideIn
-            trigger="scroll"
-            duration={0.85}
-            yOffset={18}
-            className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-accent)] shadow-[var(--shadow-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <img
-                src="/pwa-192x192.png"
-                alt="Таны эмнэлэг апп икон"
-                className="w-10 h-10 rounded-xl shadow-xs shrink-0"
-              />
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-[#0F766E] dark:text-emerald-400 inline-flex items-center gap-1">
-                  <Smartphone className="w-3 h-3 shrink-0" aria-hidden="true" />
-                  <span>Апп хувилбар</span>
-                </p>
-                <p className="font-display font-semibold text-[13px] sm:text-sm text-[var(--text-primary)] leading-snug break-words">
-                  “Таны эмнэлэг”-ийг утсандаа суулгаарай
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={onOpenInstallModal}
-              className="w-full sm:w-auto min-h-[40px] px-4 py-2 inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-semibold text-white bg-gradient-to-br from-[#0F766E] to-[#059669] dark:from-[#14B88A] dark:to-[#0B7D5D] hover:opacity-95 shadow-[0_4px_12px_-4px_rgba(15,118,110,0.4)] rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer"
+          <div className="md:hidden">
+            <GlideIn
+              trigger="scroll"
+              duration={0.85}
+              yOffset={18}
+              className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-accent)] shadow-[var(--shadow-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
-              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Апп суулгах</span>
-            </button>
-          </GlideIn>
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src="/pwa-192x192.png"
+                  alt="Таны эмнэлэг апп икон"
+                  className="w-10 h-10 rounded-xl shadow-xs shrink-0"
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium text-[#0F766E] dark:text-emerald-400 inline-flex items-center gap-1">
+                    <Smartphone className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    <span>Апп хувилбар</span>
+                  </p>
+                  <p className="font-display font-semibold text-[13px] sm:text-sm text-[var(--text-primary)] leading-snug break-words">
+                    “Таны эмнэлэг”-ийг утсандаа суулгаарай
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onOpenInstallModal}
+                className="w-full sm:w-auto min-h-[40px] px-4 py-2 inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-semibold text-white bg-gradient-to-br from-[#0F766E] to-[#059669] dark:from-[#14B88A] dark:to-[#0B7D5D] hover:opacity-95 shadow-[0_4px_12px_-4px_rgba(15,118,110,0.4)] rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Апп суулгах</span>
+              </button>
+            </GlideIn>
+          </div>
         )}
       </div>
     </section>

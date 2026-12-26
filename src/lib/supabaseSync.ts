@@ -483,6 +483,29 @@ export async function updateBookingStatusInSupabase(
   }
 }
 
+export async function deleteBookingInSupabase(
+  appointment: Pick<Appointment, 'id' | 'code'>
+): Promise<{ error: string | null }> {
+  try {
+    if (!appointment.id.startsWith('apt-')) {
+      const { error } = await supabase
+        .from('bookings')
+        .delete()
+        .eq('id', appointment.id);
+      if (!error) return { error: null };
+    }
+
+    const { error } = await supabase
+      .from('bookings')
+      .delete()
+      .eq('booking_code', appointment.code);
+
+    return { error: error ? error.message : null };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : 'Network error' };
+  }
+}
+
 export function buildBookingConfirmationPromoMeta(
   apt: Pick<Appointment, 'code' | 'patientPhone' | 'date' | 'time'>
 ): string {

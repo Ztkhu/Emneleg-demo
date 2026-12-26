@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import {
   Check,
   Clock,
@@ -99,12 +99,19 @@ export function ClinicSettingsTab({
 
   const openAddForm = () => {
     setFormError('');
+    setConfirmDeleteId(null);
     setFormState(createEmptyServiceForm());
     setFormOpen(true);
   };
 
   const openEditForm = (srv: MedicalService) => {
     setFormError('');
+    setConfirmDeleteId(null);
+    if (formOpen && formState.id === srv.id) {
+      setFormOpen(false);
+      setFormState(createEmptyServiceForm());
+      return;
+    }
     setFormState({
       id: srv.id,
       category: srv.category,
@@ -116,6 +123,12 @@ export function ClinicSettingsTab({
       isActive: srv.isActive !== false,
     });
     setFormOpen(true);
+  };
+
+  const closeServiceForm = () => {
+    setFormError('');
+    setFormOpen(false);
+    setFormState(createEmptyServiceForm());
   };
 
   const toggleDoctorInForm = (doctorId: string) => {
@@ -213,6 +226,178 @@ export function ClinicSettingsTab({
   };
 
   const activeCount = services.filter((s) => s.isActive !== false).length;
+
+  const renderServiceForm = (isInlineEdit: boolean) => (
+    <form
+      onSubmit={(e) => void handleServiceSubmit(e)}
+      className={`${
+        isInlineEdit
+          ? 'p-3.5 sm:p-5 bg-[#F4F7F5]/90 dark:bg-[#0E1714]/92 border-y border-[#0F9D76]/30 dark:border-emerald-400/25'
+          : 'p-4 sm:p-6 bg-[#F4F7F5]/80 dark:bg-[#0E1714]/85 border-b border-slate-200/80 dark:border-[#243630]'
+      } space-y-3.5`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-display font-bold text-sm sm:text-base text-[#1E293B] dark:text-slate-100">
+          {formState.id ? 'Үйлчилгээ засах' : 'Шинэ үйлчилгээ бүртгэх'}
+        </h3>
+        <button
+          type="button"
+          onClick={closeServiceForm}
+          aria-label="Хаах"
+          className="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-200/70 dark:hover:bg-[#1E2F29] inline-flex items-center justify-center cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <label className="block space-y-1 sm:col-span-2">
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+            Үйлчилгээний нэр *
+          </span>
+          <input
+            type="text"
+            value={formState.name}
+            onChange={(e) =>
+              setFormState((prev) => ({ ...prev, name: e.target.value }))
+            }
+            placeholder="Жишээ: Хүүхдийн ерөнхий үзлэг"
+            className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+          />
+        </label>
+
+        <label className="block space-y-1">
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+            Төрөл
+          </span>
+          <select
+            value={formState.category}
+            onChange={(e) =>
+              setFormState((prev) => ({
+                ...prev,
+                category: e.target.value as ServiceCategory,
+              }))
+            }
+            className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+          >
+            {SERVICE_CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block space-y-1">
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+              Үнэ (₮) *
+            </span>
+            <input
+              type="number"
+              min={0}
+              step={1000}
+              value={formState.priceMnt}
+              onChange={(e) =>
+                setFormState((prev) => ({ ...prev, priceMnt: e.target.value }))
+              }
+              className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+              Минут *
+            </span>
+            <input
+              type="number"
+              min={5}
+              max={240}
+              step={5}
+              value={formState.durationMin}
+              onChange={(e) =>
+                setFormState((prev) => ({
+                  ...prev,
+                  durationMin: e.target.value,
+                }))
+              }
+              className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
+            />
+          </label>
+        </div>
+      </div>
+
+      <label className="block space-y-1">
+        <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+          Тайлбар
+        </span>
+        <textarea
+          rows={2}
+          value={formState.description}
+          onChange={(e) =>
+            setFormState((prev) => ({ ...prev, description: e.target.value }))
+          }
+          placeholder="Үйлчилгээний товч танилцуулга..."
+          className="w-full px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
+        />
+      </label>
+
+      <div className="space-y-1.5">
+        <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+          Хариуцах эмч нар
+        </span>
+        <div className="flex flex-wrap gap-2">
+          {DOCTORS.map((doc) => {
+            const selected = formState.doctorIds.includes(doc.id);
+            return (
+              <button
+                key={doc.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => toggleDoctorInForm(doc.id)}
+                className={`min-h-[36px] px-3 py-1 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+                  selected
+                    ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-xs'
+                    : 'bg-white dark:bg-[#172520] text-slate-600 dark:text-slate-300 ring-1 ring-slate-900/10 dark:ring-white/10'
+                }`}
+              >
+                {doc.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {formError && (
+        <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          {formError}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2 pt-1">
+        <button
+          type="submit"
+          disabled={savingService}
+          className="min-h-[42px] px-5 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] rounded-xl cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5"
+        >
+          <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>
+            {savingService
+              ? 'Хадгалж байна...'
+              : formState.id
+                ? 'Өөрчлөлт хадгалах'
+                : 'Үйлчилгээ нэмэх'}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={closeServiceForm}
+          className="min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-[#182621] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl cursor-pointer"
+        >
+          Болих
+        </button>
+      </div>
+    </form>
+  );
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -449,174 +634,8 @@ export function ClinicSettingsTab({
             </button>
           </div>
 
-          {/* Add / Edit Service Inline Form */}
-          {formOpen && (
-            <form
-              onSubmit={(e) => void handleServiceSubmit(e)}
-              className="p-4 sm:p-6 bg-[#F4F7F5]/80 dark:bg-[#0E1714]/85 border-b border-slate-200/80 dark:border-[#243630] space-y-3.5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display font-bold text-sm sm:text-base text-[#1E293B] dark:text-slate-100">
-                  {formState.id ? 'Үйлчилгээ засах' : 'Шинэ үйлчилгээ бүртгэх'}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setFormOpen(false)}
-                  aria-label="Хаах"
-                  className="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-200/70 dark:hover:bg-[#1E2F29] inline-flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <label className="block space-y-1 sm:col-span-2">
-                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                    Үйлчилгээний нэр *
-                  </span>
-                  <input
-                    type="text"
-                    value={formState.name}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, name: e.target.value }))
-                    }
-                    placeholder="Жишээ: Хүүхдийн ерөнхий үзлэг"
-                    className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
-                  />
-                </label>
-
-                <label className="block space-y-1">
-                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                    Төрөл
-                  </span>
-                  <select
-                    value={formState.category}
-                    onChange={(e) =>
-                      setFormState((prev) => ({
-                        ...prev,
-                        category: e.target.value as ServiceCategory,
-                      }))
-                    }
-                    className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
-                  >
-                    {SERVICE_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <label className="block space-y-1">
-                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                      Үнэ (₮) *
-                    </span>
-                    <input
-                      type="number"
-                      min={0}
-                      step={1000}
-                      value={formState.priceMnt}
-                      onChange={(e) =>
-                        setFormState((prev) => ({ ...prev, priceMnt: e.target.value }))
-                      }
-                      className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
-                    />
-                  </label>
-                  <label className="block space-y-1">
-                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                      Минут *
-                    </span>
-                    <input
-                      type="number"
-                      min={5}
-                      max={240}
-                      step={5}
-                      value={formState.durationMin}
-                      onChange={(e) =>
-                        setFormState((prev) => ({
-                          ...prev,
-                          durationMin: e.target.value,
-                        }))
-                      }
-                      className="w-full min-h-[42px] px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76] tabular-nums"
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <label className="block space-y-1">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  Тайлбар
-                </span>
-                <textarea
-                  rows={2}
-                  value={formState.description}
-                  onChange={(e) =>
-                    setFormState((prev) => ({ ...prev, description: e.target.value }))
-                  }
-                  placeholder="Үйлчилгээний товч танилцуулга..."
-                  className="w-full px-3 py-2 text-sm bg-white dark:bg-[#131F1B] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl text-[#1E293B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F9D76]"
-                />
-              </label>
-
-              <div className="space-y-1.5">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  Хариуцах эмч нар
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {DOCTORS.map((doc) => {
-                    const selected = formState.doctorIds.includes(doc.id);
-                    return (
-                      <button
-                        key={doc.id}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => toggleDoctorInForm(doc.id)}
-                        className={`min-h-[36px] px-3 py-1 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
-                          selected
-                            ? 'bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white shadow-xs'
-                            : 'bg-white dark:bg-[#172520] text-slate-600 dark:text-slate-300 ring-1 ring-slate-900/10 dark:ring-white/10'
-                        }`}
-                      >
-                        {doc.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {formError && (
-                <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
-                  {formError}
-                </p>
-              )}
-
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <button
-                  type="submit"
-                  disabled={savingService}
-                  className="min-h-[42px] px-5 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] rounded-xl cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5"
-                >
-                  <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    {savingService
-                      ? 'Хадгалж байна...'
-                      : formState.id
-                        ? 'Өөрчлөлт хадгалах'
-                        : 'Үйлчилгээ нэмэх'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFormOpen(false)}
-                  className="min-h-[42px] px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-[#182621] ring-1 ring-slate-900/10 dark:ring-white/10 rounded-xl cursor-pointer"
-                >
-                  Болих
-                </button>
-              </div>
-            </form>
-          )}
+          {/* Add New Service Inline Form (shown at top only when adding) */}
+          {formOpen && !formState.id && renderServiceForm(false)}
 
           {/* Mobile Vertical Cards (No horizontal scroll) */}
           <div className="md:hidden divide-y divide-slate-100 dark:divide-[#22342E]">
@@ -633,6 +652,10 @@ export function ClinicSettingsTab({
               services.map((srv) => {
                 const isActive = srv.isActive !== false;
                 const confirmingDelete = confirmDeleteId === srv.id;
+                const isEditing = formOpen && formState.id === srv.id;
+                if (isEditing) {
+                  return <div key={srv.id}>{renderServiceForm(true)}</div>;
+                }
                 return (
                   <div
                     key={srv.id}
@@ -761,13 +784,16 @@ export function ClinicSettingsTab({
                 {services.map((srv) => {
                   const isActive = srv.isActive !== false;
                   const confirmingDelete = confirmDeleteId === srv.id;
+                  const isEditing = formOpen && formState.id === srv.id;
                   return (
+                    <Fragment key={srv.id}>
                     <tr
-                      key={srv.id}
                       className={`transition-colors ${
-                        isActive
-                          ? 'hover:bg-slate-50/70 dark:hover:bg-[#192823]'
-                          : 'bg-slate-50/50 dark:bg-[#0E1714]/50 opacity-70'
+                        isEditing
+                          ? 'bg-[#E6F7F1]/50 dark:bg-emerald-950/30'
+                          : isActive
+                            ? 'hover:bg-slate-50/70 dark:hover:bg-[#192823]'
+                            : 'bg-slate-50/50 dark:bg-[#0E1714]/50 opacity-70'
                       }`}
                     >
                       <td className="py-3.5 px-4 max-w-[280px]">
@@ -857,6 +883,14 @@ export function ClinicSettingsTab({
                         )}
                       </td>
                     </tr>
+                    {isEditing && (
+                      <tr>
+                        <td colSpan={6} className="p-0">
+                          {renderServiceForm(true)}
+                        </td>
+                      </tr>
+                    )}
+                    </Fragment>
                   );
                 })}
               </tbody>

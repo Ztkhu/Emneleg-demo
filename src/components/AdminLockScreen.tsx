@@ -59,7 +59,7 @@ export function AdminLockScreen({
   return (
     <div className="min-h-screen flex flex-col">
       {/* Minimal Staff Gate Header */}
-      <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#111C18]/92 backdrop-blur-md shadow-sm shadow-slate-900/5 dark:shadow-black/30">
+      <header className="fixed top-0 inset-x-0 z-40 bg-white/90 dark:bg-[#111C18]/92 backdrop-blur-md shadow-sm shadow-slate-900/5 dark:shadow-black/30">
         <div className="max-w-[1200px] mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
           <button
             type="button"
@@ -74,7 +74,7 @@ export function AdminLockScreen({
         </div>
       </header>
 
-      <div className="flex-1 flex items-center justify-center px-3.5 sm:px-4 py-6 sm:py-12">
+      <div className="flex-1 pt-14 sm:pt-16 flex items-center justify-center px-3.5 sm:px-4 py-6 sm:py-12">
         <motion.div
           initial={{ opacity: 0, y: 32, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
