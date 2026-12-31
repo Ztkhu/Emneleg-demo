@@ -37,6 +37,7 @@ import {
   formatMongolianDate,
   formatPhoneDisplay,
 } from '../utils/dateUtils';
+import { IOS_HOME_SCREEN_HINT, subscribeToPush } from '../lib/webPush';
 import {
   BrowserNotificationState,
   getNotificationEnvironment,
@@ -372,41 +373,30 @@ export function BookingModal({
     setStep(1);
   };
 
-  // Call Notification.requestPermission() directly inside click handler for iOS gesture compliance
+  // Call subscribeToPush directly inside click handler for iOS gesture compliance
   const handleEnableBookingNotifications = () => {
-    if (typeof window === 'undefined' || !('Notification' in window)) {
-      onPermissionUpdated('unsupported');
-      return;
-    }
-    try {
-      const resultOrPromise = Notification.requestPermission((cbResult) => {
-        if (cbResult) {
-          onPermissionUpdated(cbResult);
-        }
-      });
-      if (resultOrPromise && typeof resultOrPromise.then === 'function') {
-        void resultOrPromise.then((result) => {
-          onPermissionUpdated(result);
-          if (result === 'granted') {
-            setJustGrantedPush(true);
-            onShowToast?.('Мэдэгдэл амжилттай идэвхжлээ!');
-            void showBrowserPromoNotification({
-              id: 'booking-permission-welcome',
-              title: 'Мэдэгдэл амжилттай идэвхжлээ!',
-              type: 'Чухал мэдээлэл',
-              message:
-                'Таны захиалгын баталгаажуулалт болон сануулга шууд ирэх болно.',
-            });
-          } else if (result === 'denied') {
-            onShowToast?.(
-              'Мэдэгдэл хаалттай байна. Утасны Settings → Таны эмнэлэг → Notifications хэсгээс асаана уу.'
-            );
-          }
+    const userRef =
+      currentUser?.phone ||
+      patientPhone.trim() ||
+      currentUser?.id ||
+      currentUser?.email ||
+      null;
+    void subscribeToPush(userRef).then((res) => {
+      onPermissionUpdated(res.permission);
+      if (res.ok || res.status === 'missing-vapid-key') {
+        setJustGrantedPush(true);
+        onShowToast?.(res.message);
+        void showBrowserPromoNotification({
+          id: 'booking-permission-welcome',
+          title: 'Мэдэгдэл амжилттай идэвхжлээ!',
+          type: 'Чухал мэдээлэл',
+          message:
+            'Таны захиалгын баталгаажуулалт болон сануулга шууд ирэх болно.',
         });
+      } else if (res.status !== 'dismissed') {
+        onShowToast?.(res.message);
       }
-    } catch {
-      onPermissionUpdated(Notification.permission);
-    }
+    });
   };
 
   const notifEnv = getNotificationEnvironment();
@@ -1013,9 +1003,7 @@ export function BookingModal({
                         aria-hidden="true"
                       />
                       <p className="leading-relaxed">
-                        Мэдэгдэл хүлээн авахын тулд доорх Share (Дээшээ сум)
-                        товч дээр дараад &apos;Add to Home Screen&apos; сонгож
-                        апп-аа утсан дээрээ суулгана уу.
+                        {IOS_HOME_SCREEN_HINT}
                       </p>
                     </div>
                   ) : (

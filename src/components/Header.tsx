@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Bell,
   CalendarCheck,
   CalendarDays,
   ChevronDown,
-  ChevronRight,
   Download,
   Home,
   LogIn,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AuthUser, PatientPage } from '../types';
 import { formatPhoneDisplay } from '../utils/dateUtils';
+import { GRACEFUL_EASE } from './MotionPrimitives';
 import { ThemeSwitch } from './ThemeSwitch';
 
 interface HeaderProps {
@@ -85,6 +87,20 @@ export function Header({
     };
   }, [userMenuOpen]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [mobileMenuOpen]);
+
   const navItems: Array<{ id: PatientPage; label: string }> = [
     { id: 'home', label: 'Нүүр' },
     { id: 'services', label: 'Үйлчилгээ' },
@@ -94,22 +110,54 @@ export function Header({
     { id: 'address', label: 'Хаяг' },
   ];
 
-  const mobileDrawerItems: Array<{
+  const mainDrawerItems: Array<{
     id: PatientPage;
     label: string;
     icon: typeof Home;
   }> = [
-    { id: 'home', label: 'Нүүр хуудас', icon: Home },
+    { id: 'home', label: 'Нүүр', icon: Home },
     { id: 'services', label: 'Үйлчилгээ & Үнэ', icon: Stethoscope },
     { id: 'doctors', label: 'Эмч нарын баг', icon: UserRound },
     { id: 'schedule', label: 'Цагийн хуваарь', icon: CalendarDays },
+  ];
+
+  const infoDrawerItems: Array<{
+    id: PatientPage;
+    label: string;
+    icon: typeof Home;
+  }> = [
     { id: 'bookings', label: 'Миний захиалга', icon: CalendarCheck },
-    { id: 'address', label: 'Хаяг ба Байршил', icon: MapPin },
+    { id: 'address', label: 'Хаяг ба байршил', icon: MapPin },
   ];
 
   const handleMobileNav = (page: PatientPage) => {
     setMobileMenuOpen(false);
     onSelectPage(page);
+  };
+
+  const renderDrawerItem = (item: {
+    id: PatientPage;
+    label: string;
+    icon: typeof Home;
+  }) => {
+    const Icon = item.icon;
+    const isActive = activePage === item.id;
+    return (
+      <button
+        key={item.id}
+        type="button"
+        aria-current={isActive ? 'page' : undefined}
+        onClick={() => handleMobileNav(item.id)}
+        className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
+          isActive
+            ? 'bg-emerald-600 text-white shadow-[0_4px_16px_rgba(5,150,105,0.3)]'
+            : 'text-slate-700 dark:text-slate-200 hover:bg-[#F4F7F6] dark:hover:bg-[#171F23]'
+        }`}
+      >
+        <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span className="leading-snug text-left">{item.label}</span>
+      </button>
+    );
   };
 
   const isHeroOverlay = transparentOverHero && !mobileMenuOpen;
@@ -123,6 +171,7 @@ export function Header({
     : 'bg-[#F6F8F7]/88 dark:bg-[#090C10]/88 backdrop-blur-xl';
 
   return (
+    <>
     <header
       className={`${headerPositionClass} ${headerSurfaceClass} transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]`}
     >
@@ -305,106 +354,130 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile / Tablet Slide-Down Navigation Sheet */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-white/95 dark:bg-[#12181B]/95 backdrop-blur-xl shadow-[0_12px_32px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
-          <div className="max-w-[1200px] mx-auto px-4 py-3.5 space-y-3">
-            {/* User Account Card inside Mobile Menu */}
-            {currentUser ? (
-              <div className="p-3 rounded-2xl bg-[#F2F6F4] dark:bg-[#182125] flex items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] text-white text-sm font-bold inline-flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(15,157,118,0.38)]">
-                    {currentUser.name.charAt(0).toUpperCase()}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-[#1E293B] dark:text-white break-words leading-snug">
-                      {currentUser.name}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 break-all tabular-nums leading-snug">
-                      {currentUser.email ??
-                        (currentUser.phone
-                          ? `+976 ${formatPhoneDisplay(currentUser.phone)}`
-                          : '')}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onSignOut();
-                  }}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-                >
-                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Гарах</span>
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenAuthModal();
-                }}
-                className="w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-[0_2px_10px_rgba(15,157,118,0.38)] transition-all cursor-pointer"
-              >
-                <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Нэвтрэх / Бүртгүүлэх</span>
-              </button>
-            )}
-
-            <div className="grid grid-cols-1 gap-1">
-              {mobileDrawerItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = activePage === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleMobileNav(item.id)}
-                    className={`min-h-[44px] px-3.5 py-2 rounded-xl flex items-center justify-between text-sm font-semibold transition-colors cursor-pointer ${
-                      isActive
-                        ? 'bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0B7D5D] dark:text-emerald-300'
-                        : 'text-[#1E293B] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-[#182722]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Icon
-                        className={`w-4 h-4 shrink-0 ${
-                          isActive
-                            ? 'text-[#0F9D76] dark:text-emerald-400'
-                            : 'text-slate-500 dark:text-slate-400'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span>{item.label}</span>
-                    </span>
-                    <ChevronRight
-                      className="w-4 h-4 text-slate-400 shrink-0"
-                      aria-hidden="true"
-                    />
-                  </button>
-                );
-              })}
-            </div>
-
-            {!isInstalled && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenInstallModal();
-                }}
-                className="md:hidden w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-[#E6F7F1] dark:bg-[#0F9D76]/20 text-[#0B7D5D] dark:text-emerald-300 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Апп болгож суулгах</span>
-              </button>
-            )}
-          </div>
-        </div>
-      )}
     </header>
+
+      {/* Mobile / Tablet Slide-Over Drawer (Matching Admin Menu Style) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <div className="lg:hidden fixed inset-0 z-50 flex justify-end">
+                <motion.button
+                  type="button"
+                  aria-label="Цэс хаах"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] cursor-pointer"
+                />
+                <motion.aside
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Үндсэн цэс"
+                  initial={{ x: '100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '100%' }}
+                  transition={{ duration: 0.28, ease: GRACEFUL_EASE }}
+                  className="relative z-10 w-[82vw] max-w-[300px] h-full bg-white/95 dark:bg-[#12181B]/95 backdrop-blur-xl shadow-[-8px_0_32px_rgba(15,23,42,0.12)] dark:shadow-[-8px_0_36px_rgba(0,0,0,0.55)] flex flex-col p-4 overflow-y-auto"
+                >
+                  <div className="flex items-center justify-between gap-2 pb-3 mb-3">
+                    <div>
+                      <p className="font-display font-bold text-base text-[#1E293B] dark:text-slate-100">
+                        Цэс
+                      </p>
+                      <p className="text-[11px] text-[#0B7D5D] dark:text-emerald-400">
+                        Таны эмнэлэг
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setMobileMenuOpen(false)}
+                      aria-label="Хаах"
+                      className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1A2A24] text-slate-600 dark:text-slate-200 inline-flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-1 flex-1">
+                    <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
+                      Үндсэн цэс
+                    </p>
+                    {mainDrawerItems.map(renderDrawerItem)}
+
+                    <p className="px-3 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
+                      Захиалга ба мэдээлэл
+                    </p>
+                    {infoDrawerItems.map(renderDrawerItem)}
+                  </div>
+
+                  <div className="pt-4 mt-4 space-y-2">
+                    {currentUser ? (
+                      <div className="p-3 rounded-xl bg-[#F4F7F6] dark:bg-[#171F23] space-y-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-9 h-9 rounded-full bg-emerald-600 text-white text-sm font-bold inline-flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(5,150,105,0.3)]">
+                            {currentUser.name.charAt(0).toUpperCase()}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-[#1E293B] dark:text-white break-words leading-snug">
+                              {currentUser.name}
+                            </p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 break-all tabular-nums leading-snug">
+                              {currentUser.email ??
+                                (currentUser.phone
+                                  ? `+976 ${formatPhoneDisplay(currentUser.phone)}`
+                                  : '')}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMobileMenuOpen(false);
+                            onSignOut();
+                          }}
+                          className="w-full min-h-[38px] px-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50"
+                        >
+                          <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>Гарах</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          onOpenAuthModal();
+                        }}
+                        className="w-full min-h-[42px] px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_16px_rgba(5,150,105,0.3)] rounded-xl inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                      >
+                        <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Нэвтрэх / Бүртгүүлэх</span>
+                      </button>
+                    )}
+
+                    {!isInstalled && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          onOpenInstallModal();
+                        }}
+                        className="md:hidden w-full min-h-[40px] px-4 text-xs font-medium text-slate-600 dark:text-slate-300 bg-[#F4F7F6] dark:bg-[#171F23] rounded-xl inline-flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                      >
+                        <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Апп болгож суулгах</span>
+                      </button>
+                    )}
+                  </div>
+                </motion.aside>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
+    </>
   );
 }

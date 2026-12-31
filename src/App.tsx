@@ -84,10 +84,15 @@ import {
 } from './utils/clinicSettingsUtils';
 import { getUpcomingDays } from './utils/dateUtils';
 import {
+  getExistingPushSubscription,
+  sendWebPushNotification,
+  subscribeToPush,
+  syncExistingPushSubscription,
+} from './lib/webPush';
+import {
   BrowserNotificationState,
   getBrowserNotificationPermission,
   playNotificationChime,
-  requestBrowserNotificationPermission,
   showBrowserBookingConfirmationNotification,
   showBrowserPromoNotification,
 } from './utils/notifications';
@@ -255,11 +260,23 @@ export default function App() {
     useState<BrowserNotificationState>(() =>
       getBrowserNotificationPermission()
     );
+  const [isPushSubscribed, setIsPushSubscribed] = useState(false);
+  const [isSubscribingPush, setIsSubscribingPush] = useState(false);
+  const [pushStatusMessage, setPushStatusMessage] = useState<string | null>(
+    null
+  );
+
+  const currentUserPushRef =
+    currentUser?.phone || currentUser?.id || currentUser?.email || null;
 
   useEffect(() => {
     const syncPermissionState = () => {
       setNotificationPermission(getBrowserNotificationPermission());
+      void getExistingPushSubscription().then((sub) => {
+        setIsPushSubscribed(Boolean(sub));
+      });
     };
+    syncPermissionState();
     window.addEventListener('focus', syncPermissionState);
     document.addEventListener('visibilitychange', syncPermissionState);
     return () => {
@@ -267,6 +284,20 @@ export default function App() {
       document.removeEventListener('visibilitychange', syncPermissionState);
     };
   }, []);
+
+  useEffect(() => {
+    if (notificationPermission !== 'granted') {
+      setIsPushSubscribed(false);
+      return;
+    }
+    void getExistingPushSubscription().then((sub) => {
+      const subscribed = Boolean(sub);
+      setIsPushSubscribed(subscribed);
+      if (subscribed && currentUserPushRef) {
+        void syncExistingPushSubscription(currentUserPushRef);
+      }
+    });
+  }, [notificationPermission, currentUserPushRef]);
 
   const [selectedScheduleDate, setSelectedScheduleDate] =
     useState<string>(todayDateStr);
@@ -1637,6 +1668,17 @@ export default function App() {
       });
     }
 
+    // Best-effort background Web Push delivery when /api/send-push is deployed
+    const targetRef =
+      normalizePhone8(apt.patientPhone) || apt.userId || apt.patientEmail || undefined;
+    void sendWebPushNotification({
+      title: 'Захиалга баталгаажлаа! · Таны эмнэлэг',
+      body: notifRes.data.message,
+      url: '/',
+      tag: `clinic-booking-confirm-${apt.code}`,
+      user_ref: targetRef,
+    });
+
     setToastMessage(
       `${apt.code} захиалга баталгаажиж, ${apt.patientName}-д мэдэгдэл илгээгдлээ!`
     );
@@ -1820,21 +1862,28 @@ export default function App() {
   };
 
   const handleRequestPushPermission = async () => {
-    const status = await requestBrowserNotificationPermission();
-    setNotificationPermission(status);
-    if (status === 'granted') {
-      void showBrowserPromoNotification({
-        id: 'permission-welcome',
-        title: 'Мэдэгдэл амжилттай идэвхжлээ!',
-        type: 'Чухал мэдээлэл',
-        message:
-          'Шинэ хямдрал, захиалгын хариу болон сануулгыг та цаг алдалгүй авах болно.',
-      });
-      setToastMessage('Мэдэгдэл амжилттай идэвхжлээ!');
-    } else if (status === 'denied') {
-      setToastMessage(
-        'Мэдэгдэл хаалттай байна. Утасны Settings → Таны эмнэлэг → Notifications хэсгээс асаана уу.'
-      );
+    setIsSubscribingPush(true);
+    setPushStatusMessage(null);
+    try {
+      const res = await subscribeToPush(currentUserPushRef);
+      setNotificationPermission(res.permission);
+      setIsPushSubscribed(res.ok);
+      setPushStatusMessage(res.message);
+
+      if (res.ok || res.status === 'missing-vapid-key') {
+        void showBrowserPromoNotification({
+          id: 'permission-welcome',
+          title: 'Мэдэгдэл амжилттай идэвхжлээ!',
+          type: 'Чухал мэдээлэл',
+          message:
+            'Шинэ хямдрал, захиалгын хариу болон сануулгыг та цаг алдалгүй авах болно.',
+        });
+        setToastMessage(res.message);
+      } else if (res.status !== 'dismissed') {
+        setToastMessage(res.message);
+      }
+    } finally {
+      setIsSubscribingPush(false);
     }
   };
 
@@ -1879,6 +1928,16 @@ export default function App() {
     );
     if (getBrowserNotificationPermission() === 'granted') {
       void showBrowserPromoNotification(data);
+    }
+    if (data.isActive) {
+      void sendWebPushNotification({
+        title: `Таны эмнэлэг · ${data.title}`,
+        body: data.promoCode
+          ? `${data.message} · Код: ${data.promoCode}`
+          : data.message,
+        url: '/',
+        tag: `clinic-promo-${data.id}`,
+      });
     }
     setToastMessage('Supabase руу амжилттай илгээгдлээ!');
     return true;
@@ -2402,6 +2461,9 @@ export default function App() {
             bookingNotifications={bookingNotifications}
             readBookingIds={readBookingNotificationIds}
             permissionState={notificationPermission}
+            isPushSubscribed={isPushSubscribed}
+            isSubscribingPush={isSubscribingPush}
+            pushStatusMessage={pushStatusMessage}
             onRequestPermission={() => {
               void handleRequestPushPermission();
             }}
@@ -2429,7 +2491,14 @@ export default function App() {
         {!isAdminRoute && (
           <NotificationPrompt
             permissionState={notificationPermission}
+            userRef={currentUserPushRef}
             onPermissionUpdated={setNotificationPermission}
+            onPushSubscribed={(subscribed, message) => {
+              setIsPushSubscribed(subscribed);
+              if (message) {
+                setPushStatusMessage(message);
+              }
+            }}
             onShowToast={(msg) => setToastMessage(msg)}
             onOpenInstallGuide={() => setIsInstallModalOpen(true)}
           />

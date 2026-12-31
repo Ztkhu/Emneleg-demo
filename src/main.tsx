@@ -19,17 +19,16 @@ console.error = (...args: unknown[]) => {
   }
 };
 
-registerSW({immediate: true});
+registerSW({ immediate: true });
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .getRegistration('/')
-      .then((existing) => {
-        if (!existing) {
-          return navigator.serviceWorker.register('/sw.js', {scope: '/'});
-        }
-        return existing;
+      .register('/sw.js', { scope: '/' })
+      .then((registration) => {
+        registration.update().catch(() => {
+          // Ignore background update errors
+        });
       })
       .catch(() => {
         // Ignore service worker registration errors in unsupported contexts

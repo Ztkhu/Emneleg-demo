@@ -16,18 +16,23 @@ import {
   NotificationEnvironment,
   showBrowserPromoNotification,
 } from '../utils/notifications';
+import { IOS_HOME_SCREEN_HINT, subscribeToPush } from '../lib/webPush';
 import { GRACEFUL_EASE } from './MotionPrimitives';
 
 interface NotificationPromptProps {
   permissionState: BrowserNotificationState;
+  userRef?: string | null;
   onPermissionUpdated: (next: BrowserNotificationState) => void;
+  onPushSubscribed?: (subscribed: boolean, message?: string) => void;
   onShowToast?: (message: string) => void;
   onOpenInstallGuide?: () => void;
 }
 
 export function NotificationPrompt({
   permissionState,
+  userRef = null,
   onPermissionUpdated,
+  onPushSubscribed,
   onShowToast,
   onOpenInstallGuide,
 }: NotificationPromptProps) {
@@ -57,52 +62,48 @@ export function NotificationPrompt({
     setIsDismissed(true);
   };
 
-  // Synchronous user-gesture call to Notification.requestPermission() required by iOS Safari
+  // Must be triggered directly from a user click so iOS Safari preserves the gesture
   const handleEnableNotificationsClick = () => {
-    if (typeof window === 'undefined' || !('Notification' in window)) {
-      onPermissionUpdated('unsupported');
-      return;
-    }
-
     setIsRequesting(true);
-    try {
-      const resultOrPromise = Notification.requestPermission((cbResult) => {
-        // Fallback for older callback-style WebKit implementations
-        if (cbResult) {
-          onPermissionUpdated(cbResult);
-        }
-      });
-
-      if (resultOrPromise && typeof resultOrPromise.then === 'function') {
-        void resultOrPromise
-          .then((result) => {
-            onPermissionUpdated(result);
-            if (result === 'granted') {
-              setJustGranted(true);
-              onShowToast?.('Мэдэгдэл амжилттай идэвхжлээ!');
-              void showBrowserPromoNotification({
-                id: 'permission-welcome',
-                title: 'Мэдэгдэл амжилттай идэвхжлээ!',
-                type: 'Чухал мэдээлэл',
-                message:
-                  'Шинэ хямдрал, захиалгын хариу болон сануулгыг цаг алдалгүй авах болно.',
-              });
-            } else if (result === 'denied') {
-              onShowToast?.(
-                'Мэдэгдэл хаалттай байна. Хөтчийн эсвэл утасны Settings хэсгээс асаана уу.'
-              );
-            }
-          })
-          .finally(() => {
-            setIsRequesting(false);
+    void subscribeToPush(userRef)
+      .then((res) => {
+        onPermissionUpdated(res.permission);
+        if (res.ok) {
+          setJustGranted(true);
+          onPushSubscribed?.(true, res.message);
+          onShowToast?.(res.message);
+          void showBrowserPromoNotification({
+            id: 'permission-welcome',
+            title: 'Мэдэгдэл амжилттай идэвхжлээ!',
+            type: 'Чухал мэдээлэл',
+            message:
+              'Шинэ хямдрал, захиалгын хариу болон сануулгыг цаг алдалгүй авах болно.',
           });
-      } else {
+          return;
+        }
+
+        if (res.status === 'missing-vapid-key') {
+          setJustGranted(true);
+          onPushSubscribed?.(false, res.message);
+          onShowToast?.(res.message);
+          void showBrowserPromoNotification({
+            id: 'permission-welcome',
+            title: 'Мэдэгдэл амжилттай идэвхжлээ!',
+            type: 'Чухал мэдээлэл',
+            message:
+              'Шинэ хямдрал, захиалгын хариу болон сануулгыг цаг алдалгүй авах болно.',
+          });
+          return;
+        }
+
+        onPushSubscribed?.(false, res.message);
+        if (res.status !== 'dismissed') {
+          onShowToast?.(res.message);
+        }
+      })
+      .finally(() => {
         setIsRequesting(false);
-      }
-    } catch {
-      setIsRequesting(false);
-      onPermissionUpdated(Notification.permission);
-    }
+      });
   };
 
   const isIOSNonStandalone = env.isIOS && !env.isStandalone;
@@ -165,7 +166,7 @@ export function NotificationPrompt({
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs sm:text-sm font-bold text-[#1E293B] dark:text-white">
                         {canShowIOSInstallGuide
-                          ? 'iPhone / iPad мэдэгдэл идэвхжүүлэх'
+                          ? 'Home Screen дээр суулгах шаардлагатай'
                           : 'Мэдэгдэл асаах'}
                       </p>
                       <button
@@ -180,7 +181,7 @@ export function NotificationPrompt({
 
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
                       {canShowIOSInstallGuide
-                        ? "Мэдэгдэл хүлээн авахын тулд доорх Share (Дээшээ сум) товч дээр дараад 'Add to Home Screen' сонгож апп-аа утсан дээрээ суулгана уу."
+                        ? IOS_HOME_SCREEN_HINT
                         : 'Шинэ хямдрал, захиалгын хариу болон сануулгыг цаг алдалгүй авахын тулд мэдэгдлээ асаана уу.'}
                     </p>
                   </div>

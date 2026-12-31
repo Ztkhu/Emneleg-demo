@@ -25,6 +25,7 @@ import {
   formatShortPromoDate,
   getNotificationEnvironment,
 } from '../utils/notifications';
+import { IOS_HOME_SCREEN_HINT } from '../lib/webPush';
 import { GRACEFUL_EASE } from './MotionPrimitives';
 
 interface NotificationDrawerProps {
@@ -35,6 +36,9 @@ interface NotificationDrawerProps {
   bookingNotifications: CustomerBookingNotification[];
   readBookingIds: string[];
   permissionState: BrowserNotificationState;
+  isPushSubscribed?: boolean;
+  isSubscribingPush?: boolean;
+  pushStatusMessage?: string | null;
   onRequestPermission: () => void;
   onSendTestNotification: () => void;
   onMarkAllRead: () => void;
@@ -68,6 +72,9 @@ export function NotificationDrawer({
   bookingNotifications,
   readBookingIds,
   permissionState,
+  isPushSubscribed = false,
+  isSubscribingPush = false,
+  pushStatusMessage = null,
   onRequestPermission,
   onSendTestNotification,
   onMarkAllRead,
@@ -193,11 +200,13 @@ export function NotificationDrawer({
                       </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
                         {permissionState === 'granted'
-                          ? 'Төхөөрөмжийн мэдэгдэл идэвхтэй байна. Шинэ урамшуулал шууд ирнэ.'
+                          ? isPushSubscribed
+                            ? 'Web Push мэдэгдэл идэвхтэй байна. Апп хаалттай үед ч захиалга, урамшууллын мэдэгдэл ирнэ.'
+                            : 'Төхөөрөмжийн мэдэгдэл идэвхтэй байна. Шинэ урамшуулал шууд ирнэ.'
                           : permissionState === 'denied'
-                            ? 'Мэдэгдэл хаалттай байна. Утасны Settings → Таны эмнэлэг → Notifications хэсгээс асаана уу.'
+                            ? 'Зөвшөөрөл хаалттай байна. Утасны Settings → Таны эмнэлэг → Notifications хэсгээс асаана уу.'
                             : showIOSGuide
-                              ? "Мэдэгдэл хүлээн авахын тулд доорх Share (Дээшээ сум) товч дээр дараад 'Add to Home Screen' сонгож апп-аа утсан дээрээ суулгана уу."
+                              ? IOS_HOME_SCREEN_HINT
                               : permissionState === 'unsupported'
                                 ? 'Энэ хөтөч дээр шууд push мэдэгдэл дэмжигдэхгүй байна.'
                                 : 'Шинэ хямдрал, захиалгын хариу болон сануулгыг цаг алдалгүй авахын тулд мэдэгдлээ асаана уу.'}
@@ -217,8 +226,10 @@ export function NotificationDrawer({
                     {permissionState === 'granted'
                       ? 'Идэвхтэй'
                       : permissionState === 'denied'
-                        ? 'Хаалттай'
-                        : 'Идэвхгүй'}
+                        ? 'Зөвшөөрөл хаалттай'
+                        : showIOSGuide
+                          ? 'Home Screen дээр суулгах шаардлагатай'
+                          : 'Идэвхгүй'}
                   </span>
                 </div>
 
@@ -235,28 +246,55 @@ export function NotificationDrawer({
                 {showEnableButton && (
                   <button
                     type="button"
+                    disabled={isSubscribingPush}
                     onClick={onRequestPermission}
-                    className="w-full min-h-[42px] sm:min-h-[46px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_3px_12px_rgba(15,157,118,0.38)] rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2"
+                    className="w-full min-h-[42px] sm:min-h-[46px] px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-br from-[#14B88A] to-[#0B7D5D] hover:from-[#17C997] hover:to-[#0D8E6A] shadow-[0_3px_12px_rgba(15,157,118,0.38)] rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60"
                   >
                     <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Мэдэгдэл асаах</span>
+                    <span>
+                      {isSubscribingPush ? 'Идэвхжүүлж байна...' : 'Мэдэгдэл асаах'}
+                    </span>
                   </button>
                 )}
 
                 {permissionState === 'granted' && (
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400">
-                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Push мэдэгдэл идэвхтэй</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={onSendTestNotification}
-                      className="min-h-[38px] px-3 py-1.5 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-white/90 dark:bg-[#12181B]/90 hover:bg-[#E6F7F1] dark:hover:bg-[#1E282D] shadow-[0_2px_8px_rgba(15,23,42,0.06)] rounded-xl transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-                    >
-                      Туршилтын мэдэгдэл илгээх
-                    </button>
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-400">
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>
+                          {isPushSubscribed
+                            ? 'Web Push идэвхтэй'
+                            : 'Мэдэгдэл идэвхтэй'}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={onSendTestNotification}
+                        className="min-h-[38px] px-3 py-1.5 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-white/90 dark:bg-[#12181B]/90 hover:bg-[#E6F7F1] dark:hover:bg-[#1E282D] shadow-[0_2px_8px_rgba(15,23,42,0.06)] rounded-xl transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                      >
+                        Туршилтын мэдэгдэл илгээх
+                      </button>
+                    </div>
+                    {!isPushSubscribed && notifEnv.isSupported && (
+                      <button
+                        type="button"
+                        disabled={isSubscribingPush}
+                        onClick={onRequestPermission}
+                        className="w-full min-h-[38px] px-3 py-1.5 text-xs font-semibold text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1] dark:bg-emerald-950/60 hover:bg-[#D2F2E5] dark:hover:bg-emerald-900/60 rounded-xl transition-colors cursor-pointer disabled:opacity-60"
+                      >
+                        {isSubscribingPush
+                          ? 'Бүртгэж байна...'
+                          : 'Background push холбох'}
+                      </button>
+                    )}
                   </div>
+                )}
+
+                {pushStatusMessage && (
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 bg-white/75 dark:bg-[#12181B]/75 px-3 py-2 rounded-xl leading-relaxed">
+                    {pushStatusMessage}
+                  </p>
                 )}
               </div>
 
