@@ -20,8 +20,8 @@
  *     deliver to that single matching row in `emneleg_push_subscriptions`.
  */
 
-import crypto from 'crypto';
-import webpush from 'web-push';
+import crypto from 'node:crypto';
+import { sendNotification, setVapidDetails } from 'web-push';
 import { createClient } from '@supabase/supabase-js';
 
 const TABLE_NAME = 'emneleg_push_subscriptions';
@@ -171,7 +171,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     });
   }
 
-  webpush.setVapidDetails(
+  setVapidDetails(
     vapidSubject,
     normalizeBase64Url(vapidPublicKey),
     normalizeBase64Url(vapidPrivateKey)
@@ -216,7 +216,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   await Promise.allSettled(
     rows.map(async (row) => {
       try {
-        await webpush.sendNotification(
+        await sendNotification(
           {
             endpoint: row.endpoint,
             keys: {

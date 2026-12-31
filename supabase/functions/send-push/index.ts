@@ -16,7 +16,7 @@
 
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import webpush from 'npm:web-push@3.6.7';
+import { sendNotification, setVapidDetails } from 'npm:web-push@3.6.7';
 
 const TABLE_NAME = 'emneleg_push_subscriptions';
 
@@ -147,7 +147,7 @@ serve(async (req: Request) => {
     );
   }
 
-  webpush.setVapidDetails(
+  setVapidDetails(
     vapidSubject,
     normalizeBase64Url(vapidPublicKey),
     normalizeBase64Url(vapidPrivateKey)
@@ -191,7 +191,7 @@ serve(async (req: Request) => {
   await Promise.allSettled(
     rows.map(async (row) => {
       try {
-        await webpush.sendNotification(
+        await sendNotification(
           {
             endpoint: row.endpoint,
             keys: {
