@@ -1,6 +1,6 @@
 /* eslint-disable no-restricted-globals */
 
-const CACHE_NAME = 'tany-emneleg-static-v1';
+const CACHE_NAME = 'tany-emneleg-static-v2';
 const DEFAULT_ICON = '/icon-192.png';
 const DEFAULT_BADGE = '/icon-192.png';
 const DEFAULT_TITLE = 'Таны эмнэлэг';
@@ -23,6 +23,13 @@ function sanitizeTargetUrl(rawUrl) {
   } catch {
     return trimmed.startsWith('/') && !trimmed.startsWith('//') ? trimmed : '/';
   }
+}
+
+function sanitizeAssetPath(rawPath, fallback) {
+  if (typeof rawPath === 'string' && rawPath.startsWith('/') && !rawPath.startsWith('//')) {
+    return rawPath;
+  }
+  return fallback;
 }
 
 self.addEventListener('install', (event) => {
@@ -72,7 +79,9 @@ self.addEventListener('fetch', (event) => {
   // Navigation requests: network first with cached index.html fallback
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => caches.match('/index.html').then((r) => r || fetch(request)))
+      fetch(request).catch(() =>
+        caches.match('/index.html').then((r) => r || Response.error())
+      )
     );
     return;
   }
@@ -99,19 +108,19 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
           })
-          .catch(() => cached);
+          .catch(() => cached || Response.error());
       })
     );
   }
 });
 
-// Background Web Push handler (works even when app is completely closed on iOS 16.4+ PWA & Android)
+// Background Web Push handler (desktop Chrome/Edge/Firefox, Android, and iOS 16.4+ PWA)
 self.addEventListener('push', (event) => {
   let payload = {
     title: DEFAULT_TITLE,
     body: DEFAULT_BODY,
     url: '/',
-    tag: undefined,
+    tag: `tany-emneleg-${Date.now()}`,
     icon: DEFAULT_ICON,
     badge: DEFAULT_BADGE,
   };
@@ -120,36 +129,38 @@ self.addEventListener('push', (event) => {
     try {
       const parsed = event.data.json();
       if (parsed && typeof parsed === 'object') {
+        const source =
+          parsed.notification && typeof parsed.notification === 'object'
+            ? { ...parsed.notification, ...parsed }
+            : parsed;
         payload = {
           title:
-            typeof parsed.title === 'string' && parsed.title.trim()
-              ? parsed.title.trim()
+            typeof source.title === 'string' && source.title.trim()
+              ? source.title.trim()
               : DEFAULT_TITLE,
           body:
-            typeof parsed.body === 'string' && parsed.body.trim()
-              ? parsed.body.trim()
-              : typeof parsed.message === 'string' && parsed.message.trim()
-                ? parsed.message.trim()
+            typeof source.body === 'string' && source.body.trim()
+              ? source.body.trim()
+              : typeof source.message === 'string' && source.message.trim()
+                ? source.message.trim()
                 : DEFAULT_BODY,
-          url: sanitizeTargetUrl(parsed.url || parsed.data?.url),
+          url: sanitizeTargetUrl(source.url || source.data?.url),
           tag:
-            typeof parsed.tag === 'string' && parsed.tag.trim()
-              ? parsed.tag.trim()
-              : undefined,
-          icon:
-            typeof parsed.icon === 'string' && parsed.icon.startsWith('/')
-              ? parsed.icon
-              : DEFAULT_ICON,
-          badge:
-            typeof parsed.badge === 'string' && parsed.badge.startsWith('/')
-              ? parsed.badge
-              : DEFAULT_BADGE,
+            typeof source.tag === 'string' && source.tag.trim()
+              ? source.tag.trim()
+              : `tany-emneleg-${Date.now()}`,
+          icon: sanitizeAssetPath(source.icon, DEFAULT_ICON),
+          badge: sanitizeAssetPath(source.badge, DEFAULT_BADGE),
         };
       }
     } catch {
-      const text = event.data.text();
-      if (text && text.trim()) {
-        payload.body = text.trim();
+      try {
+        const text = event.data.text();
+        if (text && text.trim()) {
+          payload.body = text.trim();
+        }
+      } catch {
+        // Keep default payload
       }
     }
   }
@@ -159,15 +170,24 @@ self.addEventListener('push', (event) => {
     icon: payload.icon,
     badge: payload.badge,
     vibrate: [200, 100, 200],
-    tag: payload.tag || 'tany-emneleg-push',
-    renotify: Boolean(payload.tag),
+    tag: payload.tag,
+    renotify: true,
+    requireInteraction: false,
     data: {
       url: payload.url,
     },
   };
 
   event.waitUntil(
-    self.registration.showNotification(payload.title, notificationOptions)
+    self.registration
+      .showNotification(payload.title, notificationOptions)
+      .catch(() =>
+        self.registration.showNotification(payload.title, {
+          body: payload.body,
+          icon: payload.icon,
+          data: { url: payload.url },
+        })
+      )
   );
 });
 
@@ -186,11 +206,14 @@ self.addEventListener('notificationclick', (event) => {
         for (const client of clientList) {
           if (client.url.startsWith(self.location.origin) && 'focus' in client) {
             if ('navigate' in client && client.url !== fullTargetUrl) {
-              return client.navigate(fullTargetUrl).then((navigated) => {
-                return navigated && 'focus' in navigated
-                  ? navigated.focus()
-                  : client.focus();
-              });
+              return client
+                .navigate(fullTargetUrl)
+                .then((navigated) =>
+                  navigated && 'focus' in navigated
+                    ? navigated.focus()
+                    : client.focus()
+                )
+                .catch(() => client.focus());
             }
             return client.focus();
           }

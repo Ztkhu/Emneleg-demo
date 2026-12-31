@@ -1,9 +1,5 @@
 /**
- * Vercel Serverless Function Template: POST /api/send-push
- *
- * Required dependencies in your Vercel deployment:
- *   npm install web-push @supabase/supabase-js
- *   npm install -D @types/web-push
+ * Vercel Serverless Function: POST /api/send-push
  *
  * Generate VAPID keys once:
  *   npx web-push generate-vapid-keys
@@ -14,39 +10,17 @@
  *   VAPID_SUBJECT            (e.g. "mailto:admin@yourclinic.mn")
  *   SUPABASE_URL             (or VITE_SUPABASE_URL)
  *   SUPABASE_SERVICE_ROLE_KEY
- *   PUSH_API_SECRET          (shared secret header required from callers)
+ *   PUSH_API_SECRET          (required for broadcast / user_ref sends)
  *
- * Supabase SQL Migration:
- *   create table if not exists public.emneleg_push_subscriptions (
- *     id uuid primary key default gen_random_uuid(),
- *     endpoint text unique not null,
- *     p256dh text not null,
- *     auth text not null,
- *     user_ref text,
- *     created_at timestamptz not null default now(),
- *     updated_at timestamptz not null default now()
- *   );
- *
- *   create index if not exists idx_emneleg_push_subs_user_ref
- *     on public.emneleg_push_subscriptions (user_ref);
- *
- *   alter table public.emneleg_push_subscriptions enable row level security;
- *
- *   -- Allow clients to register/update their own subscription endpoint
- *   create policy "Allow anon upsert push subscriptions"
- *     on public.emneleg_push_subscriptions
- *     for insert
- *     with check (true);
- *
- *   create policy "Allow anon update push subscriptions"
- *     on public.emneleg_push_subscriptions
- *     for update
- *     using (true)
- *     with check (true);
- *
- *   -- Reading & deleting all subscriptions should stay server-only via service_role key
+ * Security model:
+ *   - Broadcast or `user_ref` sends require matching `Authorization: Bearer <PUSH_API_SECRET>`
+ *     or `x-push-secret` header (constant-time check).
+ *   - Single-device self-tests passing an exact `endpoint` URL from the caller's own
+ *     PushSubscription are allowed without exposing PUSH_API_SECRET to browsers and only
+ *     deliver to that single matching row in `emneleg_push_subscriptions`.
  */
 
+import crypto from 'crypto';
 import webpush from 'web-push';
 import { createClient } from '@supabase/supabase-js';
 
@@ -70,6 +44,7 @@ interface PushRequestBody {
   url?: string;
   tag?: string;
   user_ref?: string | null;
+  endpoint?: string | null;
 }
 
 interface StoredSubscription {
@@ -89,6 +64,14 @@ function getHeader(
   return raw ?? '';
 }
 
+function secretsMatch(provided: string, expected: string): boolean {
+  if (!provided || !expected) return false;
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 function sanitizeRelativeUrl(rawUrl?: string): string {
   if (!rawUrl || typeof rawUrl !== 'string') return '/';
   const trimmed = rawUrl.trim();
@@ -96,43 +79,23 @@ function sanitizeRelativeUrl(rawUrl?: string): string {
   return trimmed.slice(0, 256);
 }
 
+function normalizeBase64Url(value: string): string {
+  return value.trim().replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function isValidPushEndpoint(rawEndpoint: string): boolean {
+  try {
+    const parsed = new URL(rawEndpoint);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method Not Allowed' });
-  }
-
-  const pushApiSecret = process.env.PUSH_API_SECRET?.trim();
-  if (!pushApiSecret) {
-    return res.status(503).json({
-      error: 'PUSH_API_SECRET is not configured on the server.',
-    });
-  }
-
-  const authHeader = getHeader(req.headers, 'authorization');
-  const bearerToken = authHeader.startsWith('Bearer ')
-    ? authHeader.slice(7).trim()
-    : '';
-  const secretHeader = getHeader(req.headers, 'x-push-secret').trim();
-  const providedSecret = bearerToken || secretHeader;
-
-  if (!providedSecret || providedSecret !== pushApiSecret) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
-
-  const vapidPublicKey = process.env.VAPID_PUBLIC_KEY?.trim();
-  const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY?.trim();
-  const vapidSubject =
-    process.env.VAPID_SUBJECT?.trim() || 'mailto:admin@example.com';
-  const supabaseUrl =
-    process.env.SUPABASE_URL?.trim() || process.env.VITE_SUPABASE_URL?.trim();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-
-  if (!vapidPublicKey || !vapidPrivateKey || !supabaseUrl || !serviceRoleKey) {
-    return res.status(500).json({
-      error:
-        'Missing required environment variables (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY).',
-    });
   }
 
   let body: PushRequestBody | null = null;
@@ -150,10 +113,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const tag =
     typeof body?.tag === 'string' && body.tag.trim()
       ? body.tag.trim().slice(0, 64)
-      : 'tany-emneleg-push';
+      : `tany-emneleg-${Date.now()}`;
   const userRef =
     typeof body?.user_ref === 'string' && body.user_ref.trim()
       ? body.user_ref.trim().slice(0, 128)
+      : null;
+  const targetEndpoint =
+    typeof body?.endpoint === 'string' && body.endpoint.trim()
+      ? body.endpoint.trim()
       : null;
 
   if (!title || !message) {
@@ -162,7 +129,53 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     });
   }
 
-  webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
+  const pushApiSecret = process.env.PUSH_API_SECRET?.trim() ?? '';
+  const authHeader = getHeader(req.headers, 'authorization');
+  const bearerToken = authHeader.startsWith('Bearer ')
+    ? authHeader.slice(7).trim()
+    : '';
+  const secretHeader = getHeader(req.headers, 'x-push-secret').trim();
+  const providedSecret = bearerToken || secretHeader;
+  const isSecretAuthorized =
+    Boolean(pushApiSecret) && secretsMatch(providedSecret, pushApiSecret);
+
+  const isSingleDeviceSelfTest =
+    Boolean(targetEndpoint) && isValidPushEndpoint(targetEndpoint!);
+
+  // Broadcast / user_ref delivery always requires PUSH_API_SECRET.
+  // A caller may only omit the secret when targeting its own single HTTPS push endpoint.
+  if (!isSecretAuthorized && !isSingleDeviceSelfTest) {
+    if (!pushApiSecret) {
+      return res.status(503).json({
+        error:
+          'PUSH_API_SECRET is not configured on the server (required for broadcast/user_ref sends).',
+      });
+    }
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const vapidPublicKey =
+    process.env.VAPID_PUBLIC_KEY?.trim() ||
+    process.env.VITE_VAPID_PUBLIC_KEY?.trim();
+  const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY?.trim();
+  const vapidSubject =
+    process.env.VAPID_SUBJECT?.trim() || 'mailto:admin@example.com';
+  const supabaseUrl =
+    process.env.SUPABASE_URL?.trim() || process.env.VITE_SUPABASE_URL?.trim();
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+
+  if (!vapidPublicKey || !vapidPrivateKey || !supabaseUrl || !serviceRoleKey) {
+    return res.status(500).json({
+      error:
+        'Missing required environment variables (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY).',
+    });
+  }
+
+  webpush.setVapidDetails(
+    vapidSubject,
+    normalizeBase64Url(vapidPublicKey),
+    normalizeBase64Url(vapidPrivateKey)
+  );
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
@@ -172,7 +185,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     .from(TABLE_NAME)
     .select('id, endpoint, p256dh, auth, user_ref');
 
-  if (userRef) {
+  if (targetEndpoint) {
+    query = query.eq('endpoint', targetEndpoint);
+  } else if (userRef) {
     query = query.eq('user_ref', userRef);
   }
 
@@ -196,6 +211,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   let sent = 0;
   let failed = 0;
   const expiredEndpoints: string[] = [];
+  const errors: Array<{ statusCode?: number; message: string }> = [];
 
   await Promise.allSettled(
     rows.map(async (row) => {
@@ -204,20 +220,25 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           {
             endpoint: row.endpoint,
             keys: {
-              p256dh: row.p256dh,
-              auth: row.auth,
+              p256dh: normalizeBase64Url(row.p256dh),
+              auth: normalizeBase64Url(row.auth),
             },
           },
           payloadJson,
-          { TTL: 60 * 60 }
+          { TTL: 60 * 60, urgency: 'high' }
         );
         sent += 1;
       } catch (err) {
-        const statusCode = (err as { statusCode?: number }).statusCode;
+        const pushErr = err as { statusCode?: number; body?: string; message?: string };
+        const statusCode = pushErr.statusCode;
         if (statusCode === 404 || statusCode === 410) {
           expiredEndpoints.push(row.endpoint);
         } else {
           failed += 1;
+          errors.push({
+            statusCode,
+            message: (pushErr.body || pushErr.message || 'Push send failed').slice(0, 180),
+          });
         }
       }
     })
@@ -234,5 +255,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     sent,
     removed: expiredEndpoints.length,
     failed,
+    ...(errors.length > 0 ? { errors } : {}),
   });
 }

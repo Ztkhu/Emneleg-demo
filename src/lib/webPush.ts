@@ -46,6 +46,16 @@ export interface SendPushPayload {
   url?: string;
   tag?: string;
   user_ref?: string;
+  endpoint?: string;
+}
+
+export interface SendWebPushResult {
+  ok: boolean;
+  status?: number;
+  sent?: number;
+  removed?: number;
+  failed?: number;
+  error?: string;
 }
 
 export function getVapidPublicKey(): string {
@@ -110,14 +120,18 @@ export function urlBase64ToUint8Array(
   return outputArray;
 }
 
-function arrayBufferToBase64(buffer: ArrayBuffer | null): string {
+function arrayBufferToBase64Url(buffer: ArrayBuffer | null): string {
   if (!buffer) return '';
   const bytes = new Uint8Array(buffer);
   let binary = '';
   for (let i = 0; i < bytes.byteLength; i += 1) {
     binary += String.fromCharCode(bytes[i]);
   }
-  return window.btoa(binary);
+  return window
+    .btoa(binary)
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
 }
 
 function normalizeUserRef(userIdOrPhone?: string | null): string | null {
@@ -169,8 +183,8 @@ async function upsertSubscriptionToSupabase(
   subscription: PushSubscription,
   userIdOrPhone?: string | null
 ): Promise<{ ok: boolean; tableMissing?: boolean; error?: string }> {
-  const p256dh = arrayBufferToBase64(subscription.getKey('p256dh'));
-  const auth = arrayBufferToBase64(subscription.getKey('auth'));
+  const p256dh = arrayBufferToBase64Url(subscription.getKey('p256dh'));
+  const auth = arrayBufferToBase64Url(subscription.getKey('auth'));
   if (!subscription.endpoint || !p256dh || !auth) {
     return {
       ok: false,
@@ -404,12 +418,13 @@ export async function unsubscribeFromPush(): Promise<boolean> {
 }
 
 /**
- * Optional client trigger for a deployed backend sender (`/api/send-push`).
- * Silently fails without blocking UI if no push server is configured.
+ * Calls the deployed push sender (`/api/send-push`).
+ * For single-device self-tests, pass `endpoint` from the caller's own PushSubscription.
+ * Broadcast/user_ref sends require server-side PUSH_API_SECRET authentication.
  */
 export async function sendWebPushNotification(
   payload: SendPushPayload
-): Promise<boolean> {
+): Promise<SendWebPushResult> {
   const endpointUrl =
     (typeof import.meta.env.VITE_PUSH_API_URL === 'string'
       ? import.meta.env.VITE_PUSH_API_URL.trim()
@@ -423,8 +438,44 @@ export async function sendWebPushNotification(
       },
       body: JSON.stringify(payload),
     });
-    return res.ok;
-  } catch {
-    return false;
+
+    const json = (await res.json().catch(() => null)) as {
+      sent?: number;
+      removed?: number;
+      failed?: number;
+      error?: string;
+      errors?: Array<{ statusCode?: number; message?: string }>;
+    } | null;
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        error: json?.error || `HTTP ${res.status}`,
+      };
+    }
+
+    const firstFailure = json?.errors?.[0];
+    return {
+      ok: (json?.sent ?? 0) > 0,
+      status: res.status,
+      sent: json?.sent ?? 0,
+      removed: json?.removed ?? 0,
+      failed: json?.failed ?? 0,
+      error:
+        (json?.sent ?? 0) === 0
+          ? firstFailure
+            ? `${firstFailure.statusCode ?? ''} ${firstFailure.message ?? ''}`.trim()
+            : json?.error ||
+              ((json?.removed ?? 0) > 0
+                ? 'Push бүртгэл хуучирсан тул устгагдлаа. Мэдэгдэл дахин асаана уу.'
+                : 'Илгээх идэвхтэй төхөөрөмж олдсонгүй.')
+          : undefined,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Сүлжээний алдаа гарлаа.',
+    };
   }
 }

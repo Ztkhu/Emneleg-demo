@@ -24,7 +24,7 @@ registerSW({ immediate: true });
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
+      .register('/sw.js', { scope: '/', updateViaCache: 'none' })
       .then((registration) => {
         registration.update().catch(() => {
           // Ignore background update errors

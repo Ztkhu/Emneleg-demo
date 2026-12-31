@@ -1895,6 +1895,54 @@ export default function App() {
       message: 'Таны эмнэлгийн урамшууллын мэдэгдлийн туршилт амжилттай.',
       promoCode: 'VIP20',
     };
+
+    const existingSub = await getExistingPushSubscription();
+    if (existingSub?.endpoint) {
+      const pushRes = await sendWebPushNotification({
+        title: `Таны эмнэлэг · ${target.title}`,
+        body: target.promoCode
+          ? `${target.message} · Код: ${target.promoCode}`
+          : target.message,
+        url: '/',
+        tag: `clinic-test-${Date.now()}`,
+        endpoint: existingSub.endpoint,
+      });
+
+      if (pushRes.ok) {
+        const msg = 'Background Web Push туршилтын мэдэгдэл амжилттай илгээгдлээ!';
+        setPushStatusMessage(msg);
+        setToastMessage(msg);
+        return;
+      }
+
+      if ((pushRes.removed ?? 0) > 0) {
+        setIsPushSubscribed(false);
+        const msg =
+          pushRes.error ||
+          'Push бүртгэл хуучирсан тул устгагдлаа. Мэдэгдэл дахин асаана уу.';
+        setPushStatusMessage(msg);
+        setToastMessage(msg);
+        return;
+      }
+
+      if (pushRes.error) {
+        setPushStatusMessage(`Web Push алдаа: ${pushRes.error}`);
+      }
+      const fallbackSent = await showBrowserPromoNotification(target);
+      if (fallbackSent) {
+        setToastMessage(
+          pushRes.error
+            ? `Дотоод мэдэгдэл гарлаа. (Web Push: ${pushRes.error})`
+            : 'Туршилтын мэдэгдэл илгээгдлээ.'
+        );
+      } else {
+        setToastMessage(
+          pushRes.error || 'Мэдэгдэл илгээхийн тулд эхлээд зөвшөөрөл олгоно уу.'
+        );
+      }
+      return;
+    }
+
     const sent = await showBrowserPromoNotification(target);
     if (sent) {
       setToastMessage('Туршилтын мэдэгдэл илгээгдлээ.');
