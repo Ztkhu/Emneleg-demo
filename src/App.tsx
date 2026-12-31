@@ -1878,9 +1878,9 @@ export default function App() {
           message:
             'Шинэ хямдрал, захиалгын хариу болон сануулгыг та цаг алдалгүй авах болно.',
         });
-        setToastMessage(res.message);
+        setToastMessage(res.message.split('\n')[0]);
       } else if (res.status !== 'dismissed') {
-        setToastMessage(res.message);
+        setToastMessage(res.message.split('\n')[0]);
       }
     } finally {
       setIsSubscribingPush(false);

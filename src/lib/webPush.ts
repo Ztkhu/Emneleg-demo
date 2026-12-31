@@ -19,11 +19,21 @@ export type PushSubscribeStatus =
   | 'missing-vapid-key'
   | 'error';
 
+export type PushSubscribeStep =
+  | 'support'
+  | 'permission'
+  | 'vapid'
+  | 'service-worker'
+  | 'push-subscribe'
+  | 'supabase';
+
 export interface SubscribeToPushResult {
   ok: boolean;
   status: PushSubscribeStatus;
   permission: BrowserNotificationState;
   message: string;
+  step?: PushSubscribeStep;
+  errorCode?: string;
   endpoint?: string;
   tableMissing?: boolean;
 }
@@ -60,7 +70,50 @@ export interface SendWebPushResult {
 
 export function getVapidPublicKey(): string {
   const raw = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-  return typeof raw === 'string' ? raw.trim() : '';
+  if (typeof raw !== 'string') return '';
+  // Strip accidental wrapping quotes, whitespace, or line breaks pasted into env panels
+  return raw.trim().replace(/^['"]+|['"]+$/g, '').replace(/\s+/g, '');
+}
+
+export function validateVapidPublicKey(key: string): {
+  valid: boolean;
+  bytes?: Uint8Array<ArrayBuffer>;
+  reason?: string;
+} {
+  if (!key) {
+    return {
+      valid: false,
+      reason: 'VITE_VAPID_PUBLIC_KEY тохируулаагүй байна.',
+    };
+  }
+
+  let bytes: Uint8Array<ArrayBuffer>;
+  try {
+    bytes = urlBase64ToUint8Array(key);
+  } catch {
+    return {
+      valid: false,
+      reason:
+        'VITE_VAPID_PUBLIC_KEY нь зөв base64url формат биш байна (давхар хашилт, илүү тэмдэгт эсвэл зай орсон байж магадгүй).',
+    };
+  }
+
+  if (bytes.byteLength === 32) {
+    return {
+      valid: false,
+      reason:
+        'VITE_VAPID_PUBLIC_KEY дээр public key (65 byte) биш private key (32 byte) орсон байна.',
+    };
+  }
+
+  if (bytes.byteLength !== 65 || bytes[0] !== 0x04) {
+    return {
+      valid: false,
+      reason: `VITE_VAPID_PUBLIC_KEY буруу байна (хүлээгдсэн: 65 byte, 0x04-ээр эхлэх; олдсон: ${bytes.byteLength} byte). npx web-push generate-vapid-keys командын Public Key-г хуулж тавина уу.`,
+    };
+  }
+
+  return { valid: true, bytes };
 }
 
 export function getPushEnvironmentState(): PushEnvironmentState {
@@ -105,8 +158,9 @@ export function getPushEnvironmentState(): PushEnvironmentState {
 export function urlBase64ToUint8Array(
   base64String: string
 ): Uint8Array<ArrayBuffer> {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding)
+  const cleaned = base64String.trim().replace(/^['"]+|['"]+$/g, '').replace(/\s+/g, '');
+  const padding = '='.repeat((4 - (cleaned.length % 4)) % 4);
+  const base64 = (cleaned + padding)
     .replace(/-/g, '+')
     .replace(/_/g, '/');
 
@@ -151,12 +205,147 @@ function isMissingTableError(error: { code?: string; message?: string }): boolea
   );
 }
 
-async function getReadyServiceWorkerRegistration(): Promise<ServiceWorkerRegistration> {
-  const existing = await navigator.serviceWorker.getRegistration('/');
-  if (!existing) {
-    await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error(`${label} (${Math.round(ms / 1000)}с хугацаа хэтэрлээ)`));
+    }, ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
+function waitForWorkerActivation(worker: ServiceWorker): Promise<void> {
+  if (worker.state === 'activated') {
+    return Promise.resolve();
   }
-  return navigator.serviceWorker.ready;
+  return new Promise<void>((resolve, reject) => {
+    const onStateChange = () => {
+      if (worker.state === 'activated') {
+        worker.removeEventListener('statechange', onStateChange);
+        resolve();
+      } else if (worker.state === 'redundant') {
+        worker.removeEventListener('statechange', onStateChange);
+        reject(new Error('Service worker redundant төлөвт орлоо.'));
+      }
+    };
+    worker.addEventListener('statechange', onStateChange);
+  });
+}
+
+async function getReadyServiceWorkerRegistration(): Promise<ServiceWorkerRegistration> {
+  let reg = await navigator.serviceWorker.getRegistration('/');
+  if (!reg) {
+    reg = await navigator.serviceWorker.register('/sw.js', {
+      scope: '/',
+      updateViaCache: 'none',
+    });
+  }
+
+  const pendingWorker = reg.installing || reg.waiting;
+  if (!reg.active && pendingWorker) {
+    await withTimeout(
+      waitForWorkerActivation(pendingWorker),
+      8000,
+      'Service worker идэвхжихийг хүлээж чадсангүй'
+    );
+  }
+
+  const readyReg = await withTimeout(
+    navigator.serviceWorker.ready,
+    8000,
+    'Service worker бэлэн болж чадсангүй'
+  );
+
+  if (!readyReg.active) {
+    throw new Error('Service worker active төлөвт байхгүй байна.');
+  }
+  if (!readyReg.pushManager) {
+    throw new Error('Энэ Service worker дээр PushManager байхгүй байна.');
+  }
+
+  return readyReg;
+}
+
+function diagnosePushSubscribeError(
+  err: unknown,
+  ctx: { isIOS: boolean; isStandalone: boolean }
+): { errorCode: string; message: string } {
+  const errName =
+    err && typeof err === 'object' && 'name' in err
+      ? String((err as { name?: unknown }).name || 'Error')
+      : 'Error';
+  const rawMessage = err instanceof Error ? err.message : String(err);
+  const lower = rawMessage.toLowerCase();
+  const errorCode = errName;
+
+  if (lower.includes('internal service error')) {
+    const hint = ctx.isIOS
+      ? 'iPhone/Safari push сервис (APNs) татгалзлаа. Шалтгаанууд:\n1) VPN/Private Relay эсвэл сүлжээ web.push.apple.com хаягийг хаасан байж болно.\n2) Апп-ын VITE_VAPID_PUBLIC_KEY эсвэл iOS Home Screen хуучин кэштэй зөрсөн байж болно — апп-аа устгаад дахин Home Screen дээр нэмээд үзнэ үү.\n3) iOS Simulator дээр бодит push ажиллахгүй (бодит iPhone шаардлагатай).'
+      : 'Хөтчийн push сервис (FCM/Mozilla/APNs) дотоод алдаа буцаалаа. Шалтгаанууд:\n1) Brave бол Settings → Privacy → "Use Google services for push messaging"-ийг асаана уу.\n2) VPN/Firewall/AdGuard нь fcm.googleapis.com хаягийг хаасан байж болно.\n3) Хөтчийн Site data/Service worker-ийг цэвэрлээд дахин нээнэ үү.';
+    return {
+      errorCode,
+      message: `[pushManager.subscribe · ${errName}] ${rawMessage}\n${hint}`,
+    };
+  }
+
+  if (lower.includes('push service error')) {
+    return {
+      errorCode,
+      message: `[pushManager.subscribe · ${errName}] ${rawMessage}\nХөтчийн push сервисэд холбогдож чадсангүй. VPN/firewall, Brave Google Push тохиргоо, эсвэл Incognito горим эсэхийг шалгаад энгийн цонхоор дахин оролдоно уу.`,
+    };
+  }
+
+  if (errName === 'NotAllowedError') {
+    return {
+      errorCode,
+      message: `[pushManager.subscribe · NotAllowedError] Мэдэгдлийн зөвшөөрөл хөтөч эсвэл төхөөрөмжийн тохиргооноос хаагдсан байна. (${rawMessage})`,
+    };
+  }
+
+  if (
+    errName === 'InvalidAccessError' ||
+    errName === 'InvalidStateError' ||
+    lower.includes('applicationserverkey')
+  ) {
+    return {
+      errorCode,
+      message: `[pushManager.subscribe · ${errName}] VAPID түлхүүр эсвэл өмнөх subscription зөрсөн байна. Сайтын өгөгдөл/SW цэвэрлээд дахин оролдоно уу. (${rawMessage})`,
+    };
+  }
+
+  if (lower.includes('storage error')) {
+    return {
+      errorCode,
+      message: `[pushManager.subscribe · ${errName}] Хөтчийн санах ой дүүрсэн эсвэл Incognito горимд push хадгалах боломжгүй байна. (${rawMessage})`,
+    };
+  }
+
+  return {
+    errorCode,
+    message: `[pushManager.subscribe · ${errName}] ${rawMessage}`,
+  };
+}
+
+function keysRoughlyMatch(
+  existingKey: ArrayBuffer | null,
+  expectedBytes: Uint8Array
+): boolean {
+  if (!existingKey) return true;
+  const existing = new Uint8Array(existingKey);
+  if (existing.byteLength !== expectedBytes.byteLength) return false;
+  for (let i = 0; i < existing.byteLength; i += 1) {
+    if (existing[i] !== expectedBytes[i]) return false;
+  }
+  return true;
 }
 
 export async function getExistingPushSubscription(): Promise<PushSubscription | null> {
@@ -182,13 +371,14 @@ export async function getExistingPushSubscription(): Promise<PushSubscription | 
 async function upsertSubscriptionToSupabase(
   subscription: PushSubscription,
   userIdOrPhone?: string | null
-): Promise<{ ok: boolean; tableMissing?: boolean; error?: string }> {
+): Promise<{ ok: boolean; tableMissing?: boolean; error?: string; errorCode?: string }> {
   const p256dh = arrayBufferToBase64Url(subscription.getKey('p256dh'));
   const auth = arrayBufferToBase64Url(subscription.getKey('auth'));
   if (!subscription.endpoint || !p256dh || !auth) {
     return {
       ok: false,
-      error: 'Push захиалгын түлхүүр үүсгэж чадсангүй.',
+      errorCode: 'MISSING_KEYS',
+      error: '[supabase] Push захиалгын p256dh/auth түлхүүр хоосон байна.',
     };
   }
 
@@ -209,12 +399,21 @@ async function upsertSubscriptionToSupabase(
       return {
         ok: false,
         tableMissing: true,
-        error: `Supabase дээр '${EMNELEG_PUSH_SUBSCRIPTIONS_TABLE}' хүснэгт үүсээгүй байна.`,
+        errorCode: error.code || 'TABLE_MISSING',
+        error: `[supabase · ${error.code || 'TABLE_MISSING'}] '${EMNELEG_PUSH_SUBSCRIPTIONS_TABLE}' хүснэгт үүсээгүй байна.`,
+      };
+    }
+    if (error.code === '42501') {
+      return {
+        ok: false,
+        errorCode: error.code,
+        error: `[supabase · 42501 RLS] '${EMNELEG_PUSH_SUBSCRIPTIONS_TABLE}' дээр INSERT/UPDATE policy дутуу байна. (${error.message})`,
       };
     }
     return {
       ok: false,
-      error: error.message,
+      errorCode: error.code || 'SUPABASE_ERROR',
+      error: `[supabase · ${error.code || 'ERROR'}] ${error.message}`,
     };
   }
 
@@ -257,7 +456,8 @@ function requestNotificationPermissionFromGesture(): Promise<NotificationPermiss
 /**
  * Call ONLY directly inside a user click/tap handler so iOS Safari preserves the gesture.
  * Checks browser support, detects iOS non-standalone mode, requests permission,
- * creates a Web Push subscription with VITE_VAPID_PUBLIC_KEY, and upserts into Supabase.
+ * validates VITE_VAPID_PUBLIC_KEY, ensures SW activation, subscribes (with stale-key retry),
+ * and upserts into Supabase with step-specific diagnostics on failure.
  */
 export async function subscribeToPush(
   userIdOrPhone?: string | null
@@ -266,8 +466,9 @@ export async function subscribeToPush(
     return {
       ok: false,
       status: 'unsupported',
+      step: 'support',
       permission: 'unsupported',
-      message: 'Энэ орчин push мэдэгдэл дэмжихгүй байна.',
+      message: '[support] Энэ орчин push мэдэгдэл дэмжихгүй байна.',
     };
   }
 
@@ -279,6 +480,7 @@ export async function subscribeToPush(
     return {
       ok: false,
       status: 'ios-install-required',
+      step: 'support',
       permission: 'Notification' in window ? Notification.permission : 'unsupported',
       message: IOS_HOME_SCREEN_HINT,
     };
@@ -292,8 +494,10 @@ export async function subscribeToPush(
     return {
       ok: false,
       status: 'unsupported',
+      step: 'support',
       permission: 'Notification' in window ? Notification.permission : 'unsupported',
-      message: 'Энэ хөтөч дээр background push мэдэгдэл дэмжигдэхгүй байна.',
+      message:
+        '[support] Энэ хөтөч дээр background push мэдэгдэл дэмжигдэхгүй байна (serviceWorker / PushManager / Notification дутуу).',
     };
   }
 
@@ -304,6 +508,7 @@ export async function subscribeToPush(
     return {
       ok: false,
       status: 'denied',
+      step: 'permission',
       permission: 'denied',
       message:
         'Мэдэгдэл хаалттай байна. Утасны Settings → Таны эмнэлэг → Notifications хэсгээс асаана уу.',
@@ -314,6 +519,7 @@ export async function subscribeToPush(
     return {
       ok: false,
       status: 'dismissed',
+      step: 'permission',
       permission,
       message: 'Мэдэгдлийн зөвшөөрөл баталгаажаагүй байна.',
     };
@@ -324,56 +530,120 @@ export async function subscribeToPush(
     return {
       ok: false,
       status: 'missing-vapid-key',
+      step: 'vapid',
       permission: 'granted',
       message:
         'Зөвшөөрөл нээгдлээ. Апп хаалттай үед мэдэгдэл авахын тулд VITE_VAPID_PUBLIC_KEY тохируулна уу.',
     };
   }
 
-  try {
-    const registration = await getReadyServiceWorkerRegistration();
-    let subscription = await registration.pushManager.getSubscription();
-
-    if (!subscription) {
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
-      });
-    }
-
-    const upsertRes = await upsertSubscriptionToSupabase(
-      subscription,
-      userIdOrPhone
-    );
-
-    if (!upsertRes.ok) {
-      return {
-        ok: false,
-        status: 'error',
-        permission: 'granted',
-        endpoint: subscription.endpoint,
-        tableMissing: upsertRes.tableMissing,
-        message:
-          upsertRes.error || 'Push мэдэгдлийн бүртгэл хадгалахад алдаа гарлаа.',
-      };
-    }
-
-    return {
-      ok: true,
-      status: 'subscribed',
-      permission: 'granted',
-      endpoint: subscription.endpoint,
-      message: 'Мэдэгдэл амжилттай идэвхжлээ! Апп хаалттай үед ч ирэх болно.',
-    };
-  } catch (err) {
-    const detail = err instanceof Error ? err.message : String(err);
+  const vapidCheck = validateVapidPublicKey(vapidPublicKey);
+  if (!vapidCheck.valid || !vapidCheck.bytes) {
     return {
       ok: false,
       status: 'error',
-      permission: Notification.permission,
-      message: detail || 'Push мэдэгдэл идэвхжүүлэхэд алдаа гарлаа.',
+      step: 'vapid',
+      errorCode: 'INVALID_VAPID_KEY',
+      permission: 'granted',
+      message: `[vapid] ${vapidCheck.reason}`,
     };
   }
+
+  // Step 1: Ensure /sw.js is registered and activated
+  let registration: ServiceWorkerRegistration;
+  try {
+    registration = await getReadyServiceWorkerRegistration();
+  } catch (err) {
+    const raw = err instanceof Error ? err.message : String(err);
+    return {
+      ok: false,
+      status: 'error',
+      step: 'service-worker',
+      errorCode:
+        err && typeof err === 'object' && 'name' in err
+          ? String((err as { name?: unknown }).name || 'SW_ERROR')
+          : 'SW_ERROR',
+      permission: Notification.permission,
+      message: `[service-worker] ${raw}\nХуудсаа дахин ачаалаад эсвэл /sw.js нээгдэж байгаа эсэхийг шалгана уу.`,
+    };
+  }
+
+  // Step 2: Check existing subscription / subscribe with one stale-subscription recovery retry
+  let subscription: PushSubscription;
+  try {
+    const existing = await registration.pushManager.getSubscription();
+    if (
+      existing &&
+      !keysRoughlyMatch(existing.options?.applicationServerKey ?? null, vapidCheck.bytes)
+    ) {
+      await existing.unsubscribe().catch(() => undefined);
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: vapidCheck.bytes,
+      });
+    } else if (existing) {
+      subscription = existing;
+    } else {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: vapidCheck.bytes,
+      });
+    }
+  } catch (firstErr) {
+    // Recovery: clear any corrupted/stale subscription and retry once
+    try {
+      const stale = await registration.pushManager.getSubscription().catch(() => null);
+      if (stale) {
+        await stale.unsubscribe().catch(() => undefined);
+      }
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: vapidCheck.bytes,
+      });
+    } catch (retryErr) {
+      const diag = diagnosePushSubscribeError(retryErr ?? firstErr, {
+        isIOS,
+        isStandalone,
+      });
+      return {
+        ok: false,
+        status: 'error',
+        step: 'push-subscribe',
+        errorCode: diag.errorCode,
+        permission: Notification.permission,
+        message: diag.message,
+      };
+    }
+  }
+
+  // Step 3: Save subscription in Supabase
+  const upsertRes = await upsertSubscriptionToSupabase(
+    subscription,
+    userIdOrPhone
+  );
+
+  if (!upsertRes.ok) {
+    return {
+      ok: false,
+      status: 'error',
+      step: 'supabase',
+      errorCode: upsertRes.errorCode,
+      permission: 'granted',
+      endpoint: subscription.endpoint,
+      tableMissing: upsertRes.tableMissing,
+      message:
+        upsertRes.error ||
+        '[supabase] Push мэдэгдлийн бүртгэл хадгалахад алдаа гарлаа.',
+    };
+  }
+
+  return {
+    ok: true,
+    status: 'subscribed',
+    permission: 'granted',
+    endpoint: subscription.endpoint,
+    message: 'Мэдэгдэл амжилттай идэвхжлээ! Апп хаалттай үед ч ирэх болно.',
+  };
 }
 
 /**

@@ -292,7 +292,14 @@ export function NotificationDrawer({
                 )}
 
                 {pushStatusMessage && (
-                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 bg-white/75 dark:bg-[#12181B]/75 px-3 py-2 rounded-xl leading-relaxed">
+                  <p
+                    role={isPushSubscribed ? 'status' : 'alert'}
+                    className={`whitespace-pre-line break-words text-[11px] sm:text-xs px-3 py-2.5 rounded-xl leading-relaxed ${
+                      isPushSubscribed
+                        ? 'text-[#0B7D5D] dark:text-emerald-300 bg-[#E6F7F1]/80 dark:bg-emerald-950/50'
+                        : 'text-rose-800 dark:text-rose-200 bg-rose-50/90 dark:bg-rose-950/50'
+                    }`}
+                  >
                     {pushStatusMessage}
                   </p>
                 )}
